@@ -9,6 +9,8 @@ import { AuthService, GOOGLE_PENDING_SLUG_KEY } from '../../../core/services/aut
 import { CompanyService } from '../../../core/services/company.service';
 import { CompanySearchResult } from '../../../models/response/company-public-response';
 import { CompanySlugContext } from '../../../core/services/company-slug-context.service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { servidorNoDisponible } from '../../../core/http/fallo-transitorio';
 import { AuthStore } from '../../../store/auth.store';
 import { resolveInitialRoute, resolveDashboardRoute } from '../../../core/routing/initial-route';
 import { SessionService } from '../../../core/services/session.service';
@@ -47,6 +49,7 @@ export class LoginComponent implements OnInit {
   isAdminRoute = false;
   brandLoaded = false;
   brandNotFound = false;
+  brandUnavailable = false;
   companyName = DEFAULT_COMPANY_NAME;
   logoUrl: string | null = null;
   colorPrimario = DEFAULT_BRAND_COLOR;
@@ -128,14 +131,23 @@ export class LoginComponent implements OnInit {
         this.brandTheme.applyCompanyColor(data?.colorPrimario);
         this.brandLoaded = true;
       },
-      error: () => {
+      error: (error) => {
         this.brandTheme.applyCompanyColor(DEFAULT_BRAND_COLOR);
         this.companyName = DEFAULT_COMPANY_NAME;
         this.logoUrl = DEFAULT_LOGO_URL;
-        this.brandNotFound = true;
+        const servidorCaido = servidorNoDisponible(error) || (error instanceof HttpErrorResponse && error.status >= 500);
+        this.brandNotFound = !servidorCaido;
+        this.brandUnavailable = servidorCaido;
         this.brandLoaded = true;
       }
     });
+  }
+
+  reintentarMarca(): void {
+    if (!this.slug) return;
+    this.brandUnavailable = false;
+    this.brandLoaded = false;
+    this.loadBranding(this.slug);
   }
 
   loginForm = inject(FormBuilder).group({
