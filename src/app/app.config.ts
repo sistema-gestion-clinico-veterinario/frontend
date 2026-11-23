@@ -3,6 +3,7 @@ import { provideRouter, withInMemoryScrolling, withNavigationErrorHandler, UrlSe
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { apiInterceptor } from './core/interceptors/api.interceptor';
+import { reconexionInterceptor } from './core/interceptors/reconexion.interceptor';
 import { SlugUrlSerializer } from './core/routing/slug-url-serializer';
 import { ManejadorErroresGlobal } from './core/services/manejador-errores-global';
 import { VersionNuevaService } from './core/services/version-nueva.service';
@@ -18,6 +19,6 @@ export const appConfig: ApplicationConfig = {
     })),
     { provide: ErrorHandler, useClass: ManejadorErroresGlobal },
     { provide: UrlSerializer, useClass: SlugUrlSerializer },
-    provideHttpClient(withInterceptors([apiInterceptor]))
+    provideHttpClient(withInterceptors([reconexionInterceptor, apiInterceptor]))
   ]
 };
