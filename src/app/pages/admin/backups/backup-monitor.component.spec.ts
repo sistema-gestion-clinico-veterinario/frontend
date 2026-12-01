@@ -175,11 +175,13 @@ describe('BackupMonitorComponent', () => {
       await crear();
 
       expect(component.chipClass('SUCCESS')).toBe('bg-green-50 text-green-700');
-      expect(component.chipClass('FAILED')).toBe('bg-red-50 text-red-500');
-      expect(component.chipClass('PARTIAL')).toBe('bg-red-50 text-red-500');
+      expect(component.chipClass('FAILED')).toBe('bg-red-50 text-red-600');
+      expect(component.chipClass('PARTIAL')).toBe('bg-red-50 text-red-600');
       expect(component.chipClass('SKIPPED')).toBe('bg-slate-100 text-slate-600');
       expect(component.chipClass('IN_PROGRESS')).toBe('bg-blue-50 text-blue-600');
       expect(component.dotClass('SUCCESS')).toBe('bg-green-500');
+      expect(component.dotClass('FAILED')).toBe('bg-red-500');
+      expect(component.dotClass('PARTIAL')).toBe('bg-red-500');
     });
 
     it('lista los tres componentes de cada ejecución', async () => {
