@@ -3,6 +3,7 @@ import { of } from 'rxjs';
 import { RealtimeStompService } from './realtime-stomp.service';
 import { RealtimeStompConnection } from '../../models/realtime/realtime-stomp.model';
 import { RealtimeTicketService } from './realtime-ticket.service';
+import { AhorroEnergiaService } from './ahorro-energia.service';
 
 class FakeWebSocket {
   static readonly CONNECTING = 0;
@@ -79,6 +80,7 @@ describe('RealtimeStompService', () => {
   });
 
   afterEach(() => {
+    localStorage.removeItem('softvet_ahorro_preferencia');
     connection?.disconnect();
     Object.defineProperty(globalThis, 'WebSocket', {
       configurable: true,
@@ -103,6 +105,19 @@ describe('RealtimeStompService', () => {
 
     jasmine.clock().tick(10_001);
     expect(socket.sent.filter(frame => frame === '\n').length).toBe(1);
+  });
+
+  it('con el modo ahorro activo mantiene el heartbeat STOMP negociado', () => {
+    TestBed.inject(AhorroEnergiaService).setPreferencia('siempre');
+    connection = service.connect('/topic/caja/1', () => undefined, { label: 'Test' });
+    const socket = FakeWebSocket.instances[0];
+    socket.open();
+    socket.receive('CONNECTED\nversion:1.2\nheart-beat:10000,10000\n\n\0');
+
+    jasmine.clock().tick(10_001);
+    expect(socket.sent.filter(frame => frame === '\n').length).toBe(1);
+    jasmine.clock().tick(10_000);
+    expect(socket.sent.filter(frame => frame === '\n').length).toBe(2);
   });
 
   it('obtiene un ticket nuevo con espera progresiva después de un cierre inesperado', () => {
