@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 export interface OpcionesSondeoVisible {
   inmediato?: boolean;
   documento?: Document | null;
+  factor?: () => number;
 }
 
 export function sondeoVisible(periodoMs: number, opciones: OpcionesSondeoVisible = {}): Observable<void> {
@@ -24,7 +25,7 @@ export function sondeoVisible(periodoMs: number, opciones: OpcionesSondeoVisible
         } else {
           turnoPerdido = true;
         }
-      }, periodoMs);
+      }, periodoMs * (opciones.factor?.() ?? 1));
     };
 
     const alCambiarVisibilidad = () => {

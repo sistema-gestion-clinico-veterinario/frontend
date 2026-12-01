@@ -946,6 +946,16 @@ html.a11y-stop-animations *::after {
   scroll-behavior: auto !important;
 }
 
+html.modo-ahorro *:not(.animate-spin):not(.pi-spin),
+html.modo-ahorro *:not(.animate-spin):not(.pi-spin)::before,
+html.modo-ahorro *:not(.animate-spin):not(.pi-spin)::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
 html.a11y-hide-images img,
 html.a11y-hide-images svg image,
 html.a11y-hide-images [style*="background-image"] {

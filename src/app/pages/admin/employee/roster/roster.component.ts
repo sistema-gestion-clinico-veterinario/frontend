@@ -1,7 +1,9 @@
-import { Component, OnInit, inject, signal, ViewChild, ElementRef, AfterViewChecked, OnDestroy, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal, ViewChild, ElementRef, AfterViewChecked, computed } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type ExcelJS from 'exceljs';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { AhorroEnergiaService } from '../../../../core/services/ahorro-energia.service';
 import { EmpleadoService } from '../../../../core/services/empleado.service';
 import { EmpleadoListResponse } from '../../../../models/response/empleado-list-response';
 import { AuthStore } from '../../../../store/auth.store';
@@ -21,16 +23,18 @@ import { TAMANO_MAXIMO_PAGINA } from '../../../../core/constants/paginacion.cons
 
 @Component({
   selector: 'app-roster',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [CommonModule, RouterModule, SelectModule, ButtonModule, ToastModule, ConfirmDialogModule, FormsModule, ScheduleFormComponent],
   providers: [MessageService, ConfirmationService],
   templateUrl: './roster.component.html',
   styleUrl: './roster.component.scss'
 })
-export class RosterComponent implements OnInit, AfterViewChecked, OnDestroy {
+export class RosterComponent implements OnInit, AfterViewChecked {
   @ViewChild('timelineScroll') timelineScroll?: ElementRef;
   private shouldScrollToCurrentHour = false;
-  private timeUpdateTimer?: any;
+  private readonly ahorro = inject(AhorroEnergiaService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly empleadoService = inject(EmpleadoService);
   private readonly authStore = inject(AuthStore);
   private readonly companyService = inject(CompanyService);
@@ -230,17 +234,11 @@ export class RosterComponent implements OnInit, AfterViewChecked, OnDestroy {
       this.loadEmployeeList(companyId);
     }
 
-    this.timeUpdateTimer = setInterval(() => {
+    this.ahorro.sondeo(60000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       if (this.viewMode() === 'day') {
         this.updateTimeOffset();
       }
-    }, 60000);
-  }
-
-  ngOnDestroy() {
-    if (this.timeUpdateTimer) {
-      clearInterval(this.timeUpdateTimer);
-    }
+    });
   }
 
   ngAfterViewChecked() {
@@ -491,12 +489,6 @@ export class RosterComponent implements OnInit, AfterViewChecked, OnDestroy {
     const horas = Math.floor(totalMin / 60);
     const mins  = totalMin % 60;
     return horas > 0 ? `${horas}h ${mins > 0 ? mins + 'min' : ''}`.trim() : `${mins}min`;
-  }
-
-  formatShiftDate(fecha: string): string {
-    if (!fecha) return '–';
-    const d = new Date(fecha + 'T00:00:00');
-    return d.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
 
   editShift(shift: any) {

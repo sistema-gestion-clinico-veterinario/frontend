@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, output, signal, computed, HostListener, effect } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, output, signal, computed, HostListener, effect } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
@@ -14,11 +14,13 @@ import { SessionService } from '../../../core/services/session.service';
 import { MediaService } from '../../../core/services/media.service';
 import { PendientesPrivacidadService } from '../../../core/services/pendientes-privacidad.service';
 import { PendientePrivacidad } from '../../../models/ui/pendiente-privacidad.model';
+import { IndicadorModoAhorroComponent } from '../../../shared/components/indicador-modo-ahorro/indicador-modo-ahorro.component';
 
 @Component({
   selector: 'app-navbar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ToastModule],
+  imports: [CommonModule, FormsModule, RouterModule, ToastModule, IndicadorModoAhorroComponent],
   providers: [MessageService],
   templateUrl: './navbar.component.html'
 })
@@ -263,10 +265,6 @@ export class NavbarComponent implements OnInit {
   goToPasswordChange() {
     this.dropdownOpen.set(false);
     this.router.navigate(['/password-change']);
-  }
-
-  goToLegalAcceptance() {
-    this.router.navigate(['/legal/accept']);
   }
 
   logout() {

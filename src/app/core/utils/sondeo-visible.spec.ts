@@ -104,4 +104,34 @@ describe('sondeoVisible', () => {
     expect(emisiones).toBe(0);
     expect(retirar).toHaveBeenCalledWith('visibilitychange', jasmine.any(Function));
   }));
+
+  it('con un factor de 3 espera el triple del periodo entre actualizaciones', fakeAsync(() => {
+    let emisiones = 0;
+    const suscripcion = sondeoVisible(PERIODO, { documento: comoDocumento(), factor: () => 3 }).subscribe(() => emisiones++);
+
+    tick(PERIODO * 3 - 1);
+    expect(emisiones).toBe(0);
+    tick(1);
+    expect(emisiones).toBe(1);
+    tick(PERIODO * 3);
+    expect(emisiones).toBe(2);
+    suscripcion.unsubscribe();
+  }));
+
+  it('lee el factor en cada turno, de modo que un cambio se aplica al siguiente', fakeAsync(() => {
+    let factor = 1;
+    let emisiones = 0;
+    const suscripcion = sondeoVisible(PERIODO, { documento: comoDocumento(), factor: () => factor }).subscribe(() => emisiones++);
+
+    tick(PERIODO);
+    expect(emisiones).toBe(1);
+    factor = 5;
+    tick(PERIODO);
+    expect(emisiones).toBe(2);
+    tick(PERIODO * 5 - 1);
+    expect(emisiones).toBe(2);
+    tick(1);
+    expect(emisiones).toBe(3);
+    suscripcion.unsubscribe();
+  }));
 });
