@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
 import { PendientesPrivacidadService } from './pendientes-privacidad.service';
@@ -10,6 +10,7 @@ import { BackupMonitorService } from './backup-monitor.service';
 import { BackupExecution } from '../../models/backup/backup-execution.model';
 import { CompanyComplianceService } from './company-compliance.service';
 import { NotificationReadService } from './notification-read.service';
+import { AhorroEnergiaService } from './ahorro-energia.service';
 
 describe('PendientesPrivacidadService', () => {
   let privacidad: jasmine.SpyObj<PrivacidadService>;
@@ -95,6 +96,25 @@ describe('PendientesPrivacidadService', () => {
       ],
     });
   });
+
+  afterEach(() => {
+    localStorage.removeItem('softvet_ahorro_preferencia');
+    document.documentElement.classList.remove('modo-ahorro');
+  });
+
+  it('con el modo ahorro activo el administrador de plataforma sigue consultando cada 5 minutos', fakeAsync(() => {
+    companyId.set(null);
+    proposito.set('PLATFORM_ADMIN');
+    TestBed.inject(AhorroEnergiaService).setPreferencia('siempre');
+    crear();
+    expect(respaldos.list).toHaveBeenCalledTimes(1);
+
+    tick(5 * 60 * 1000 - 1);
+    expect(respaldos.list).toHaveBeenCalledTimes(1);
+    tick(1);
+    expect(respaldos.list).toHaveBeenCalledTimes(2);
+    TestBed.resetTestingModule();
+  }));
 
   it('con todo al día no hay nada pendiente', () => {
     const servicio = crear();

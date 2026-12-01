@@ -8,6 +8,7 @@ import { effect } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { environment } from '../environments/environment';
 import { SOFTVET_FAVICON_URL, SOFTVET_NAME } from './core/constants/branding.constants';
+import { AhorroEnergiaService } from './core/services/ahorro-energia.service';
 import { BrandThemeService } from './core/services/brand-theme.service';
 import { SessionService } from './core/services/session.service';
 import { ThemeService } from './core/services/theme.service';
@@ -25,6 +26,7 @@ export class AppComponent {
   private readonly brandTheme = inject(BrandThemeService);
   private readonly sessionService = inject(SessionService);
   private readonly themeService = inject(ThemeService);
+  private readonly ahorro = inject(AhorroEnergiaService);
   private readonly defaultFavicon = SOFTVET_FAVICON_URL;
 
   constructor() {

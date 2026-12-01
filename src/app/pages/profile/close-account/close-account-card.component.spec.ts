@@ -6,6 +6,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { AccountClosureEligibility } from '../../../models/response/account-closure-eligibility-response';
 import { SessionService } from '../../../core/services/session.service';
 import { AuthStore } from '../../../store/auth.store';
+import { AhorroEnergiaService } from '../../../core/services/ahorro-energia.service';
 
 describe('CloseAccountCardComponent', () => {
   let fixture: ComponentFixture<CloseAccountCardComponent>;
@@ -39,6 +40,10 @@ describe('CloseAccountCardComponent', () => {
   }
 
   beforeEach(() => purpose.set('CLIENT_PORTAL'));
+  afterEach(() => {
+    localStorage.removeItem('softvet_ahorro_preferencia');
+    document.documentElement.classList.remove('modo-ahorro');
+  });
 
   const texto = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
 
@@ -307,6 +312,23 @@ describe('CloseAccountCardComponent', () => {
 
         component.sendCode();
         expect(authService.requestAccountClosure).toHaveBeenCalledTimes(2);
+        discardPeriodicTasks();
+      })();
+    });
+
+    it('con el modo ahorro activo la cuenta regresiva mantiene su paso de un segundo', async () => {
+      await crear(elegible({ requiresPassword: false }));
+      authService.requestAccountClosure.and.returnValue(of(OK));
+      TestBed.inject(AhorroEnergiaService).setPreferencia('siempre');
+      component.open();
+
+      fakeAsync(() => {
+        component.sendCode();
+        expect(component.cooldown()).toBe(60);
+
+        tick(5000);
+
+        expect(component.cooldown()).toBe(55);
         discardPeriodicTasks();
       })();
     });
