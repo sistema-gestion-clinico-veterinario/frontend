@@ -14,12 +14,13 @@ import { SessionService } from '../../../core/services/session.service';
 import { MediaService } from '../../../core/services/media.service';
 import { PendientesPrivacidadService } from '../../../core/services/pendientes-privacidad.service';
 import { PendientePrivacidad } from '../../../models/ui/pendiente-privacidad.model';
+import { IndicadorModoAhorroComponent } from '../../../shared/components/indicador-modo-ahorro/indicador-modo-ahorro.component';
 
 @Component({
   selector: 'app-navbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ToastModule],
+  imports: [CommonModule, FormsModule, RouterModule, ToastModule, IndicadorModoAhorroComponent],
   providers: [MessageService],
   templateUrl: './navbar.component.html'
 })

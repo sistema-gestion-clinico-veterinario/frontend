@@ -32,6 +32,7 @@ import {
 import { AvisoPublico, ConsentimientoEstado } from '../../models/privacy/privacidad.model';
 import { CompanyComplianceService } from '../../core/services/company-compliance.service';
 import { ThemePreference, ThemeService } from '../../core/services/theme.service';
+import { ControlModoAhorroComponent } from '../../shared/components/control-modo-ahorro/control-modo-ahorro.component';
 
 interface HorarioResumen {
   diaSemana: string;
@@ -52,7 +53,7 @@ const DIAS_SEMANA_ORDEN = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ToastModule, DialogModule, SkeletonModule, InputFilterDirective, CloseAccountCardComponent, CancelarDatosCardComponent, DocumentoLegalComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ToastModule, DialogModule, SkeletonModule, InputFilterDirective, CloseAccountCardComponent, CancelarDatosCardComponent, DocumentoLegalComponent, ControlModoAhorroComponent],
   providers: [MessageService],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
