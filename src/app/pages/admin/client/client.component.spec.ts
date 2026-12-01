@@ -240,13 +240,13 @@ describe('ClientComponent', () => {
       });
 
       it('ofrece restablecer la contraseña cuando el apoderado tiene una cuenta activa', () => {
-        const client = { ...persona(true), userId: 15, email: 'cliente@example.test', cuentaPendiente: false };
+        const client = { ...persona(true), userId: 15, email: 'cliente@example.test', cuentaPendiente: false, estadoAccesoPortal: 'ACTIVO' };
 
         expect(etiquetas(client)).toContain('Restablecer contraseña');
       });
 
       it('no ofrece restablecer la contraseña mientras la cuenta espera activación', () => {
-        const client = { ...persona(true), userId: 15, email: 'cliente@example.test', cuentaPendiente: true };
+        const client = { ...persona(true), userId: 15, email: 'cliente@example.test', cuentaPendiente: true, estadoAccesoPortal: 'ACTIVO' };
 
         expect(etiquetas(client)).not.toContain('Restablecer contraseña');
       });
@@ -256,7 +256,7 @@ describe('ClientComponent', () => {
         let canManageCredentials = false;
         hasAccess.and.callFake((vista: string) =>
           vista === 'VISTA_GESTION_CREDENCIALES' ? canManageCredentials : true);
-        const client = { ...persona(true), userId: 15, email: 'cliente@example.test', cuentaPendiente: false };
+        const client = { ...persona(true), userId: 15, email: 'cliente@example.test', cuentaPendiente: false, estadoAccesoPortal: 'ACTIVO' };
 
         expect(etiquetas(client)).not.toContain('Restablecer contraseña');
 
