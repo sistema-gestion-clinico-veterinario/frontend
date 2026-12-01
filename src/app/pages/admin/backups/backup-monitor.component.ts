@@ -116,7 +116,7 @@ export class BackupMonitorComponent implements OnInit {
   chipClass(status: BackupRunStatus | BackupComponentStatus): string {
     if (status === 'SUCCESS') return 'bg-green-50 text-green-700';
     if (status === 'FAILED') return 'bg-red-50 text-red-600';
-    if (status === 'PARTIAL') return 'bg-amber-50 text-amber-700';
+    if (status === 'PARTIAL') return 'bg-red-50 text-red-600';
     if (status === 'SKIPPED') return 'bg-slate-100 text-slate-600';
     return 'bg-blue-50 text-blue-600';
   }
@@ -124,7 +124,7 @@ export class BackupMonitorComponent implements OnInit {
   dotClass(status: BackupRunStatus | BackupComponentStatus): string {
     if (status === 'SUCCESS') return 'bg-green-500';
     if (status === 'FAILED') return 'bg-red-500';
-    if (status === 'PARTIAL') return 'bg-amber-500';
+    if (status === 'PARTIAL') return 'bg-red-500';
     if (status === 'SKIPPED') return 'bg-slate-400';
     return 'bg-blue-500';
   }
