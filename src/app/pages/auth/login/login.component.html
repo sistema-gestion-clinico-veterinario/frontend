@@ -25,6 +25,17 @@
         </p>
       </header>
 
+      @if (brandUnavailable) {
+        <div class="mb-5 flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-700">
+          <div>
+            <p>No pudimos cargar los datos de la clínica. Puede ser un problema temporal.</p>
+            <button type="button" (click)="reintentarMarca()" class="mt-1 inline-block font-semibold underline hover:text-slate-900">
+              Reintentar
+            </button>
+          </div>
+        </div>
+      }
+
       @if (brandNotFound) {
         <div class="mb-5 flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm font-medium text-rose-700">
           <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
