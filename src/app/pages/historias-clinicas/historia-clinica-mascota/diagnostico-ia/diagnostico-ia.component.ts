@@ -266,7 +266,7 @@ export class DiagnosticoIaComponent implements OnChanges {
 
       const encabezado: InstanceType<typeof Paragraph>[] = [
         new Paragraph({
-          text: 'Informe de Diagnóstico IA',
+          text: 'Síntesis clínica asistida por IA',
           heading: HeadingLevel.HEADING_1,
           spacing: { after: 120 },
         }),
@@ -360,7 +360,7 @@ export class DiagnosticoIaComponent implements OnChanges {
       const url  = URL.createObjectURL(blob);
       const a    = document.createElement('a');
       a.href     = url;
-      a.download = `diagnostico_ia_${nombre.replace(/\s+/g, '_')}.docx`;
+      a.download = `sintesis_clinica_ia_${nombre.replace(/\s+/g, '_')}.docx`;
       a.click();
       URL.revokeObjectURL(url);
     } finally {
