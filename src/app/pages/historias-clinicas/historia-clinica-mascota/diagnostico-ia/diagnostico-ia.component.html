@@ -181,6 +181,37 @@
                   </div>
                 }
 
+                @if (resultado.concordance && resultado.concordance.total_radiographs > 1) {
+                  <section class="border-b border-slate-200 py-5" aria-labelledby="concordancia-proyecciones">
+                    <div class="flex flex-wrap items-end justify-between gap-2">
+                      <div>
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-blue-600">Lectura conjunta</p>
+                        <h4 id="concordancia-proyecciones" class="mt-1 text-base font-extrabold text-slate-900">
+                          Concordancia entre proyecciones
+                        </h4>
+                      </div>
+                      <span class="text-xs font-extrabold text-slate-700">
+                        {{ etiquetaConcordancia(resultado.concordance.overall_status) }}
+                      </span>
+                    </div>
+                    <div class="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
+                      @for (clase of clasesConcordancia(resultado); track clase.class_name) {
+                        <div class="border-l-2 pl-3"
+                          [class]="clase.status === 'concordant' ? 'border-emerald-500' : clase.status === 'partial' ? 'border-amber-400' : 'border-slate-300'">
+                          <p class="text-sm font-extrabold text-slate-900">{{ clase.class_label }}</p>
+                          <p class="mt-1 text-xs font-bold text-slate-600">
+                            {{ clase.positive_count }} de {{ clase.evaluated_count }} sobre el umbral
+                          </p>
+                          <p class="mt-1 text-xs text-slate-500">
+                            Promedio {{ clase.mean_probability * 100 | number:'1.0-1' }}% · rango
+                            {{ clase.min_probability * 100 | number:'1.0-1' }}–{{ clase.max_probability * 100 | number:'1.0-1' }}%
+                          </p>
+                        </div>
+                      }
+                    </div>
+                  </section>
+                }
+
                 <div class="divide-y divide-slate-200">
                   @for (radio of resultado.radiographs; track claveRadiografia(radio); let indice = $index) {
                     <article class="py-8 first:pt-6">
@@ -256,6 +287,33 @@
                             </p>
                           </aside>
                         </div>
+
+                        @if (explicacionesComplementariasDe(radio).length) {
+                          <section class="mt-6 border-t border-slate-200 pt-5" aria-label="Mapas Grad-CAM complementarios">
+                            <h5 class="text-sm font-extrabold text-slate-900">Mapas de influencia complementarios</h5>
+                            <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                              @for (complementaria of explicacionesComplementariasDe(radio); track complementaria.class_name) {
+                                <button type="button" class="m-0 min-w-0 text-left"
+                                  (click)="seleccionarExplicacion(radio, complementaria.class_name)">
+                                  <div class="overflow-hidden rounded-lg bg-slate-950">
+                                    <img [src]="complementaria.heatmap_data_url"
+                                      class="block aspect-square max-h-[300px] w-full object-contain"
+                                      [alt]="'Mapa de influencia complementario para ' + complementaria.class_label">
+                                  </div>
+                                  <span class="mt-2 flex items-center justify-between gap-2 text-xs font-bold text-slate-700">
+                                    <span>{{ complementaria.class_label }}</span>
+                                    <span [class]="complementaria.positive ? 'text-emerald-700' : 'text-slate-500'">
+                                      {{ complementaria.probability * 100 | number:'1.0-1' }}%
+                                    </span>
+                                  </span>
+                                  <span class="mt-0.5 block text-[11px] text-slate-500">
+                                    {{ complementaria.positive ? 'Sobre el umbral' : 'Exploratorio · bajo el umbral' }}
+                                  </span>
+                                </button>
+                              }
+                            </div>
+                          </section>
+                        }
                       }
 
                       <section class="mt-6 border-t border-slate-200 pt-5">
