@@ -158,15 +158,26 @@ describe('DiagnosticoIaComponent', () => {
       type: 'model_result', model: 'densenet121', errors: [],
       summary: { diagnoses: ['cardiomegaly'], predictions: {} },
       radiographs: [{
-        filename: 'torax.png', model: 'densenet121', inference_ms: 800,
+        analysis_id: '3:9', filename: 'torax.png', model: 'densenet121', inference_ms: 800,
         diagnoses: ['cardiomegaly'], image_quality: { parece_radiografia: true, issues: [] },
+        original_data_url: 'data:image/jpeg;base64,AA==',
+        technical_conclusion: 'El modelo encontró respaldo automatizado para Cardiomegalia.',
         predictions: {
           cardiomegaly: { label: 'Cardiomegalia', probability: 0.81, threshold: 0.77, margin: 0.04, positive: true },
         },
+        explanations: [{
+          class_name: 'cardiomegaly', class_label: 'Cardiomegalia', method: 'Grad-CAM',
+          probability: 0.81, threshold: 0.77, margin: 0.04, positive: true,
+          heatmap_data_url: 'data:image/jpeg;base64,AA==', highlighted_area_percent: 18,
+          focus: { x_percent: 50, y_percent: 50, zone: 'sector visual medio central' },
+          narrative: 'Explicación exacta de la evidencia.',
+        }],
         explanation: {
           class_name: 'cardiomegaly', class_label: 'Cardiomegalia', method: 'Grad-CAM',
+          probability: 0.81, threshold: 0.77, margin: 0.04, positive: true,
           original_data_url: 'data:image/jpeg;base64,AA==', heatmap_data_url: 'data:image/jpeg;base64,AA==',
-          highlighted_area_percent: 18,
+          highlighted_area_percent: 18, focus: { x_percent: 50, y_percent: 50, zone: 'centro' },
+          narrative: 'Explicación exacta de la evidencia.',
         },
       }],
     });
