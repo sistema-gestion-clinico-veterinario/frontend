@@ -147,6 +147,34 @@ describe('DiagnosticoIaComponent', () => {
     expect(component.error()).toContain('no pudo responder');
   });
 
+  it('conserva el resultado radiográfico separado del texto generado por OpenAI', async () => {
+    autorizaciones.autorizacion.and.returnValue(respuesta(autorizacion()));
+    const flujo = new Subject<SseEvento>();
+    diagnostico.analizarStream.and.returnValue(flujo);
+    component.abrir();
+    await component.analizar();
+
+    flujo.next({
+      type: 'model_result', model: 'densenet121', errors: [],
+      summary: { diagnoses: ['cardiomegaly'], predictions: {} },
+      radiographs: [{
+        filename: 'torax.png', model: 'densenet121', inference_ms: 800,
+        diagnoses: ['cardiomegaly'], image_quality: { parece_radiografia: true, issues: [] },
+        predictions: {
+          cardiomegaly: { label: 'Cardiomegalia', probability: 0.81, threshold: 0.77, margin: 0.04, positive: true },
+        },
+        explanation: {
+          class_name: 'cardiomegaly', class_label: 'Cardiomegalia', method: 'Grad-CAM',
+          original_data_url: 'data:image/jpeg;base64,AA==', heatmap_data_url: 'data:image/jpeg;base64,AA==',
+          highlighted_area_percent: 18,
+        },
+      }],
+    });
+
+    expect(component.resultadoModelo()?.radiographs[0].filename).toBe('torax.png');
+    expect(component.texto()).toBe('');
+  });
+
   it('una respuesta que termina sin texto ni error avisa que no hubo respuesta', async () => {
     autorizaciones.autorizacion.and.returnValue(respuesta(autorizacion()));
     const flujo = new Subject<SseEvento>();
