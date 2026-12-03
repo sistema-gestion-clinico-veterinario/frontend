@@ -27,7 +27,7 @@ import { formatearFechaClinica } from '../../../../shared/utils/fecha-clinica.ut
   encapsulation: ViewEncapsulation.None,
   styles: [`
     .ia-report h2 {
-      font-size: 0.68rem;
+      font-size: 1rem;
       font-weight: 800;
       color: var(--brand-primary);
       text-transform: uppercase;
@@ -38,13 +38,13 @@ import { formatearFechaClinica } from '../../../../shared/utils/fecha-clinica.ut
     }
     .ia-report h2:first-child { margin-top: 0; }
     .ia-report h3 {
-      font-size: 0.7rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: #1e293b;
       margin: 0.65rem 0 0.2rem;
     }
     .ia-report p {
-      font-size: 0.72rem;
+      font-size: 0.875rem;
       color: #475569;
       line-height: 1.65;
       margin: 0.2rem 0;
@@ -55,7 +55,7 @@ import { formatearFechaClinica } from '../../../../shared/utils/fecha-clinica.ut
       list-style-type: disc;
     }
     .ia-report li {
-      font-size: 0.72rem;
+      font-size: 0.875rem;
       color: #475569;
       line-height: 1.6;
       margin: 0.15rem 0;
@@ -71,7 +71,7 @@ import { formatearFechaClinica } from '../../../../shared/utils/fecha-clinica.ut
     .ia-report em { font-style: italic; }
     .ia-report code {
       font-family: monospace;
-      font-size: 0.65rem;
+      font-size: 0.8rem;
       background: #f1f5f9;
       padding: 1px 5px;
       border-radius: 3px;
@@ -90,6 +90,14 @@ export class DiagnosticoIaComponent implements OnChanges {
   private readonly archivoCache = new Map<string, Promise<File>>();
   private mascotaCacheId: number | null = null;
   private recibioResultadoModelo = false;
+  readonly nivelesRadar = [0.25, 0.5, 0.75, 1];
+  private readonly ordenRadar = [
+    'alveolar_pattern',
+    'bronchial_pattern',
+    'pleural_effusion',
+    'cardiomegaly',
+    'no_finding',
+  ];
 
   abierto            = signal(false);
   analizando         = signal(false);
@@ -145,7 +153,7 @@ export class DiagnosticoIaComponent implements OnChanges {
     const labels: Record<string, string> = {
       procesando_radiografias: 'Analizando radiografías y generando el mapa explicativo…',
       procesando_laboratorio: 'Procesando los resultados de laboratorio…',
-      redactando_informe: 'Preparando la correlación clínica con OpenAI…',
+      redactando_informe: 'Preparando la interpretación clínica…',
     };
     return labels[this.estadoProceso()] ?? 'Analizando…';
   }
@@ -154,6 +162,57 @@ export class DiagnosticoIaComponent implements OnChanges {
     return Object.entries(radiografia.predictions)
       .map(([key, value]) => ({ key, ...value }))
       .sort((a, b) => b.probability - a.probability);
+  }
+
+  radarDatosDe(radiografia: RadiografiaAnalizada) {
+    const entradas = Object.entries(radiografia.predictions)
+      .map(([key, value]) => ({ key, ...value }))
+      .sort((a, b) => {
+        const ia = this.ordenRadar.indexOf(a.key);
+        const ib = this.ordenRadar.indexOf(b.key);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      });
+    const total = Math.max(entradas.length, 1);
+    return entradas.map((item, index) => {
+      const angle = -Math.PI / 2 + (index * 2 * Math.PI) / total;
+      const labelRadius = 116;
+      const labelX = 150 + Math.cos(angle) * labelRadius;
+      return {
+        ...item,
+        axisX: 150 + Math.cos(angle) * 88,
+        axisY: 130 + Math.sin(angle) * 88,
+        labelX,
+        labelY: 130 + Math.sin(angle) * labelRadius,
+        anchor: labelX < 140 ? 'end' : labelX > 160 ? 'start' : 'middle',
+      };
+    });
+  }
+
+  radarPuntosDe(
+    radiografia: RadiografiaAnalizada,
+    campo: 'probability' | 'threshold',
+    escala = 1,
+  ): string {
+    const datos = this.radarDatosDe(radiografia);
+    const total = Math.max(datos.length, 1);
+    return datos.map((item, index) => {
+      const angle = -Math.PI / 2 + (index * 2 * Math.PI) / total;
+      const value = campo === 'probability' ? item.probability : item.threshold;
+      const radius = 88 * Math.max(0, Math.min(1, value)) * escala;
+      return `${150 + Math.cos(angle) * radius},${130 + Math.sin(angle) * radius}`;
+    }).join(' ');
+  }
+
+  radarAnilloDe(radiografia: RadiografiaAnalizada, escala: number): string {
+    return this.radarPuntosDe(radiografia, 'probability', escala)
+      .split(' ')
+      .map((_, index) => {
+        const total = Math.max(this.radarDatosDe(radiografia).length, 1);
+        const angle = -Math.PI / 2 + (index * 2 * Math.PI) / total;
+        const radius = 88 * escala;
+        return `${150 + Math.cos(angle) * radius},${130 + Math.sin(angle) * radius}`;
+      })
+      .join(' ');
   }
 
   claveRadiografia(radiografia: RadiografiaAnalizada): string {
