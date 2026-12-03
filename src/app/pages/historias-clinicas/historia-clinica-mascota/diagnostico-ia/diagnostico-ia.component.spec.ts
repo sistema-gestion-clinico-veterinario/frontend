@@ -217,7 +217,7 @@ describe('DiagnosticoIaComponent - pantalla', () => {
   });
   const texto = () => (fixture.nativeElement as HTMLElement).textContent?.replace(/\s+/g, ' ') ?? '';
   const botonAnalizar = () => [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')]
-    .find(b => /Analizar con IA/.test(b.textContent ?? ''));
+    .find(b => /Iniciar análisis|Actualizar análisis/.test(b.textContent ?? ''));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
