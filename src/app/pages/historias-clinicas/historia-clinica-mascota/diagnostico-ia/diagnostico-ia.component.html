@@ -185,7 +185,7 @@
                 </div>
               }
               <!-- Estado: Streaming / Respuesta -->
-              @if (texto() || streaming()) {
+              @if (texto() || streaming() || resultadoModelo()) {
                 <div class="flex flex-col gap-4">
                   <!-- Advertencia: imagen con anomalías -->
                   @if (imageQualityIssues().length) {
@@ -204,6 +204,87 @@
                       </div>
                     </div>
                   }
+                  @if (resultadoModelo(); as resultado) {
+                    <section class="rounded-xl border border-violet-200 bg-violet-50/40 overflow-hidden">
+                      <div class="px-4 py-3 border-b border-violet-100 bg-violet-50">
+                        <div class="flex items-start justify-between gap-3">
+                          <div>
+                            <p class="text-xs font-extrabold text-violet-900">Evidencia del modelo radiográfico</p>
+                            <p class="mt-1 text-[10px] leading-relaxed text-violet-700">
+                              Resultado directo de DenseNet-121, independiente de la redacción de OpenAI.
+                            </p>
+                          </div>
+                          <span class="shrink-0 rounded-full bg-white px-2 py-1 text-[9px] font-extrabold text-violet-700 border border-violet-200">
+                            {{ resultado.radiographs.length }} placa{{ resultado.radiographs.length === 1 ? '' : 's' }}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div class="p-4 flex flex-col gap-5">
+                        @for (radio of resultado.radiographs; track radio.filename) {
+                          <article class="flex flex-col gap-3">
+                            <div class="flex items-center justify-between gap-3">
+                              <p class="text-[11px] font-extrabold text-slate-800 break-all">{{ radio.filename }}</p>
+                              <span class="text-[9px] font-bold text-slate-400 whitespace-nowrap">
+                                {{ radio.inference_ms / 1000 | number:'1.1-1' }} s
+                              </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <figure class="m-0">
+                                <img [src]="radio.explanation.original_data_url"
+                                  class="block w-full rounded-lg bg-black object-contain aspect-square"
+                                  [alt]="'Radiografía procesada ' + radio.filename">
+                                <figcaption class="mt-1.5 text-center text-[9px] font-bold text-slate-500">Imagen procesada</figcaption>
+                              </figure>
+                              <figure class="m-0">
+                                <img [src]="radio.explanation.heatmap_data_url"
+                                  class="block w-full rounded-lg bg-black object-contain aspect-square"
+                                  [alt]="'Mapa Grad-CAM para ' + radio.explanation.class_label">
+                                <figcaption class="mt-1.5 text-center text-[9px] font-bold text-slate-500">
+                                  Grad-CAM · {{ radio.explanation.class_label }} · área resaltada
+                                  {{ radio.explanation.highlighted_area_percent | number:'1.0-1' }}%
+                                </figcaption>
+                              </figure>
+                            </div>
+
+                            <div class="rounded-lg bg-white border border-slate-200 overflow-hidden">
+                              <div class="grid grid-cols-[minmax(0,1fr)_52px_52px_48px_64px] gap-1 px-3 py-2 bg-slate-50 border-b border-slate-200
+                                          text-[8px] font-extrabold uppercase tracking-wide text-slate-400">
+                                <span>Clase</span><span class="text-right">Puntaje</span><span class="text-right">Umbral</span><span class="text-right">Margen</span><span class="text-right">Resultado</span>
+                              </div>
+                              @for (pred of prediccionesDe(radio); track pred.key) {
+                                <div class="grid grid-cols-[minmax(0,1fr)_52px_52px_48px_64px] gap-1 items-center px-3 py-2 border-b last:border-b-0 border-slate-100 text-[9px]">
+                                  <span class="font-bold text-slate-700 truncate">{{ pred.label }}</span>
+                                  <span class="text-right font-extrabold text-slate-700">{{ pred.probability * 100 | number:'1.0-1' }}%</span>
+                                  <span class="text-right text-slate-500">{{ pred.threshold * 100 | number:'1.0-1' }}%</span>
+                                  <span class="text-right font-bold" [class]="pred.margin >= 0 ? 'text-emerald-600' : 'text-slate-500'">
+                                    {{ pred.margin >= 0 ? '+' : '' }}{{ pred.margin * 100 | number:'1.0-1' }}
+                                  </span>
+                                  <span class="text-right font-extrabold" [class]="pred.positive ? 'text-emerald-600' : 'text-slate-400'">
+                                    {{ pred.positive ? 'Supera' : 'No supera' }}
+                                  </span>
+                                </div>
+                              }
+                            </div>
+
+                            <div class="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 border border-amber-100">
+                              <i class="pi pi-info-circle text-amber-500 text-[10px] mt-0.5"></i>
+                              <p class="text-[9px] leading-relaxed text-amber-800">
+                                Las zonas cálidas muestran qué regiones influyeron más en la clasificación de
+                                <strong>{{ radio.explanation.class_label }}</strong>. No delimitan una lesión ni representan probabilidad por píxel.
+                                El área resaltada es una proporción visual de la imagen procesada.
+                              </p>
+                            </div>
+                          </article>
+                        }
+
+                        @for (fallo of resultado.errors; track fallo.filename) {
+                          <p class="text-[10px] font-bold text-red-600">{{ fallo.filename }}: {{ fallo.message }}</p>
+                        }
+                      </div>
+                    </section>
+                  }
                   <!-- Skeleton mientras llega el primer chunk -->
                   @if (streaming() && !texto()) {
                     <div class="flex flex-col gap-2.5">
@@ -213,7 +294,7 @@
                            bg-blue-500/10 text-blue-500 border border-blue-500/15">
                             {{ escenarioLabel }}
                           </span>
-                          <span class="text-[10px] text-slate-400 font-medium animate-pulse">Analizando…</span>
+                          <span class="text-[10px] text-slate-400 font-medium animate-pulse">{{ estadoProcesoLabel }}</span>
                         </div>
                       }
                       <div class="flex flex-col gap-2 animate-pulse">

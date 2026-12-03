@@ -5,7 +5,11 @@ import { DiagnosticoIaService } from '../../../../core/services/diagnostico-ia.s
 import { IaAutorizacionService, esErrorDeAutorizacionIa } from '../../../../core/services/ia-autorizacion.service';
 import { AutorizacionIa } from '../../../../models/response/autorizacion-ia-response';
 import { HistoriaClinicaService } from '../../../../core/services/historia-clinica.service';
-import { ESCENARIO_LABEL } from '../../../../models/response/diagnostico-ia-response';
+import {
+  ESCENARIO_LABEL,
+  RadiografiaAnalizada,
+  ResultadoModeloRadiografico,
+} from '../../../../models/response/diagnostico-ia-response';
 import {
   HistoriaClinicaDetalle,
   ConsultaResumen,
@@ -92,6 +96,8 @@ export class DiagnosticoIaComponent implements OnChanges {
   escenario          = signal('');
   copiado            = signal(false);
   imageQualityIssues = signal<string[]>([]);
+  estadoProceso      = signal('');
+  resultadoModelo    = signal<ResultadoModeloRadiografico | null>(null);
   autorizacion       = signal<AutorizacionIa | null>(null);
   verificandoAutorizacion = signal(false);
   errorAutorizacion  = signal(false);
@@ -129,12 +135,29 @@ export class DiagnosticoIaComponent implements OnChanges {
     return 'Historia Clínica';
   }
 
+  get estadoProcesoLabel(): string {
+    const labels: Record<string, string> = {
+      procesando_radiografias: 'Analizando radiografías y generando el mapa explicativo…',
+      procesando_laboratorio: 'Procesando los resultados de laboratorio…',
+      redactando_informe: 'Preparando la correlación clínica con OpenAI…',
+    };
+    return labels[this.estadoProceso()] ?? 'Analizando…';
+  }
+
+  prediccionesDe(radiografia: RadiografiaAnalizada) {
+    return Object.entries(radiografia.predictions)
+      .map(([key, value]) => ({ key, ...value }))
+      .sort((a, b) => b.probability - a.probability);
+  }
+
   ngOnChanges(): void {
     this.texto.set('');
     this.error.set('');
     this.escenario.set('');
     this.copiado.set(false);
     this.imageQualityIssues.set([]);
+    this.estadoProceso.set('');
+    this.resultadoModelo.set(null);
     this.autorizacion.set(null);
     this.errorAutorizacion.set(false);
     if (this.openInitially && !this.abierto()) {
@@ -321,6 +344,8 @@ export class DiagnosticoIaComponent implements OnChanges {
     this.error.set(null);
     this.escenario.set('');
     this.imageQualityIssues.set([]);
+    this.estadoProceso.set('');
+    this.resultadoModelo.set(null);
 
     let formData: FormData;
     try {
@@ -336,17 +361,24 @@ export class DiagnosticoIaComponent implements OnChanges {
 
     this.streamSub = this.iaService.analizarStream(formData).subscribe({
       next: evt => {
+        if (evt.type === 'status') this.estadoProceso.set(evt.stage);
         if (evt.type === 'meta') {
           this.escenario.set(evt.escenario);
           if (evt.image_quality && !evt.image_quality.parece_radiografia) {
             this.imageQualityIssues.set(evt.image_quality.issues ?? []);
           }
         }
+        if (evt.type === 'model_result') {
+          const { type: _type, ...resultado } = evt;
+          this.resultadoModelo.set(resultado);
+        }
         if (evt.type === 'chunk')  this.texto.update(t => t + evt.text);
-        if (evt.type === 'error')  this.error.set('El asistente de IA no pudo responder. Inténtalo nuevamente.');
+        if (evt.type === 'error')  this.error.set(evt.message || 'El asistente de IA no pudo responder. Inténtalo nuevamente.');
+        if (evt.type === 'done')   this.estadoProceso.set('');
       },
       error: (err) => {
         this.streaming.set(false);
+        this.estadoProceso.set('');
         if (esErrorDeAutorizacionIa(err)) {
           const actual = this.autorizacion();
           if (actual) this.autorizacion.set({ ...actual, autorizada: false, fecha: null, canal: null });
@@ -356,6 +388,7 @@ export class DiagnosticoIaComponent implements OnChanges {
       },
       complete: () => {
         this.streaming.set(false);
+        this.estadoProceso.set('');
         if (!this.texto() && !this.error()) {
           this.error.set('El asistente de IA no devolvió respuesta. Inténtalo nuevamente.');
         }
