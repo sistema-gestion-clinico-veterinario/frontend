@@ -172,9 +172,6 @@
                   <div>
                     <p class="text-xs font-extrabold uppercase tracking-[0.14em] text-blue-600">Resultado del modelo</p>
                     <h3 id="evidencia-radiografica" class="mt-1 text-lg font-extrabold text-slate-900">Evidencia radiográfica</h3>
-                    <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
-                      Cada clase se compara con su propio umbral. El mapa indica influencia visual, no confirma una lesión ni un diagnóstico.
-                    </p>
                   </div>
                 </div>
 
@@ -207,15 +204,15 @@
 
                       <div class="mt-6">
                         <p class="text-xs font-extrabold uppercase tracking-wider text-blue-600">Clase para revisar</p>
-                        <div class="mt-3 grid grid-cols-2 gap-2 xl:grid-cols-3">
+                        <div class="mt-3 flex flex-wrap gap-2">
                           @for (explicacion of explicacionesDe(radio); track explicacion.class_name) {
                             <button type="button" (click)="seleccionarExplicacion(radio, explicacion.class_name)"
-                              class="flex min-h-14 items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left transition-colors"
+                              class="inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-left transition-colors"
                               [class]="explicacionActiva(radio).class_name === explicacion.class_name
                                 ? 'border-blue-600 bg-blue-600 text-white shadow-sm'
                                 : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50'">
                               <span class="text-xs font-extrabold leading-4">{{ explicacion.class_label }}</span>
-                              <span class="shrink-0 text-xs font-extrabold">{{ explicacion.probability * 100 | number:'1.0-1' }}%</span>
+                              <span class="shrink-0 text-[11px] font-extrabold opacity-80">{{ explicacion.probability * 100 | number:'1.0-1' }}%</span>
                             </button>
                           }
                         </div>
@@ -266,23 +263,50 @@
                           <h5 class="text-sm font-extrabold text-slate-900">Comparación de todas las clases</h5>
                           <p class="mt-1 text-xs text-slate-600">Salida completa del clasificador para esta radiografía.</p>
                         </div>
-                        <div class="overflow-x-auto">
-                          <table class="w-full min-w-[620px] text-left text-xs">
-                            <thead class="border-b border-slate-300 text-slate-500">
-                              <tr><th class="py-3 font-bold">Clase</th><th class="py-3 text-right font-bold">Puntaje</th><th class="py-3 text-right font-bold">Umbral</th><th class="py-3 text-right font-bold">Diferencia</th><th class="py-3 text-right font-bold">Comparación</th></tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100">
-                              @for (pred of prediccionesDe(radio); track pred.key) {
-                                <tr>
-                                  <td class="py-3 font-bold text-slate-800">{{ pred.label }}</td>
-                                  <td class="py-3 text-right font-semibold text-slate-800">{{ pred.probability * 100 | number:'1.0-1' }}%</td>
-                                  <td class="py-3 text-right text-slate-600">{{ pred.threshold * 100 | number:'1.0-1' }}%</td>
-                                  <td class="py-3 text-right font-bold" [class]="pred.margin >= 0 ? 'text-emerald-700' : 'text-slate-600'">{{ pred.margin >= 0 ? '+' : '' }}{{ pred.margin * 100 | number:'1.0-1' }}</td>
-                                  <td class="py-3 text-right font-bold" [class]="pred.positive ? 'text-emerald-700' : 'text-slate-500'">{{ pred.positive ? 'Sobre umbral' : 'Bajo umbral' }}</td>
-                                </tr>
+                        <div class="grid items-center gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
+                          <figure class="m-0">
+                            <svg viewBox="0 0 300 270" class="mx-auto block w-full max-w-[320px]" role="img"
+                              aria-label="Gráfico radar de puntajes y umbrales por clase">
+                              @for (nivel of nivelesRadar; track nivel) {
+                                <polygon [attr.points]="radarAnilloDe(radio, nivel)" fill="none"
+                                  stroke="#e2e8f0" stroke-width="1"></polygon>
                               }
-                            </tbody>
-                          </table>
+                              @for (dato of radarDatosDe(radio); track dato.key) {
+                                <line x1="150" y1="130" [attr.x2]="dato.axisX" [attr.y2]="dato.axisY"
+                                  stroke="#e2e8f0" stroke-width="1"></line>
+                                <text [attr.x]="dato.labelX" [attr.y]="dato.labelY"
+                                  [attr.text-anchor]="dato.anchor" dominant-baseline="middle"
+                                  fill="#475569" font-size="9" font-weight="700">{{ dato.label }}</text>
+                              }
+                              <polygon [attr.points]="radarPuntosDe(radio, 'threshold')" fill="rgba(148,163,184,0.08)"
+                                stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"></polygon>
+                              <polygon [attr.points]="radarPuntosDe(radio, 'probability')" fill="rgba(8,145,178,0.18)"
+                                stroke="#0891b2" stroke-width="2.5"></polygon>
+                            </svg>
+                            <figcaption class="mt-1 flex flex-wrap justify-center gap-4 text-[11px] font-bold text-slate-600">
+                              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-cyan-600"></span>Puntaje</span>
+                              <span class="inline-flex items-center gap-1.5"><span class="h-0 w-4 border-t-2 border-dashed border-slate-400"></span>Umbral</span>
+                            </figcaption>
+                          </figure>
+
+                          <div class="overflow-x-auto">
+                            <table class="w-full min-w-[620px] text-left text-xs">
+                              <thead class="border-b border-slate-300 text-slate-500">
+                                <tr><th class="py-3 font-bold">Clase</th><th class="py-3 text-right font-bold">Puntaje</th><th class="py-3 text-right font-bold">Umbral</th><th class="py-3 text-right font-bold">Diferencia</th><th class="py-3 text-right font-bold">Comparación</th></tr>
+                              </thead>
+                              <tbody class="divide-y divide-slate-100">
+                                @for (pred of prediccionesDe(radio); track pred.key) {
+                                  <tr>
+                                    <td class="py-3 font-bold text-slate-800">{{ pred.label }}</td>
+                                    <td class="py-3 text-right font-semibold text-slate-800">{{ pred.probability * 100 | number:'1.0-1' }}%</td>
+                                    <td class="py-3 text-right text-slate-600">{{ pred.threshold * 100 | number:'1.0-1' }}%</td>
+                                    <td class="py-3 text-right font-bold" [class]="pred.margin >= 0 ? 'text-emerald-700' : 'text-slate-600'">{{ pred.margin >= 0 ? '+' : '' }}{{ pred.margin * 100 | number:'1.0-1' }}</td>
+                                    <td class="py-3 text-right font-bold" [class]="pred.positive ? 'text-emerald-700' : 'text-slate-500'">{{ pred.positive ? 'Sobre umbral' : 'Bajo umbral' }}</td>
+                                  </tr>
+                                }
+                              </tbody>
+                            </table>
+                          </div>
                         </div>
                       </section>
                     </article>
@@ -301,10 +325,6 @@
                   <div>
                     <p class="text-xs font-extrabold uppercase tracking-[0.14em] text-blue-600">Integración clínica</p>
                     <h3 class="mt-1 text-lg font-extrabold text-slate-900">Interpretación clínica asistida</h3>
-                    <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
-                      Integra los datos del paciente, la evolución clínica, las imágenes, el laboratorio y la salida del modelo.
-                      Señala los signos relevantes y cualquier diferencia entre la evidencia visual y la clasificación automatizada.
-                    </p>
                   </div>
                   <div class="flex items-center gap-4">
                     <button type="button" (click)="copiarTexto()" class="text-xs font-bold text-slate-600 hover:text-blue-700">
