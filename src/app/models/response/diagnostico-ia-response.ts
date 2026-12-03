@@ -50,6 +50,31 @@ export interface RadiografiaAnalizada {
   dicom_metadata?: Record<string, string>;
 }
 
+export interface ConcordanciaClaseRadiografica {
+  class_name: string;
+  class_label: string;
+  status: 'single_projection' | 'concordant' | 'partial' | 'below_threshold';
+  positive_count: number;
+  evaluated_count: number;
+  mean_probability: number;
+  min_probability: number;
+  max_probability: number;
+  spread: number;
+  strongest_projection_index: number;
+  projections: {
+    projection_index: number;
+    probability: number;
+    threshold: number;
+    positive: boolean;
+  }[];
+}
+
+export interface ConcordanciaRadiografica {
+  total_radiographs: number;
+  overall_status: 'single_projection' | 'concordant' | 'partial' | 'no_positive_concordance';
+  classes: ConcordanciaClaseRadiografica[];
+}
+
 export interface ResultadoModeloRadiografico {
   model: string;
   radiographs: RadiografiaAnalizada[];
@@ -57,6 +82,7 @@ export interface ResultadoModeloRadiografico {
     diagnoses: string[];
     predictions: Record<string, PrediccionRadiografica>;
   };
+  concordance?: ConcordanciaRadiografica;
   errors: { filename: string; message: string; source_context?: ContextoFuenteClinica }[];
 }
 
