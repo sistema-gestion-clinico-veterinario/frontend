@@ -68,52 +68,49 @@
       @if (todasConsultas.length && autorizacion()?.autorizada) {
         <div class="grid min-h-full lg:grid-cols-[260px_minmax(0,1fr)]">
           <nav class="border-b border-slate-200 bg-slate-50 px-5 py-5 lg:border-b-0 lg:border-r lg:px-5 lg:py-6">
-            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Contenido incluido</p>
+            <p class="text-xs font-extrabold uppercase tracking-[0.14em] text-slate-500">Contenido incluido</p>
 
             <dl class="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-0 lg:divide-y lg:divide-slate-200">
               <div class="py-2 lg:flex lg:items-center lg:justify-between">
-                <dt class="text-[10px] text-slate-500">Atenciones</dt>
+                <dt class="text-xs text-slate-600">Atenciones</dt>
                 <dd class="mt-0.5 text-sm font-extrabold text-slate-900 lg:mt-0">{{ hc.consultas.length }}</dd>
               </div>
               <div class="py-2 lg:flex lg:items-center lg:justify-between">
-                <dt class="text-[10px] text-slate-500">Radiografías</dt>
+                <dt class="text-xs text-slate-600">Radiografías</dt>
                 <dd class="mt-0.5 text-sm font-extrabold text-slate-900 lg:mt-0">{{ archivosRadio.length }}</dd>
               </div>
               <div class="py-2 lg:flex lg:items-center lg:justify-between">
-                <dt class="text-[10px] text-slate-500">Laboratorios</dt>
+                <dt class="text-xs text-slate-600">Laboratorios</dt>
                 <dd class="mt-0.5 text-sm font-extrabold text-slate-900 lg:mt-0">{{ archivosLab.length }}</dd>
               </div>
             </dl>
 
             @if (consultasConFuentes.length) {
-              <details class="mt-5 border-t border-slate-200 pt-4">
-                <summary class="flex cursor-pointer list-none items-center justify-between text-[11px] font-bold text-slate-700">
-                  Ver fuentes por atención
-                  <i class="pi pi-chevron-down text-[9px] text-slate-400"></i>
-                </summary>
+              <section class="mt-5 border-t border-slate-200 pt-4">
+                <p class="text-xs font-extrabold text-slate-700">Fuentes por atención</p>
                 <div class="mt-3 max-h-52 space-y-3 overflow-y-auto pr-1">
                   @for (fuente of consultasConFuentes; track fuente.consulta.id) {
                     <div class="border-l-2 border-slate-300 pl-3">
-                      <p class="text-[10px] font-extrabold text-slate-700">{{ formatFecha(fuente.consulta.fechaConsulta) }}</p>
-                      <p class="mt-0.5 line-clamp-2 text-[9px] leading-4 text-slate-500">{{ fuente.consulta.motivoConsulta }}</p>
-                      <p class="mt-1 text-[9px] text-slate-400">
+                      <p class="text-xs font-extrabold text-slate-800">{{ formatFecha(fuente.consulta.fechaConsulta) }}</p>
+                      <p class="mt-1 line-clamp-2 text-[11px] leading-4 text-slate-600">{{ fuente.consulta.motivoConsulta }}</p>
+                      <p class="mt-1 text-[11px] text-slate-500">
                         {{ fuente.radiografias.length }} Rx · {{ fuente.laboratorios.length }} laboratorio(s)
                       </p>
                     </div>
                   }
                 </div>
-              </details>
+              </section>
             }
 
             <div class="mt-5 border-t border-slate-200 pt-4">
-              <p class="text-[10px] text-slate-500">Última atención</p>
-              <p class="mt-1 text-[11px] font-bold leading-4 text-slate-700">{{ todasConsultas[0].motivoConsulta }}</p>
-              <p class="mt-1 text-[9px] text-slate-400">{{ formatFecha(todasConsultas[0].fechaConsulta) }}</p>
+              <p class="text-xs text-slate-600">Última atención</p>
+              <p class="mt-1 text-xs font-bold leading-5 text-slate-800">{{ todasConsultas[0].motivoConsulta }}</p>
+              <p class="mt-1 text-[11px] text-slate-500">{{ formatFecha(todasConsultas[0].fechaConsulta) }}</p>
             </div>
 
             @if (!analizando() && !streaming()) {
               <button type="button" (click)="analizar()"
-                class="mt-5 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-blue-700">
+                class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-blue-700">
                 <i [class]="texto() || resultadoModelo() ? 'pi pi-refresh text-[10px]' : 'pi pi-sparkles text-[10px]'"></i>
                 {{ texto() || resultadoModelo() ? 'Actualizar análisis' : 'Iniciar análisis' }}
               </button>
@@ -171,17 +168,14 @@
 
             @if (resultadoModelo(); as resultado) {
               <section aria-labelledby="evidencia-radiografica">
-                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+                <div class="border-b border-slate-200 pb-4">
                   <div>
-                    <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-blue-600">Resultado del modelo</p>
+                    <p class="text-xs font-extrabold uppercase tracking-[0.14em] text-blue-600">Resultado del modelo</p>
                     <h3 id="evidencia-radiografica" class="mt-1 text-lg font-extrabold text-slate-900">Evidencia radiográfica</h3>
-                    <p class="mt-1 max-w-xl text-[11px] leading-5 text-slate-500">
+                    <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
                       Cada clase se compara con su propio umbral. El mapa indica influencia visual, no confirma una lesión ni un diagnóstico.
                     </p>
                   </div>
-                  <span class="text-[11px] font-bold text-slate-500">
-                    {{ resultado.radiographs.length }} placa{{ resultado.radiographs.length === 1 ? '' : 's' }} procesada{{ resultado.radiographs.length === 1 ? '' : 's' }}
-                  </span>
                 </div>
 
                 @if (evidenciaAnterior() || advertenciaEvidencia()) {
@@ -192,105 +186,96 @@
 
                 <div class="divide-y divide-slate-200">
                   @for (radio of resultado.radiographs; track claveRadiografia(radio); let indice = $index) {
-                    <article class="py-7 first:pt-5">
-                      <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div class="min-w-0">
-                          <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Placa {{ indice + 1 }}</p>
-                          <h4 class="mt-1 break-all text-sm font-extrabold text-slate-900">{{ radio.filename }}</h4>
-                          @if (radio.source_context?.consulta_fecha) {
-                            <p class="mt-1 text-[10px] text-slate-500">
-                              Atención del {{ formatFecha(radio.source_context!.consulta_fecha!) }}
-                              @if (radio.source_context?.consulta_motivo) { · {{ radio.source_context?.consulta_motivo }} }
-                            </p>
-                          }
-                          @if (radio.source_context?.descripcion) {
-                            <p class="mt-1 text-[10px] text-slate-500">Descripción registrada: {{ radio.source_context?.descripcion }}</p>
-                          }
-                        </div>
-                        <span class="text-[9px] text-slate-400">Procesada en {{ radio.inference_ms / 1000 | number:'1.1-1' }} s</span>
+                    <article class="py-8 first:pt-6">
+                      <div class="min-w-0">
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Estudio radiográfico</p>
+                        <h4 class="mt-1 break-all text-base font-extrabold text-slate-900">{{ radio.filename }}</h4>
+                        @if (radio.source_context?.consulta_fecha) {
+                          <p class="mt-1 text-sm leading-5 text-slate-600">
+                            Atención del {{ formatFecha(radio.source_context!.consulta_fecha!) }}
+                            @if (radio.source_context?.consulta_motivo) { · {{ radio.source_context?.consulta_motivo }} }
+                          </p>
+                        }
+                        @if (radio.source_context?.descripcion) {
+                          <p class="mt-1 text-sm text-slate-600">Descripción registrada: {{ radio.source_context?.descripcion }}</p>
+                        }
                       </div>
 
-                      <div class="mt-5">
-                        <p class="mb-2 text-[10px] font-bold text-slate-500">Clase que desea revisar</p>
-                        <div class="flex flex-wrap gap-2" role="tablist">
-                          @for (explicacion of explicacionesDe(radio); track explicacion.class_name) {
-                            <button type="button" (click)="seleccionarExplicacion(radio, explicacion.class_name)"
-                              class="rounded-md border px-3 py-2 text-[10px] font-extrabold transition-colors"
-                              [class]="explicacionActiva(radio).class_name === explicacion.class_name
-                                ? 'border-blue-600 bg-blue-600 text-white'
-                                : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-700'">
-                              {{ explicacion.class_label }}
-                            </button>
-                          }
+                      <div class="mt-6 grid items-start gap-5 xl:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.4fr)]">
+                        <figure class="m-0 min-w-0">
+                          <div class="overflow-hidden rounded-lg bg-slate-950">
+                            <img [src]="imagenOriginalDe(radio)" class="block aspect-square max-h-[440px] w-full object-contain"
+                              [alt]="'Radiografía original ' + radio.filename">
+                          </div>
+                          <figcaption class="mt-2 text-center text-xs font-bold text-slate-600">Imagen analizada</figcaption>
+                        </figure>
+
+                        <div>
+                          <div class="mb-3 flex items-end justify-between gap-3">
+                            <div>
+                              <p class="text-xs font-extrabold uppercase tracking-wider text-blue-600">Mapas de influencia</p>
+                              <p class="mt-1 text-sm text-slate-600">Una visualización independiente por cada clase priorizada.</p>
+                            </div>
+                          </div>
+                          <div class="grid gap-4 sm:grid-cols-2">
+                            @for (explicacion of explicacionesDe(radio); track explicacion.class_name) {
+                              <section class="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                                <div class="overflow-hidden bg-slate-950">
+                                  <img [src]="explicacion.heatmap_data_url" class="block aspect-square max-h-[320px] w-full object-contain"
+                                    [alt]="'Mapa de influencia para ' + explicacion.class_label">
+                                </div>
+                                <div class="p-4">
+                                  <div class="flex items-start justify-between gap-3">
+                                    <div>
+                                      <h5 class="text-sm font-extrabold text-slate-900">{{ explicacion.class_label }}</h5>
+                                      <p class="mt-1 text-xs font-bold" [class]="explicacion.positive ? 'text-emerald-700' : 'text-slate-500'">
+                                        {{ explicacion.positive ? 'Sobre el umbral de la clase' : 'Bajo el umbral de la clase' }}
+                                      </p>
+                                    </div>
+                                    <span class="rounded-full px-2.5 py-1 text-xs font-extrabold"
+                                      [class]="explicacion.positive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'">
+                                      {{ explicacion.probability * 100 | number:'1.0-1' }}%
+                                    </span>
+                                  </div>
+                                  <dl class="mt-3 grid grid-cols-3 gap-2 border-t border-slate-200 pt-3 text-center">
+                                    <div><dt class="text-[11px] text-slate-500">Umbral</dt><dd class="mt-1 text-xs font-extrabold text-slate-800">{{ explicacion.threshold * 100 | number:'1.0-1' }}%</dd></div>
+                                    <div><dt class="text-[11px] text-slate-500">Diferencia</dt><dd class="mt-1 text-xs font-extrabold" [class]="explicacion.margin >= 0 ? 'text-emerald-700' : 'text-slate-600'">{{ explicacion.margin >= 0 ? '+' : '' }}{{ explicacion.margin * 100 | number:'1.0-1' }}</dd></div>
+                                    <div><dt class="text-[11px] text-slate-500">Área visual</dt><dd class="mt-1 text-xs font-extrabold text-slate-800">{{ explicacion.highlighted_area_percent | number:'1.0-1' }}%</dd></div>
+                                  </dl>
+                                  <p class="mt-3 text-xs leading-5 text-slate-600">
+                                    Las zonas cálidas muestran influencia en el puntaje; no delimitan una lesión ni representan probabilidad por píxel.
+                                  </p>
+                                </div>
+                              </section>
+                            }
+                          </div>
                         </div>
                       </div>
 
-                      @if (explicacionActiva(radio); as explicacion) {
-                        <div class="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_220px]">
-                          <div class="grid gap-3 sm:grid-cols-2">
-                            <figure class="m-0 min-w-0">
-                              <div class="overflow-hidden rounded-lg bg-slate-950">
-                                <img [src]="imagenOriginalDe(radio)" class="block aspect-square max-h-[390px] w-full object-contain"
-                                  [alt]="'Radiografía original ' + radio.filename">
-                              </div>
-                              <figcaption class="mt-2 text-center text-[10px] font-bold text-slate-500">Imagen analizada</figcaption>
-                            </figure>
-                            <figure class="m-0 min-w-0">
-                              <div class="overflow-hidden rounded-lg bg-slate-950">
-                                <img [src]="explicacion.heatmap_data_url" class="block aspect-square max-h-[390px] w-full object-contain"
-                                  [alt]="'Mapa de influencia para ' + explicacion.class_label">
-                              </div>
-                              <figcaption class="mt-2 text-center text-[10px] font-bold text-slate-500">
-                                Influencia visual para {{ explicacion.class_label }}
-                              </figcaption>
-                            </figure>
-                          </div>
-
-                          <div class="border-t border-slate-200 pt-4 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
-                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Lectura técnica</p>
-                            <p class="mt-2 text-sm font-extrabold text-slate-900">{{ explicacion.class_label }}</p>
-                            <p class="mt-1 text-[11px] font-bold" [class]="explicacion.positive ? 'text-emerald-700' : 'text-slate-500'">
-                              {{ explicacion.positive ? 'Puntaje sobre el umbral' : 'Puntaje bajo el umbral' }}
-                            </p>
-
-                            <dl class="mt-4 divide-y divide-slate-200 border-y border-slate-200">
-                              <div class="flex items-center justify-between py-2.5"><dt class="text-[10px] text-slate-500">Puntaje del modelo</dt><dd class="text-xs font-extrabold text-slate-900">{{ explicacion.probability * 100 | number:'1.0-1' }}%</dd></div>
-                              <div class="flex items-center justify-between py-2.5"><dt class="text-[10px] text-slate-500">Umbral de la clase</dt><dd class="text-xs font-extrabold text-slate-900">{{ explicacion.threshold * 100 | number:'1.0-1' }}%</dd></div>
-                              <div class="flex items-center justify-between py-2.5">
-                                <dt class="text-[10px] text-slate-500">Diferencia</dt>
-                                <dd class="text-xs font-extrabold" [class]="explicacion.margin >= 0 ? 'text-emerald-700' : 'text-slate-600'">{{ explicacion.margin >= 0 ? '+' : '' }}{{ explicacion.margin * 100 | number:'1.0-1' }} puntos</dd>
-                              </div>
-                              <div class="flex items-center justify-between py-2.5"><dt class="text-[10px] text-slate-500">Área resaltada</dt><dd class="text-xs font-extrabold text-slate-900">{{ explicacion.highlighted_area_percent | number:'1.0-1' }}%</dd></div>
-                            </dl>
-
-                            <p class="mt-4 text-[10px] leading-5 text-slate-500">
-                              Las zonas cálidas son las regiones que más influyeron en el puntaje de esta clase. No representan probabilidad por píxel.
-                            </p>
-                          </div>
+                      <section class="mt-6 border-t border-slate-200 pt-5">
+                        <div class="mb-3">
+                          <h5 class="text-sm font-extrabold text-slate-900">Comparación de todas las clases</h5>
+                          <p class="mt-1 text-xs text-slate-600">Salida completa del clasificador para esta radiografía.</p>
                         </div>
-                      }
-
-                      <details class="mt-5 border-t border-slate-200 pt-3">
-                        <summary class="cursor-pointer text-[10px] font-bold text-slate-600">Consultar puntajes de todas las clases</summary>
-                        <div class="mt-3 overflow-x-auto">
-                          <table class="w-full min-w-[500px] text-left text-[9px]">
-                            <thead class="border-b border-slate-200 text-slate-400">
-                              <tr><th class="py-2 font-bold">Clase</th><th class="py-2 text-right font-bold">Puntaje</th><th class="py-2 text-right font-bold">Umbral</th><th class="py-2 text-right font-bold">Diferencia</th><th class="py-2 text-right font-bold">Comparación</th></tr>
+                        <div class="overflow-x-auto">
+                          <table class="w-full min-w-[620px] text-left text-xs">
+                            <thead class="border-b border-slate-300 text-slate-500">
+                              <tr><th class="py-3 font-bold">Clase</th><th class="py-3 text-right font-bold">Puntaje</th><th class="py-3 text-right font-bold">Umbral</th><th class="py-3 text-right font-bold">Diferencia</th><th class="py-3 text-right font-bold">Comparación</th></tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
                               @for (pred of prediccionesDe(radio); track pred.key) {
                                 <tr>
-                                  <td class="py-2 font-bold text-slate-700">{{ pred.label }}</td>
-                                  <td class="py-2 text-right text-slate-700">{{ pred.probability * 100 | number:'1.0-1' }}%</td>
-                                  <td class="py-2 text-right text-slate-500">{{ pred.threshold * 100 | number:'1.0-1' }}%</td>
-                                  <td class="py-2 text-right font-bold" [class]="pred.margin >= 0 ? 'text-emerald-700' : 'text-slate-500'">{{ pred.margin >= 0 ? '+' : '' }}{{ pred.margin * 100 | number:'1.0-1' }}</td>
-                                  <td class="py-2 text-right font-bold" [class]="pred.positive ? 'text-emerald-700' : 'text-slate-400'">{{ pred.positive ? 'Sobre umbral' : 'Bajo umbral' }}</td>
+                                  <td class="py-3 font-bold text-slate-800">{{ pred.label }}</td>
+                                  <td class="py-3 text-right font-semibold text-slate-800">{{ pred.probability * 100 | number:'1.0-1' }}%</td>
+                                  <td class="py-3 text-right text-slate-600">{{ pred.threshold * 100 | number:'1.0-1' }}%</td>
+                                  <td class="py-3 text-right font-bold" [class]="pred.margin >= 0 ? 'text-emerald-700' : 'text-slate-600'">{{ pred.margin >= 0 ? '+' : '' }}{{ pred.margin * 100 | number:'1.0-1' }}</td>
+                                  <td class="py-3 text-right font-bold" [class]="pred.positive ? 'text-emerald-700' : 'text-slate-500'">{{ pred.positive ? 'Sobre umbral' : 'Bajo umbral' }}</td>
                                 </tr>
                               }
                             </tbody>
                           </table>
                         </div>
-                      </details>
+                      </section>
                     </article>
                   }
                 </div>
@@ -302,33 +287,30 @@
             }
 
             @if (texto()) {
-              <details class="mt-7 border-t border-slate-200 pt-5">
-                <summary class="cursor-pointer list-none">
-                  <div class="flex items-center justify-between gap-4">
-                    <div>
-                      <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Contenido complementario</p>
-                      <h3 class="mt-1 text-sm font-extrabold text-slate-900">Síntesis clínica asistida</h3>
-                      <p class="mt-1 text-[10px] text-slate-500">Redacción generada por el asistente a partir del historial; no es un reporte radiológico.</p>
-                    </div>
-                    <i class="pi pi-chevron-down text-xs text-slate-400"></i>
+              <section class="mt-8 border-t border-slate-300 pt-6">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <p class="text-xs font-extrabold uppercase tracking-[0.14em] text-blue-600">Contraste visual y clínico</p>
+                    <h3 class="mt-1 text-lg font-extrabold text-slate-900">Interpretación del asistente</h3>
+                    <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
+                      OpenAI contrasta las imágenes con la salida del clasificador, el historial y los resultados de laboratorio.
+                      Debe señalar los signos visibles y cualquier desacuerdo entre ambas lecturas.
+                    </p>
                   </div>
-                </summary>
-
-                <div class="mt-4">
-                  <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-                    @if (escenario()) { <span class="text-[10px] font-bold text-slate-500">{{ escenarioLabel }}</span> }
-                    <div class="flex items-center gap-3">
-                      <button type="button" (click)="copiarTexto()" class="text-[10px] font-bold text-slate-500 hover:text-blue-700">
-                        <i [class]="copiado() ? 'pi pi-check mr-1' : 'pi pi-copy mr-1'"></i>{{ copiado() ? 'Copiado' : 'Copiar' }}
-                      </button>
-                      <button type="button" (click)="descargarComoWord()" [disabled]="descargando()" class="text-[10px] font-bold text-slate-500 hover:text-blue-700 disabled:opacity-50">
-                        <i [class]="descargando() ? 'pi pi-spin pi-spinner mr-1' : 'pi pi-file-word mr-1'"></i>Word
-                      </button>
-                    </div>
+                  <div class="flex items-center gap-4">
+                    <button type="button" (click)="copiarTexto()" class="text-xs font-bold text-slate-600 hover:text-blue-700">
+                      <i [class]="copiado() ? 'pi pi-check mr-1' : 'pi pi-copy mr-1'"></i>{{ copiado() ? 'Copiado' : 'Copiar' }}
+                    </button>
+                    <button type="button" (click)="descargarComoWord()" [disabled]="descargando()" class="text-xs font-bold text-slate-600 hover:text-blue-700 disabled:opacity-50">
+                      <i [class]="descargando() ? 'pi pi-spin pi-spinner mr-1' : 'pi pi-file-word mr-1'"></i>Word
+                    </button>
                   </div>
-                  <div class="ia-report border-l-2 border-slate-200 pl-4" [innerHTML]="texto() | mdHtml"></div>
                 </div>
-              </details>
+                <div class="mt-4">
+                  @if (escenario()) { <p class="mb-3 text-xs font-bold text-slate-500">{{ escenarioLabel }}</p> }
+                  <div class="ia-report" [innerHTML]="texto() | mdHtml"></div>
+                </div>
+              </section>
             }
 
             @if (streaming() && resultadoModelo()) {
@@ -342,7 +324,7 @@
     </div>
 
     <footer class="shrink-0 border-t border-slate-200 bg-white px-5 py-3 lg:px-7">
-      <p class="text-[9px] leading-4 text-slate-500">
+      <p class="text-[11px] leading-5 text-slate-600">
         Herramienta de apoyo. Los puntajes y mapas de influencia deben interpretarse junto con la anamnesis, el examen físico y el criterio del médico veterinario.
       </p>
     </footer>
