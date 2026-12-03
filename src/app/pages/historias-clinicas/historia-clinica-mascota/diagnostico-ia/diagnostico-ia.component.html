@@ -1,467 +1,350 @@
-<!-- Botón flotante de activación -->
-<button
-  (click)="abrir()"
-  class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-500 px-3 py-2 text-xs font-extrabold text-white
-         transition-all duration-150 hover:bg-blue-600 active:scale-95 sm:w-auto sm:px-4">
-  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-    <path stroke-linecap="round" stroke-linejoin="round"
-      d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
-    </svg>
-    Asistente IA
-  </button>
+<button type="button" (click)="abrir()"
+  class="inline-flex w-auto items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700">
+  <i class="pi pi-sparkles text-xs"></i>
+  Revisar con IA
+</button>
 
-  @if (abierto()) {
-    <div
-      class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40 transition-opacity duration-200"
-      (click)="cerrar()">
-    </div>
-  <div class="fixed top-0 right-0 h-full w-full lg:w-[min(1180px,95vw)] bg-white z-50 flex flex-col
-              shadow-2xl border-l border-slate-200 font-['Barlow'] animate-slide-in-right">
-      <!-- Header -->
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-blue-500/10 flex items-center justify-center">
-            <svg class="w-5 h-5 text-blue-500" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
-              </svg>
+@if (abierto()) {
+  <button type="button" class="fixed inset-0 z-40 bg-slate-950/45"
+    (click)="cerrar()" aria-label="Cerrar asistente"></button>
+
+  <aside class="fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-white shadow-2xl
+                lg:w-[min(1120px,92vw)] font-['Barlow'] animate-slide-in-right">
+    <header class="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 lg:px-7">
+      <div class="flex min-w-0 items-center gap-3">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+          <i class="pi pi-sparkles text-sm"></i>
+        </div>
+        <div class="min-w-0">
+          <h2 class="truncate text-sm font-extrabold text-slate-900">Análisis asistido de {{ hc.mascotaNombre }}</h2>
+          <p class="text-[11px] text-slate-500">Evidencia del modelo y contexto clínico en secciones separadas</p>
+        </div>
+      </div>
+      <button type="button" (click)="cerrar()"
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+        aria-label="Cerrar asistente">
+        <i class="pi pi-times text-sm"></i>
+      </button>
+    </header>
+
+    <div class="min-h-0 flex-1 overflow-y-auto">
+      @if (!todasConsultas.length) {
+        <div class="flex min-h-[420px] flex-col items-center justify-center px-6 text-center">
+          <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+            <i class="pi pi-info-circle text-lg"></i>
+          </div>
+          <p class="text-sm font-bold text-slate-700">No existen consultas para analizar</p>
+          <p class="mt-1 max-w-sm text-xs leading-5 text-slate-500">Registra al menos una atención clínica antes de usar el asistente.</p>
+        </div>
+      }
+
+      @if (todasConsultas.length && !autorizacion()?.autorizada) {
+        <div class="mx-auto max-w-2xl px-6 py-12">
+          @if (verificandoAutorizacion()) {
+            <div class="flex flex-col items-center gap-3 py-12 text-center">
+              <i class="pi pi-spin pi-spinner text-2xl text-blue-600"></i>
+              <p class="text-xs text-slate-500">Verificando la autorización del titular…</p>
             </div>
+          } @else if (errorAutorizacion()) {
+            <div class="border-l-4 border-red-500 bg-red-50 px-5 py-4">
+              <p class="text-sm font-bold text-red-800">No se pudo verificar la autorización del titular.</p>
+              <button type="button" (click)="verificarAutorizacion()"
+                class="mt-3 rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700">Reintentar</button>
+            </div>
+          } @else if (autorizacion()) {
+            <div class="border-l-4 border-amber-500 bg-amber-50 px-5 py-4">
+              <p class="text-sm font-extrabold text-amber-900">La IA no se puede usar con los datos de {{ hc.mascotaNombre }}</p>
+              <p class="mt-2 text-xs leading-5 text-amber-800">
+                {{ autorizacion()!.titular }}, titular de la mascota, no ha autorizado el uso de inteligencia artificial con sus datos clínicos.
+              </p>
+              <p class="mt-2 text-xs leading-5 text-amber-800">
+                Puede registrarse desde el portal del propietario o desde «Privacidad y comunicaciones» en su ficha de cliente.
+              </p>
+            </div>
+          }
+        </div>
+      }
+
+      @if (todasConsultas.length && autorizacion()?.autorizada) {
+        <div class="grid min-h-full lg:grid-cols-[260px_minmax(0,1fr)]">
+          <nav class="border-b border-slate-200 bg-slate-50 px-5 py-5 lg:border-b-0 lg:border-r lg:px-5 lg:py-6">
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Contenido incluido</p>
+
+            <dl class="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-0 lg:divide-y lg:divide-slate-200">
+              <div class="py-2 lg:flex lg:items-center lg:justify-between">
+                <dt class="text-[10px] text-slate-500">Atenciones</dt>
+                <dd class="mt-0.5 text-sm font-extrabold text-slate-900 lg:mt-0">{{ hc.consultas.length }}</dd>
+              </div>
+              <div class="py-2 lg:flex lg:items-center lg:justify-between">
+                <dt class="text-[10px] text-slate-500">Radiografías</dt>
+                <dd class="mt-0.5 text-sm font-extrabold text-slate-900 lg:mt-0">{{ archivosRadio.length }}</dd>
+              </div>
+              <div class="py-2 lg:flex lg:items-center lg:justify-between">
+                <dt class="text-[10px] text-slate-500">Laboratorios</dt>
+                <dd class="mt-0.5 text-sm font-extrabold text-slate-900 lg:mt-0">{{ archivosLab.length }}</dd>
+              </div>
+            </dl>
 
             @if (consultasConFuentes.length) {
-              <details class="rounded-xl border border-slate-200 bg-white overflow-hidden">
-                <summary class="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3">
-                  <div>
-                    <p class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Fuentes clínicas incluidas</p>
-                    <p class="mt-1 text-xs font-bold text-slate-700">
-                      {{ archivosRadio.length }} radiografía{{ archivosRadio.length === 1 ? '' : 's' }} ·
-                      {{ archivosLab.length }} laboratorio{{ archivosLab.length === 1 ? '' : 's' }} ·
-                      {{ consultasConFuentes.length }} atención{{ consultasConFuentes.length === 1 ? '' : 'es' }}
-                    </p>
-                  </div>
-                  <i class="pi pi-chevron-down text-xs text-slate-400"></i>
+              <details class="mt-5 border-t border-slate-200 pt-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between text-[11px] font-bold text-slate-700">
+                  Ver fuentes por atención
+                  <i class="pi pi-chevron-down text-[9px] text-slate-400"></i>
                 </summary>
-                <div class="max-h-52 overflow-y-auto border-t border-slate-100 divide-y divide-slate-100">
+                <div class="mt-3 max-h-52 space-y-3 overflow-y-auto pr-1">
                   @for (fuente of consultasConFuentes; track fuente.consulta.id) {
-                    <div class="px-4 py-3 grid gap-1 sm:grid-cols-[150px_1fr] sm:gap-4">
-                      <div>
-                        <p class="text-[10px] font-extrabold text-slate-700">{{ formatFecha(fuente.consulta.fechaConsulta) }}</p>
-                        <p class="text-[9px] text-slate-400">Atención #{{ fuente.consulta.id }}</p>
-                      </div>
-                      <div>
-                        <p class="text-[10px] font-bold text-slate-600">{{ fuente.consulta.motivoConsulta }}</p>
-                        <p class="mt-1 text-[9px] text-slate-400">
-                          {{ fuente.radiografias.length }} radiografía{{ fuente.radiografias.length === 1 ? '' : 's' }} ·
-                          {{ fuente.laboratorios.length }} laboratorio{{ fuente.laboratorios.length === 1 ? '' : 's' }}
-                        </p>
-                      </div>
+                    <div class="border-l-2 border-slate-300 pl-3">
+                      <p class="text-[10px] font-extrabold text-slate-700">{{ formatFecha(fuente.consulta.fechaConsulta) }}</p>
+                      <p class="mt-0.5 line-clamp-2 text-[9px] leading-4 text-slate-500">{{ fuente.consulta.motivoConsulta }}</p>
+                      <p class="mt-1 text-[9px] text-slate-400">
+                        {{ fuente.radiografias.length }} Rx · {{ fuente.laboratorios.length }} laboratorio(s)
+                      </p>
                     </div>
                   }
                 </div>
               </details>
             }
-            <div>
-              <p class="text-sm font-extrabold text-slate-900 leading-tight">Asistente de Diagnóstico IA</p>
-              <p class="text-[11px] text-slate-400 font-medium">Análisis clínico asistido · GPT-4o</p>
+
+            <div class="mt-5 border-t border-slate-200 pt-4">
+              <p class="text-[10px] text-slate-500">Última atención</p>
+              <p class="mt-1 text-[11px] font-bold leading-4 text-slate-700">{{ todasConsultas[0].motivoConsulta }}</p>
+              <p class="mt-1 text-[9px] text-slate-400">{{ formatFecha(todasConsultas[0].fechaConsulta) }}</p>
             </div>
-          </div>
-          <button (click)="cerrar()"
-        class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400
-               hover:bg-slate-100 hover:text-slate-700 transition-colors">
-            <i class="pi pi-times text-xs"></i>
-          </button>
-        </div>
-        <div class="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-5">
-          <!-- Sin consultas -->
-          @if (!todasConsultas.length) {
-            <div
-              class="flex flex-col items-center justify-center py-16 text-center">
-              <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mb-3">
-                <i class="pi pi-info-circle text-xl text-slate-300"></i>
+
+            @if (!analizando() && !streaming()) {
+              <button type="button" (click)="analizar()"
+                class="mt-5 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-blue-700">
+                <i [class]="texto() || resultadoModelo() ? 'pi pi-refresh text-[10px]' : 'pi pi-sparkles text-[10px]'"></i>
+                {{ texto() || resultadoModelo() ? 'Actualizar análisis' : 'Iniciar análisis' }}
+              </button>
+            }
+          </nav>
+
+          <main class="min-w-0 px-5 py-6 lg:px-8">
+            @if (analizando()) {
+              <div class="flex min-h-[360px] flex-col items-center justify-center gap-3 text-center">
+                <i class="pi pi-spin pi-spinner text-2xl text-blue-600"></i>
+                <p class="text-sm font-bold text-slate-700">Preparando los archivos clínicos</p>
+                <p class="text-xs text-slate-500">Se están reuniendo las fuentes seleccionadas.</p>
               </div>
-              <p class="text-sm font-bold text-slate-500 mb-1">Sin consultas registradas</p>
-              <p class="text-xs text-slate-400">El asistente necesita al menos una consulta para generar un análisis.</p>
-            </div>
-          }
-          @if (todasConsultas.length && !autorizacion()?.autorizada) {
-            @if (verificandoAutorizacion()) {
-              <div class="flex flex-col items-center justify-center py-12 gap-3 text-center">
-                <div class="relative w-10 h-10">
-                  <div class="absolute inset-0 rounded-full border-4 border-slate-100"></div>
-                  <div class="absolute inset-0 rounded-full border-4 border-t-blue-500 animate-spin"></div>
+            }
+
+            @if (error() && !analizando() && !streaming()) {
+              <div class="mb-6 flex items-start justify-between gap-4 border-l-4 border-red-500 bg-red-50 px-4 py-3">
+                <div>
+                  <p class="text-xs font-extrabold text-red-800">El análisis no pudo completarse</p>
+                  <p class="mt-1 text-[11px] text-red-700">{{ error() }}</p>
                 </div>
-                <p class="text-xs text-slate-400">Verificando la autorización del titular…</p>
+                <button type="button" (click)="analizar()" class="shrink-0 text-[11px] font-bold text-red-700 underline">Reintentar</button>
               </div>
-            } @else if (errorAutorizacion()) {
-              <div class="bg-red-50 border border-red-100 rounded-xl p-4 text-center">
-                <i class="pi pi-exclamation-triangle text-xl text-red-400 block mb-2"></i>
-                <p class="text-xs font-bold text-red-600 mb-3">No se pudo verificar la autorización del titular.</p>
-                <button (click)="verificarAutorizacion()"
-                  class="px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-extrabold hover:bg-red-700 transition-colors">
-                  Reintentar
-                </button>
+            }
+
+            @if (!texto() && !resultadoModelo() && !analizando() && !streaming() && !error()) {
+              <div class="flex min-h-[420px] flex-col items-center justify-center text-center">
+                <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                  <i class="pi pi-images text-xl"></i>
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900">Evidencia clínica lista para revisar</h3>
+                <p class="mt-2 max-w-md text-xs leading-5 text-slate-500">
+                  El modelo evaluará cada placa por separado y conservará su relación con la atención clínica correspondiente.
+                </p>
               </div>
-            } @else if (autorizacion()) {
-              <div class="bg-amber-50 border border-amber-200 rounded-xl p-5">
-                <div class="flex items-start gap-3">
-                  <i class="pi pi-lock text-lg text-amber-600 mt-0.5"></i>
-                  <div>
-                    <p class="text-sm font-extrabold text-amber-900 mb-1">La IA no se puede usar con los datos de {{ hc.mascotaNombre }}</p>
-                    <p class="text-xs leading-5 text-amber-800">
-                      {{ autorizacion()!.titular }}, titular de la mascota, no ha autorizado el uso de inteligencia artificial
-                      con sus datos clínicos. Es una autorización opcional y aparte de los términos de la clínica.
-                    </p>
-                    <p class="mt-2 text-xs leading-5 text-amber-800">
-                      Para continuar, el titular puede autorizarla desde su perfil en el portal, o se registra en su ficha de cliente,
-                      en «Privacidad y comunicaciones», cuando él lo decida.
-                    </p>
-                  </div>
+            }
+
+            @if (imageQualityIssues().length) {
+              <div class="mb-6 border-l-4 border-amber-400 bg-amber-50 px-4 py-3">
+                <p class="text-[11px] font-extrabold text-amber-900">Revisar calidad de imagen</p>
+                @for (issue of imageQualityIssues(); track issue) {
+                  <p class="mt-1 text-[10px] text-amber-800">{{ issue }}</p>
+                }
+              </div>
+            }
+
+            @if (streaming() && !resultadoModelo()) {
+              <div class="mb-6 border-b border-slate-200 pb-5">
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
+                  <i class="pi pi-spin pi-spinner text-blue-600"></i>
+                  {{ estadoProcesoLabel }}
                 </div>
               </div>
             }
-          }
-          @if (todasConsultas.length && autorizacion()?.autorizada) {
-            <!-- Resumen de datos que se analizarán -->
-            <div class="bg-slate-50 rounded-xl p-4">
-              <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-3">
-                Datos que se analizarán
-              </p>
-              <div class="flex flex-wrap gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-100
-                         text-[11px] font-bold text-blue-500">
-                  <i class="pi pi-calendar text-[10px]"></i>
-                  Última: {{ formatFecha(todasConsultas[0].fechaConsulta) }}
-                </span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200
-                         text-[11px] font-bold text-slate-600">
-                  <i class="pi pi-history text-[10px]"></i>
-                  {{ hc.consultas.length }} consulta{{ hc.consultas.length !== 1 ? 's' : '' }} en total
-                </span>
-            <span [class]="tieneHemograma
-              ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-700'
-              : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-400'">
-                  <i [class]="tieneHemograma ? 'pi pi-check-circle text-[10px]' : 'pi pi-circle text-[10px]'"></i>
-                  {{ archivosLab.length > 1 ? archivosLab.length + ' Hemogramas' : 'Hemograma' }}
-                </span>
-            <span [class]="tieneRadiografia
-              ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-violet-50 border border-violet-200 text-[11px] font-bold text-violet-700'
-              : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-400'">
-                  <i [class]="tieneRadiografia ? 'pi pi-check-circle text-[10px]' : 'pi pi-circle text-[10px]'"></i>
-                  {{ archivosRadio.length > 1 ? archivosRadio.length + ' Radiografías' : 'Radiografía' }}
-                </span>
-                @if (tieneEcografia) {
-                  <span
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50 border border-teal-200
-                     text-[11px] font-bold text-teal-700">
-                    <i class="pi pi-check-circle text-[10px]"></i>
-                    Ecografía
-                  </span>
-                }
-                @if (totalDiagnosticos > 0) {
-                  <span
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-50 border border-green-200
-                     text-[11px] font-bold text-green-700">
-                    <i class="pi pi-check-circle text-[10px]"></i>
-                    {{ totalDiagnosticos }} diagnóstico{{ totalDiagnosticos !== 1 ? 's' : '' }}
-                  </span>
-                }
-              </div>
-              <div class="mt-3 pt-3 border-t border-slate-200 flex items-center justify-between gap-3">
-                <div>
-                  <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">Última consulta</p>
-                  <p class="text-xs font-bold text-slate-700 leading-snug">{{ todasConsultas[0].motivoConsulta }}</p>
-                </div>
-            <span class="shrink-0 text-[10px] font-extrabold px-2.5 py-1 rounded-full
-                         bg-blue-500/10 text-blue-500 border border-blue-500/15 whitespace-nowrap">
-                  {{ escenarioPrevio }}
-                </span>
-              </div>
-            </div>
-            <!-- Botón Analizar -->
-            @if (!texto() && !analizando() && !streaming() && !error()) {
-              <button
-                (click)="analizar()"
-          class="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl
-                 bg-blue-500 text-white text-sm font-extrabold
-                 hover:bg-blue-600 active:scale-[0.98] transition-all duration-150">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
-                  </svg>
-                  Analizar con IA
-                </button>
-              }
-              <!-- Estado: Descargando archivos -->
-              @if (analizando()) {
-                <div
-                  class="flex flex-col items-center justify-center py-10 gap-4">
-                  <div class="relative w-14 h-14">
-                    <div class="absolute inset-0 rounded-full border-4 border-slate-100"></div>
-                    <div class="absolute inset-0 rounded-full border-4 border-t-blue-500 animate-spin"></div>
+
+            @if (resultadoModelo(); as resultado) {
+              <section aria-labelledby="evidencia-radiografica">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+                  <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-blue-600">Resultado del modelo</p>
+                    <h3 id="evidencia-radiografica" class="mt-1 text-lg font-extrabold text-slate-900">Evidencia radiográfica</h3>
+                    <p class="mt-1 max-w-xl text-[11px] leading-5 text-slate-500">
+                      Cada clase se compara con su propio umbral. El mapa indica influencia visual, no confirma una lesión ni un diagnóstico.
+                    </p>
                   </div>
-                  <div class="text-center">
-                    <p class="text-sm font-extrabold text-slate-700 mb-1">Preparando archivos…</p>
-                    <p class="text-xs text-slate-400">Cargando los archivos de la consulta.</p>
+                  <span class="text-[11px] font-bold text-slate-500">
+                    {{ resultado.radiographs.length }} placa{{ resultado.radiographs.length === 1 ? '' : 's' }} procesada{{ resultado.radiographs.length === 1 ? '' : 's' }}
+                  </span>
+                </div>
+
+                @if (evidenciaAnterior() || advertenciaEvidencia()) {
+                  <div class="mt-4 border-l-4 border-amber-400 bg-amber-50 px-4 py-3 text-[10px] font-semibold text-amber-800">
+                    {{ advertenciaEvidencia() || 'Se conserva la evidencia anterior mientras finaliza la nueva ejecución.' }}
                   </div>
-                </div>
-              }
-              <!-- Estado: Error -->
-              @if (error() && !analizando() && !streaming()) {
-                <div
-                  class="bg-red-50 border border-red-100 rounded-xl p-4 text-center">
-                  <i class="pi pi-exclamation-triangle text-xl text-red-400 block mb-2"></i>
-                  <p class="text-xs font-bold text-red-600 mb-3">{{ error() }}</p>
-                  <button (click)="analizar()"
-                    class="px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-extrabold hover:bg-red-700 transition-colors">
-                    Reintentar
-                  </button>
-                </div>
-              }
-              <!-- Estado: Streaming / Respuesta -->
-              @if (texto() || streaming() || resultadoModelo()) {
-                <div class="flex flex-col gap-4">
-                  <!-- Advertencia: imagen con anomalías -->
-                  @if (imageQualityIssues().length) {
-                    <div
-            class="flex items-start gap-2.5 px-3.5 py-3 rounded-xl
-                   bg-amber-50 border border-amber-200">
-                      <i class="pi pi-exclamation-triangle text-sm text-amber-500 mt-0.5 shrink-0"></i>
-                      <div>
-                        <p class="text-[11px] font-extrabold text-amber-700 mb-1">Imagen con anomalías detectadas</p>
-                        <ul class="list-none p-0 m-0 flex flex-col gap-0.5">
-                          @for (issue of imageQualityIssues(); track issue) {
-                            <li
-                            class="text-[10px] text-amber-600 leading-snug">· {{ issue }}</li>
+                }
+
+                <div class="divide-y divide-slate-200">
+                  @for (radio of resultado.radiographs; track claveRadiografia(radio); let indice = $index) {
+                    <article class="py-7 first:pt-5">
+                      <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="min-w-0">
+                          <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Placa {{ indice + 1 }}</p>
+                          <h4 class="mt-1 break-all text-sm font-extrabold text-slate-900">{{ radio.filename }}</h4>
+                          @if (radio.source_context?.consulta_fecha) {
+                            <p class="mt-1 text-[10px] text-slate-500">
+                              Atención del {{ formatFecha(radio.source_context!.consulta_fecha!) }}
+                              @if (radio.source_context?.consulta_motivo) { · {{ radio.source_context?.consulta_motivo }} }
+                            </p>
                           }
-                        </ul>
+                          @if (radio.source_context?.descripcion) {
+                            <p class="mt-1 text-[10px] text-slate-500">Descripción registrada: {{ radio.source_context?.descripcion }}</p>
+                          }
+                        </div>
+                        <span class="text-[9px] text-slate-400">Procesada en {{ radio.inference_ms / 1000 | number:'1.1-1' }} s</span>
                       </div>
-                    </div>
-                  }
-                  @if (resultadoModelo(); as resultado) {
-                    <section class="rounded-xl border border-violet-200 bg-violet-50/40 overflow-hidden">
-                      <div class="px-4 py-3 border-b border-violet-100 bg-violet-50">
-                        <div class="flex items-start justify-between gap-3">
-                          <div>
-                            <p class="text-xs font-extrabold text-violet-900">Evidencia del modelo radiográfico</p>
-                            <p class="mt-1 text-[10px] leading-relaxed text-violet-700">
-                              Resultado directo de DenseNet-121, independiente de la redacción de OpenAI.
+
+                      <div class="mt-5">
+                        <p class="mb-2 text-[10px] font-bold text-slate-500">Clase que desea revisar</p>
+                        <div class="flex flex-wrap gap-2" role="tablist">
+                          @for (explicacion of explicacionesDe(radio); track explicacion.class_name) {
+                            <button type="button" (click)="seleccionarExplicacion(radio, explicacion.class_name)"
+                              class="rounded-md border px-3 py-2 text-[10px] font-extrabold transition-colors"
+                              [class]="explicacionActiva(radio).class_name === explicacion.class_name
+                                ? 'border-blue-600 bg-blue-600 text-white'
+                                : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-700'">
+                              {{ explicacion.class_label }}
+                            </button>
+                          }
+                        </div>
+                      </div>
+
+                      @if (explicacionActiva(radio); as explicacion) {
+                        <div class="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_220px]">
+                          <div class="grid gap-3 sm:grid-cols-2">
+                            <figure class="m-0 min-w-0">
+                              <div class="overflow-hidden rounded-lg bg-slate-950">
+                                <img [src]="imagenOriginalDe(radio)" class="block aspect-square max-h-[390px] w-full object-contain"
+                                  [alt]="'Radiografía original ' + radio.filename">
+                              </div>
+                              <figcaption class="mt-2 text-center text-[10px] font-bold text-slate-500">Imagen analizada</figcaption>
+                            </figure>
+                            <figure class="m-0 min-w-0">
+                              <div class="overflow-hidden rounded-lg bg-slate-950">
+                                <img [src]="explicacion.heatmap_data_url" class="block aspect-square max-h-[390px] w-full object-contain"
+                                  [alt]="'Mapa de influencia para ' + explicacion.class_label">
+                              </div>
+                              <figcaption class="mt-2 text-center text-[10px] font-bold text-slate-500">
+                                Influencia visual para {{ explicacion.class_label }}
+                              </figcaption>
+                            </figure>
+                          </div>
+
+                          <div class="border-t border-slate-200 pt-4 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Lectura técnica</p>
+                            <p class="mt-2 text-sm font-extrabold text-slate-900">{{ explicacion.class_label }}</p>
+                            <p class="mt-1 text-[11px] font-bold" [class]="explicacion.positive ? 'text-emerald-700' : 'text-slate-500'">
+                              {{ explicacion.positive ? 'Puntaje sobre el umbral' : 'Puntaje bajo el umbral' }}
+                            </p>
+
+                            <dl class="mt-4 divide-y divide-slate-200 border-y border-slate-200">
+                              <div class="flex items-center justify-between py-2.5"><dt class="text-[10px] text-slate-500">Puntaje del modelo</dt><dd class="text-xs font-extrabold text-slate-900">{{ explicacion.probability * 100 | number:'1.0-1' }}%</dd></div>
+                              <div class="flex items-center justify-between py-2.5"><dt class="text-[10px] text-slate-500">Umbral de la clase</dt><dd class="text-xs font-extrabold text-slate-900">{{ explicacion.threshold * 100 | number:'1.0-1' }}%</dd></div>
+                              <div class="flex items-center justify-between py-2.5">
+                                <dt class="text-[10px] text-slate-500">Diferencia</dt>
+                                <dd class="text-xs font-extrabold" [class]="explicacion.margin >= 0 ? 'text-emerald-700' : 'text-slate-600'">{{ explicacion.margin >= 0 ? '+' : '' }}{{ explicacion.margin * 100 | number:'1.0-1' }} puntos</dd>
+                              </div>
+                              <div class="flex items-center justify-between py-2.5"><dt class="text-[10px] text-slate-500">Área resaltada</dt><dd class="text-xs font-extrabold text-slate-900">{{ explicacion.highlighted_area_percent | number:'1.0-1' }}%</dd></div>
+                            </dl>
+
+                            <p class="mt-4 text-[10px] leading-5 text-slate-500">
+                              Las zonas cálidas son las regiones que más influyeron en el puntaje de esta clase. No representan probabilidad por píxel.
                             </p>
                           </div>
-                          <span class="shrink-0 rounded-full bg-white px-2 py-1 text-[9px] font-extrabold text-violet-700 border border-violet-200">
-                            {{ resultado.radiographs.length }} placa{{ resultado.radiographs.length === 1 ? '' : 's' }}
-                          </span>
                         </div>
-                        @if (evidenciaAnterior()) {
-                          <p class="mt-2 text-[9px] font-bold text-amber-700">
-                            Se muestra la evidencia anterior mientras termina la nueva ejecución.
-                          </p>
-                        }
-                        @if (advertenciaEvidencia()) {
-                          <p class="mt-2 text-[9px] font-bold text-amber-700">{{ advertenciaEvidencia() }}</p>
-                        }
-                      </div>
+                      }
 
-                      <div class="p-4 flex flex-col gap-5">
-                        @for (radio of resultado.radiographs; track claveRadiografia(radio)) {
-                          <article class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                            <div class="flex items-center justify-between gap-3">
-                              <div class="min-w-0">
-                                <p class="text-[11px] font-extrabold text-slate-800 break-all">{{ radio.filename }}</p>
-                                @if (radio.source_context?.consulta_fecha) {
-                                  <p class="mt-0.5 text-[9px] text-slate-400">
-                                    Atención del {{ formatFecha(radio.source_context!.consulta_fecha!) }}
-                                    @if (radio.source_context?.consulta_motivo) { · {{ radio.source_context?.consulta_motivo }} }
-                                  </p>
-                                }
-                                @if (radio.source_context?.descripcion) {
-                                  <p class="mt-0.5 text-[9px] text-slate-500">{{ radio.source_context?.descripcion }}</p>
-                                }
-                              </div>
-                              <span class="text-[9px] font-bold text-slate-400 whitespace-nowrap">
-                                {{ radio.inference_ms / 1000 | number:'1.1-1' }} s
-                              </span>
-                            </div>
-
-                            <p class="rounded-lg bg-violet-50 px-3 py-2.5 text-[10px] font-semibold leading-relaxed text-violet-900 border border-violet-100">
-                              {{ radio.technical_conclusion }}
-                            </p>
-
-                            <div class="flex flex-wrap gap-2">
-                              @for (explicacion of explicacionesDe(radio); track explicacion.class_name) {
-                                <button type="button" (click)="seleccionarExplicacion(radio, explicacion.class_name)"
-                                  class="rounded-full border px-3 py-1.5 text-[9px] font-extrabold transition-colors"
-                                  [class]="explicacionActiva(radio).class_name === explicacion.class_name
-                                    ? 'border-violet-500 bg-violet-500 text-white'
-                                    : 'border-slate-200 bg-white text-slate-600 hover:border-violet-300'">
-                                  {{ explicacion.class_label }}
-                                  @if (explicacion.positive) {
-                                    <span> · {{ explicacion.margin >= 0 ? '+' : '' }}{{ explicacion.margin * 100 | number:'1.0-1' }}</span>
-                                  }
-                                </button>
-                              }
-                            </div>
-
-                            @if (explicacionActiva(radio); as explicacion) {
-                              <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                                <figure class="m-0">
-                                  <img [src]="imagenOriginalDe(radio)"
-                                    class="block w-full rounded-lg bg-black object-contain aspect-square max-h-[420px]"
-                                    [alt]="'Radiografía procesada ' + radio.filename">
-                                  <figcaption class="mt-1.5 text-center text-[9px] font-bold text-slate-500">Imagen procesada</figcaption>
-                                </figure>
-                                <figure class="m-0">
-                                  <img [src]="explicacion.heatmap_data_url"
-                                    class="block w-full rounded-lg bg-black object-contain aspect-square max-h-[420px]"
-                                    [alt]="'Mapa Grad-CAM para ' + explicacion.class_label">
-                                  <figcaption class="mt-1.5 text-center text-[9px] font-bold text-slate-500">
-                                    Grad-CAM · {{ explicacion.class_label }} · área resaltada
-                                    {{ explicacion.highlighted_area_percent | number:'1.0-1' }}%
-                                  </figcaption>
-                                </figure>
-                              </div>
-
-                              <div class="grid gap-3 lg:grid-cols-[1fr_210px]">
-                                <div class="rounded-lg border border-blue-100 bg-blue-50 px-3 py-3">
-                                  <p class="text-[10px] font-extrabold text-blue-900">¿Qué muestra esta evidencia?</p>
-                                  <p class="mt-1 text-[10px] leading-relaxed text-blue-800">{{ explicacion.narrative }}</p>
-                                </div>
-                                <div class="grid grid-cols-2 gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-[9px]">
-                                  <div><p class="text-slate-400">Puntaje</p><p class="font-extrabold text-slate-800">{{ explicacion.probability * 100 | number:'1.0-1' }}%</p></div>
-                                  <div><p class="text-slate-400">Umbral</p><p class="font-extrabold text-slate-800">{{ explicacion.threshold * 100 | number:'1.0-1' }}%</p></div>
-                                  <div><p class="text-slate-400">Margen</p><p class="font-extrabold text-emerald-600">{{ explicacion.margin >= 0 ? '+' : '' }}{{ explicacion.margin * 100 | number:'1.0-1' }}</p></div>
-                                  <div><p class="text-slate-400">Área visual</p><p class="font-extrabold text-slate-800">{{ explicacion.highlighted_area_percent | number:'1.0-1' }}%</p></div>
-                                </div>
-                              </div>
-                            }
-
-                            <details class="rounded-lg bg-white border border-slate-200 overflow-hidden">
-                              <summary class="cursor-pointer px-3 py-2.5 text-[10px] font-extrabold text-slate-600 bg-slate-50">
-                                Ver todas las clases y umbrales
-                              </summary>
-                              <div class="grid grid-cols-[minmax(0,1fr)_52px_52px_48px_64px] gap-1 px-3 py-2 bg-slate-50 border-b border-slate-200
-                                          text-[8px] font-extrabold uppercase tracking-wide text-slate-400">
-                                <span>Clase</span><span class="text-right">Puntaje</span><span class="text-right">Umbral</span><span class="text-right">Margen</span><span class="text-right">Resultado</span>
-                              </div>
+                      <details class="mt-5 border-t border-slate-200 pt-3">
+                        <summary class="cursor-pointer text-[10px] font-bold text-slate-600">Consultar puntajes de todas las clases</summary>
+                        <div class="mt-3 overflow-x-auto">
+                          <table class="w-full min-w-[500px] text-left text-[9px]">
+                            <thead class="border-b border-slate-200 text-slate-400">
+                              <tr><th class="py-2 font-bold">Clase</th><th class="py-2 text-right font-bold">Puntaje</th><th class="py-2 text-right font-bold">Umbral</th><th class="py-2 text-right font-bold">Diferencia</th><th class="py-2 text-right font-bold">Comparación</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
                               @for (pred of prediccionesDe(radio); track pred.key) {
-                                <div class="grid grid-cols-[minmax(0,1fr)_52px_52px_48px_64px] gap-1 items-center px-3 py-2 border-b last:border-b-0 border-slate-100 text-[9px]">
-                                  <span class="font-bold text-slate-700 truncate">{{ pred.label }}</span>
-                                  <span class="text-right font-extrabold text-slate-700">{{ pred.probability * 100 | number:'1.0-1' }}%</span>
-                                  <span class="text-right text-slate-500">{{ pred.threshold * 100 | number:'1.0-1' }}%</span>
-                                  <span class="text-right font-bold" [class]="pred.margin >= 0 ? 'text-emerald-600' : 'text-slate-500'">
-                                    {{ pred.margin >= 0 ? '+' : '' }}{{ pred.margin * 100 | number:'1.0-1' }}
-                                  </span>
-                                  <span class="text-right font-extrabold" [class]="pred.positive ? 'text-emerald-600' : 'text-slate-400'">
-                                    {{ pred.positive ? 'Supera' : 'No supera' }}
-                                  </span>
-                                </div>
+                                <tr>
+                                  <td class="py-2 font-bold text-slate-700">{{ pred.label }}</td>
+                                  <td class="py-2 text-right text-slate-700">{{ pred.probability * 100 | number:'1.0-1' }}%</td>
+                                  <td class="py-2 text-right text-slate-500">{{ pred.threshold * 100 | number:'1.0-1' }}%</td>
+                                  <td class="py-2 text-right font-bold" [class]="pred.margin >= 0 ? 'text-emerald-700' : 'text-slate-500'">{{ pred.margin >= 0 ? '+' : '' }}{{ pred.margin * 100 | number:'1.0-1' }}</td>
+                                  <td class="py-2 text-right font-bold" [class]="pred.positive ? 'text-emerald-700' : 'text-slate-400'">{{ pred.positive ? 'Sobre umbral' : 'Bajo umbral' }}</td>
+                                </tr>
                               }
-                            </details>
-
-                            <div class="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 border border-amber-100">
-                              <i class="pi pi-info-circle text-amber-500 text-[10px] mt-0.5"></i>
-                              <p class="text-[9px] leading-relaxed text-amber-800">
-                                Cada hallazgo que supera su umbral tiene un Grad-CAM independiente. Las zonas cálidas explican la influencia
-                                visual del modelo; no delimitan una lesión, no representan probabilidad por píxel y no sustituyen la valoración veterinaria.
-                              </p>
-                            </div>
-                          </article>
-                        }
-
-                        @for (fallo of resultado.errors; track fallo.filename) {
-                          <p class="text-[10px] font-bold text-red-600">{{ fallo.filename }}: {{ fallo.message }}</p>
-                        }
-                      </div>
-                    </section>
-                  }
-                  <!-- Skeleton mientras llega el primer chunk -->
-                  @if (streaming() && !texto()) {
-                    <div class="flex flex-col gap-2.5">
-                      @if (escenario()) {
-                        <div class="flex items-center gap-2 mb-1">
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full
-                           bg-blue-500/10 text-blue-500 border border-blue-500/15">
-                            {{ escenarioLabel }}
-                          </span>
-                          <span class="text-[10px] text-slate-400 font-medium animate-pulse">{{ estadoProcesoLabel }}</span>
+                            </tbody>
+                          </table>
                         </div>
-                      }
-                      <div class="flex flex-col gap-2 animate-pulse">
-                        <div class="h-2.5 bg-slate-100 rounded-full w-2/3"></div>
-                        <div class="h-2.5 bg-slate-100 rounded-full w-full"></div>
-                        <div class="h-2.5 bg-slate-100 rounded-full w-5/6"></div>
-                        <div class="h-2.5 bg-slate-100 rounded-full w-3/4 mt-1"></div>
-                        <div class="h-2.5 bg-slate-100 rounded-full w-4/5"></div>
-                        <div class="h-2.5 bg-slate-100 rounded-full w-full"></div>
-                      </div>
-                    </div>
-                  }
-                  <!-- Reporte generado -->
-                  @if (texto()) {
-                    <div class="rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-                      <!-- Header del reporte -->
-                      <div class="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 border-b border-slate-200">
-                        @if (escenario()) {
-                          <span
-                class="text-[10px] font-extrabold px-2.5 py-1 rounded-full
-                       bg-blue-500/10 text-blue-500 border border-blue-500/15">
-                            {{ escenarioLabel }}
-                          </span>
-                        }
-                        <div class="flex items-center gap-2">
-                          <button (click)="copiarTexto()"
-                            class="flex items-center gap-1.5 text-[10px] font-bold transition-colors"
-                            [ngClass]="copiado() ? 'text-green-600' : 'text-slate-400 hover:text-slate-700'">
-                            <i class="text-[10px]" [ngClass]="copiado() ? 'pi pi-check' : 'pi pi-copy'"></i>
-                            {{ copiado() ? 'Copiado' : 'Copiar' }}
-                          </button>
-                          <button (click)="descargarComoWord()" [disabled]="descargando()"
-                            class="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 hover:text-blue-500 transition-colors disabled:opacity-50">
-                            <i class="text-[10px]" [ngClass]="descargando() ? 'pi pi-spin pi-spinner' : 'pi pi-file-word'"></i>
-                            Word
-                          </button>
-                        </div>
-                      </div>
-                      <!-- Contenido markdown -->
-                      <div class="ia-report px-4 py-4 max-h-[55vh] overflow-y-auto"
-                        [innerHTML]="texto() | mdHtml">
-                      </div>
-                      <!-- Indicador de generación en curso -->
-                      @if (streaming()) {
-                        <div
-                          class="flex items-center gap-2 px-4 py-2.5 border-t border-slate-100 bg-slate-50/80">
-                          <span class="flex gap-0.5">
-                            <span class="w-1 h-1 rounded-full bg-blue-500 animate-bounce" style="animation-delay:0ms"></span>
-                            <span class="w-1 h-1 rounded-full bg-blue-500 animate-bounce" style="animation-delay:120ms"></span>
-                            <span class="w-1 h-1 rounded-full bg-blue-500 animate-bounce" style="animation-delay:240ms"></span>
-                          </span>
-                          <span class="text-[10px] text-slate-400 font-medium">Generando…</span>
-                        </div>
-                      }
-                    </div>
-                  }
-                  <!-- Botón re-analizar -->
-                  @if (!streaming()) {
-                    <button
-                      (click)="analizar()"
-            class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-slate-200
-                   text-xs font-bold text-slate-500 hover:bg-slate-50 hover:border-slate-300 transition-colors">
-                      <i class="pi pi-refresh text-[11px]"></i>
-                      Volver a analizar
-                    </button>
+                      </details>
+                    </article>
                   }
                 </div>
-              }
+
+                @for (fallo of resultado.errors; track fallo.filename) {
+                  <p class="mb-2 border-l-4 border-red-400 bg-red-50 px-3 py-2 text-[10px] font-bold text-red-700">{{ fallo.filename }}: {{ fallo.message }}</p>
+                }
+              </section>
             }
-          </div>
-          <!-- Footer: Disclaimer -->
-          <div class="px-5 py-4 border-t border-slate-100 shrink-0 bg-slate-50">
-            <div class="flex items-start gap-2">
-              <i class="pi pi-exclamation-circle text-xs text-amber-500 mt-0.5 shrink-0"></i>
-              <p class="text-[10px] text-slate-500 leading-relaxed">
-                Este análisis es orientativo y generado por inteligencia artificial.
-                No reemplaza el criterio clínico del médico veterinario ni constituye un diagnóstico definitivo.
-              </p>
-            </div>
-          </div>
+
+            @if (texto()) {
+              <details class="mt-7 border-t border-slate-200 pt-5">
+                <summary class="cursor-pointer list-none">
+                  <div class="flex items-center justify-between gap-4">
+                    <div>
+                      <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Contenido complementario</p>
+                      <h3 class="mt-1 text-sm font-extrabold text-slate-900">Síntesis clínica asistida</h3>
+                      <p class="mt-1 text-[10px] text-slate-500">Redacción generada por el asistente a partir del historial; no es un reporte radiológico.</p>
+                    </div>
+                    <i class="pi pi-chevron-down text-xs text-slate-400"></i>
+                  </div>
+                </summary>
+
+                <div class="mt-4">
+                  <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                    @if (escenario()) { <span class="text-[10px] font-bold text-slate-500">{{ escenarioLabel }}</span> }
+                    <div class="flex items-center gap-3">
+                      <button type="button" (click)="copiarTexto()" class="text-[10px] font-bold text-slate-500 hover:text-blue-700">
+                        <i [class]="copiado() ? 'pi pi-check mr-1' : 'pi pi-copy mr-1'"></i>{{ copiado() ? 'Copiado' : 'Copiar' }}
+                      </button>
+                      <button type="button" (click)="descargarComoWord()" [disabled]="descargando()" class="text-[10px] font-bold text-slate-500 hover:text-blue-700 disabled:opacity-50">
+                        <i [class]="descargando() ? 'pi pi-spin pi-spinner mr-1' : 'pi pi-file-word mr-1'"></i>Word
+                      </button>
+                    </div>
+                  </div>
+                  <div class="ia-report border-l-2 border-slate-200 pl-4" [innerHTML]="texto() | mdHtml"></div>
+                </div>
+              </details>
+            }
+
+            @if (streaming() && resultadoModelo()) {
+              <div class="mt-5 flex items-center gap-2 border-t border-slate-200 pt-4 text-[10px] text-slate-500">
+                <i class="pi pi-spin pi-spinner text-blue-600"></i>{{ estadoProcesoLabel }}
+              </div>
+            }
+          </main>
         </div>
       }
+    </div>
+
+    <footer class="shrink-0 border-t border-slate-200 bg-white px-5 py-3 lg:px-7">
+      <p class="text-[9px] leading-4 text-slate-500">
+        Herramienta de apoyo. Los puntajes y mapas de influencia deben interpretarse junto con la anamnesis, el examen físico y el criterio del médico veterinario.
+      </p>
+    </footer>
+  </aside>
+}
