@@ -15,7 +15,7 @@
       class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40 transition-opacity duration-200"
       (click)="cerrar()">
     </div>
-  <div class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 flex flex-col
+  <div class="fixed top-0 right-0 h-full w-full lg:w-[min(1180px,95vw)] bg-white z-50 flex flex-col
               shadow-2xl border-l border-slate-200 font-['Barlow'] animate-slide-in-right">
       <!-- Header -->
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
@@ -27,6 +27,39 @@
                 d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
               </svg>
             </div>
+
+            @if (consultasConFuentes.length) {
+              <details class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+                <summary class="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Fuentes clínicas incluidas</p>
+                    <p class="mt-1 text-xs font-bold text-slate-700">
+                      {{ archivosRadio.length }} radiografía{{ archivosRadio.length === 1 ? '' : 's' }} ·
+                      {{ archivosLab.length }} laboratorio{{ archivosLab.length === 1 ? '' : 's' }} ·
+                      {{ consultasConFuentes.length }} atención{{ consultasConFuentes.length === 1 ? '' : 'es' }}
+                    </p>
+                  </div>
+                  <i class="pi pi-chevron-down text-xs text-slate-400"></i>
+                </summary>
+                <div class="max-h-52 overflow-y-auto border-t border-slate-100 divide-y divide-slate-100">
+                  @for (fuente of consultasConFuentes; track fuente.consulta.id) {
+                    <div class="px-4 py-3 grid gap-1 sm:grid-cols-[150px_1fr] sm:gap-4">
+                      <div>
+                        <p class="text-[10px] font-extrabold text-slate-700">{{ formatFecha(fuente.consulta.fechaConsulta) }}</p>
+                        <p class="text-[9px] text-slate-400">Atención #{{ fuente.consulta.id }}</p>
+                      </div>
+                      <div>
+                        <p class="text-[10px] font-bold text-slate-600">{{ fuente.consulta.motivoConsulta }}</p>
+                        <p class="mt-1 text-[9px] text-slate-400">
+                          {{ fuente.radiografias.length }} radiografía{{ fuente.radiografias.length === 1 ? '' : 's' }} ·
+                          {{ fuente.laboratorios.length }} laboratorio{{ fuente.laboratorios.length === 1 ? '' : 's' }}
+                        </p>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </details>
+            }
             <div>
               <p class="text-sm font-extrabold text-slate-900 leading-tight">Asistente de Diagnóstico IA</p>
               <p class="text-[11px] text-slate-400 font-medium">Análisis clínico asistido · GPT-4o</p>
@@ -218,37 +251,93 @@
                             {{ resultado.radiographs.length }} placa{{ resultado.radiographs.length === 1 ? '' : 's' }}
                           </span>
                         </div>
+                        @if (evidenciaAnterior()) {
+                          <p class="mt-2 text-[9px] font-bold text-amber-700">
+                            Se muestra la evidencia anterior mientras termina la nueva ejecución.
+                          </p>
+                        }
+                        @if (advertenciaEvidencia()) {
+                          <p class="mt-2 text-[9px] font-bold text-amber-700">{{ advertenciaEvidencia() }}</p>
+                        }
                       </div>
 
                       <div class="p-4 flex flex-col gap-5">
-                        @for (radio of resultado.radiographs; track radio.filename) {
-                          <article class="flex flex-col gap-3">
+                        @for (radio of resultado.radiographs; track claveRadiografia(radio)) {
+                          <article class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                             <div class="flex items-center justify-between gap-3">
-                              <p class="text-[11px] font-extrabold text-slate-800 break-all">{{ radio.filename }}</p>
+                              <div class="min-w-0">
+                                <p class="text-[11px] font-extrabold text-slate-800 break-all">{{ radio.filename }}</p>
+                                @if (radio.source_context?.consulta_fecha) {
+                                  <p class="mt-0.5 text-[9px] text-slate-400">
+                                    Atención del {{ formatFecha(radio.source_context!.consulta_fecha!) }}
+                                    @if (radio.source_context?.consulta_motivo) { · {{ radio.source_context?.consulta_motivo }} }
+                                  </p>
+                                }
+                                @if (radio.source_context?.descripcion) {
+                                  <p class="mt-0.5 text-[9px] text-slate-500">{{ radio.source_context?.descripcion }}</p>
+                                }
+                              </div>
                               <span class="text-[9px] font-bold text-slate-400 whitespace-nowrap">
                                 {{ radio.inference_ms / 1000 | number:'1.1-1' }} s
                               </span>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                              <figure class="m-0">
-                                <img [src]="radio.explanation.original_data_url"
-                                  class="block w-full rounded-lg bg-black object-contain aspect-square"
-                                  [alt]="'Radiografía procesada ' + radio.filename">
-                                <figcaption class="mt-1.5 text-center text-[9px] font-bold text-slate-500">Imagen procesada</figcaption>
-                              </figure>
-                              <figure class="m-0">
-                                <img [src]="radio.explanation.heatmap_data_url"
-                                  class="block w-full rounded-lg bg-black object-contain aspect-square"
-                                  [alt]="'Mapa Grad-CAM para ' + radio.explanation.class_label">
-                                <figcaption class="mt-1.5 text-center text-[9px] font-bold text-slate-500">
-                                  Grad-CAM · {{ radio.explanation.class_label }} · área resaltada
-                                  {{ radio.explanation.highlighted_area_percent | number:'1.0-1' }}%
-                                </figcaption>
-                              </figure>
+                            <p class="rounded-lg bg-violet-50 px-3 py-2.5 text-[10px] font-semibold leading-relaxed text-violet-900 border border-violet-100">
+                              {{ radio.technical_conclusion }}
+                            </p>
+
+                            <div class="flex flex-wrap gap-2">
+                              @for (explicacion of explicacionesDe(radio); track explicacion.class_name) {
+                                <button type="button" (click)="seleccionarExplicacion(radio, explicacion.class_name)"
+                                  class="rounded-full border px-3 py-1.5 text-[9px] font-extrabold transition-colors"
+                                  [class]="explicacionActiva(radio).class_name === explicacion.class_name
+                                    ? 'border-violet-500 bg-violet-500 text-white'
+                                    : 'border-slate-200 bg-white text-slate-600 hover:border-violet-300'">
+                                  {{ explicacion.class_label }}
+                                  @if (explicacion.positive) {
+                                    <span> · {{ explicacion.margin >= 0 ? '+' : '' }}{{ explicacion.margin * 100 | number:'1.0-1' }}</span>
+                                  }
+                                </button>
+                              }
                             </div>
 
-                            <div class="rounded-lg bg-white border border-slate-200 overflow-hidden">
+                            @if (explicacionActiva(radio); as explicacion) {
+                              <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                                <figure class="m-0">
+                                  <img [src]="imagenOriginalDe(radio)"
+                                    class="block w-full rounded-lg bg-black object-contain aspect-square max-h-[420px]"
+                                    [alt]="'Radiografía procesada ' + radio.filename">
+                                  <figcaption class="mt-1.5 text-center text-[9px] font-bold text-slate-500">Imagen procesada</figcaption>
+                                </figure>
+                                <figure class="m-0">
+                                  <img [src]="explicacion.heatmap_data_url"
+                                    class="block w-full rounded-lg bg-black object-contain aspect-square max-h-[420px]"
+                                    [alt]="'Mapa Grad-CAM para ' + explicacion.class_label">
+                                  <figcaption class="mt-1.5 text-center text-[9px] font-bold text-slate-500">
+                                    Grad-CAM · {{ explicacion.class_label }} · área resaltada
+                                    {{ explicacion.highlighted_area_percent | number:'1.0-1' }}%
+                                  </figcaption>
+                                </figure>
+                              </div>
+
+                              <div class="grid gap-3 lg:grid-cols-[1fr_210px]">
+                                <div class="rounded-lg border border-blue-100 bg-blue-50 px-3 py-3">
+                                  <p class="text-[10px] font-extrabold text-blue-900">¿Qué muestra esta evidencia?</p>
+                                  <p class="mt-1 text-[10px] leading-relaxed text-blue-800">{{ explicacion.narrative }}</p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-[9px]">
+                                  <div><p class="text-slate-400">Puntaje</p><p class="font-extrabold text-slate-800">{{ explicacion.probability * 100 | number:'1.0-1' }}%</p></div>
+                                  <div><p class="text-slate-400">Umbral</p><p class="font-extrabold text-slate-800">{{ explicacion.threshold * 100 | number:'1.0-1' }}%</p></div>
+                                  <div><p class="text-slate-400">Margen</p><p class="font-extrabold text-emerald-600">{{ explicacion.margin >= 0 ? '+' : '' }}{{ explicacion.margin * 100 | number:'1.0-1' }}</p></div>
+                                  <div><p class="text-slate-400">Área visual</p><p class="font-extrabold text-slate-800">{{ explicacion.highlighted_area_percent | number:'1.0-1' }}%</p></div>
+                                </div>
+                              </div>
+                            }
+
+                            <details class="rounded-lg bg-white border border-slate-200 overflow-hidden">
+                              <summary class="cursor-pointer px-3 py-2.5 text-[10px] font-extrabold text-slate-600 bg-slate-50">
+                                Ver todas las clases y umbrales
+                              </summary>
                               <div class="grid grid-cols-[minmax(0,1fr)_52px_52px_48px_64px] gap-1 px-3 py-2 bg-slate-50 border-b border-slate-200
                                           text-[8px] font-extrabold uppercase tracking-wide text-slate-400">
                                 <span>Clase</span><span class="text-right">Puntaje</span><span class="text-right">Umbral</span><span class="text-right">Margen</span><span class="text-right">Resultado</span>
@@ -266,14 +355,13 @@
                                   </span>
                                 </div>
                               }
-                            </div>
+                            </details>
 
                             <div class="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 border border-amber-100">
                               <i class="pi pi-info-circle text-amber-500 text-[10px] mt-0.5"></i>
                               <p class="text-[9px] leading-relaxed text-amber-800">
-                                Las zonas cálidas muestran qué regiones influyeron más en la clasificación de
-                                <strong>{{ radio.explanation.class_label }}</strong>. No delimitan una lesión ni representan probabilidad por píxel.
-                                El área resaltada es una proporción visual de la imagen procesada.
+                                Cada hallazgo que supera su umbral tiene un Grad-CAM independiente. Las zonas cálidas explican la influencia
+                                visual del modelo; no delimitan una lesión, no representan probabilidad por píxel y no sustituyen la valoración veterinaria.
                               </p>
                             </div>
                           </article>

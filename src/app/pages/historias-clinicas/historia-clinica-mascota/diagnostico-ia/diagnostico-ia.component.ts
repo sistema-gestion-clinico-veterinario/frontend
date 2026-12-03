@@ -87,6 +87,9 @@ export class DiagnosticoIaComponent implements OnChanges {
   private readonly autorizacionService = inject(IaAutorizacionService);
   private readonly hcService = inject(HistoriaClinicaService);
   private streamSub: Subscription | null = null;
+  private readonly archivoCache = new Map<string, Promise<File>>();
+  private mascotaCacheId: number | null = null;
+  private recibioResultadoModelo = false;
 
   abierto            = signal(false);
   analizando         = signal(false);
@@ -98,6 +101,9 @@ export class DiagnosticoIaComponent implements OnChanges {
   imageQualityIssues = signal<string[]>([]);
   estadoProceso      = signal('');
   resultadoModelo    = signal<ResultadoModeloRadiografico | null>(null);
+  evidenciaAnterior  = signal(false);
+  advertenciaEvidencia = signal<string | null>(null);
+  explicacionSeleccionada = signal<Record<string, string>>({});
   autorizacion       = signal<AutorizacionIa | null>(null);
   verificandoAutorizacion = signal(false);
   errorAutorizacion  = signal(false);
@@ -150,7 +156,46 @@ export class DiagnosticoIaComponent implements OnChanges {
       .sort((a, b) => b.probability - a.probability);
   }
 
+  claveRadiografia(radiografia: RadiografiaAnalizada): string {
+    return radiografia.analysis_id || `${radiografia.source_context?.consulta_id ?? 'sin-consulta'}:${radiografia.filename}`;
+  }
+
+  explicacionesDe(radiografia: RadiografiaAnalizada) {
+    return radiografia.explanations?.length ? radiografia.explanations : [radiografia.explanation];
+  }
+
+  explicacionActiva(radiografia: RadiografiaAnalizada) {
+    const explicaciones = this.explicacionesDe(radiografia);
+    const seleccionada = this.explicacionSeleccionada()[this.claveRadiografia(radiografia)];
+    return explicaciones.find(e => e.class_name === seleccionada) ?? explicaciones[0];
+  }
+
+  seleccionarExplicacion(radiografia: RadiografiaAnalizada, clase: string): void {
+    this.explicacionSeleccionada.update(actual => ({
+      ...actual,
+      [this.claveRadiografia(radiografia)]: clase,
+    }));
+  }
+
+  imagenOriginalDe(radiografia: RadiografiaAnalizada): string {
+    return radiografia.original_data_url || radiografia.explanation?.original_data_url || '';
+  }
+
+  get consultasConFuentes() {
+    return this.todasConsultas
+      .map(consulta => ({
+        consulta,
+        radiografias: consulta.archivos.filter(a => a.tipo === 'RADIOGRAFIA'),
+        laboratorios: consulta.archivos.filter(a => a.tipo === 'LABORATORIO'),
+      }))
+      .filter(item => item.radiografias.length || item.laboratorios.length);
+  }
+
   ngOnChanges(): void {
+    if (this.mascotaCacheId !== this.hc?.mascotaId) {
+      this.archivoCache.clear();
+      this.mascotaCacheId = this.hc?.mascotaId ?? null;
+    }
     this.texto.set('');
     this.error.set('');
     this.escenario.set('');
@@ -158,6 +203,9 @@ export class DiagnosticoIaComponent implements OnChanges {
     this.imageQualityIssues.set([]);
     this.estadoProceso.set('');
     this.resultadoModelo.set(null);
+    this.evidenciaAnterior.set(false);
+    this.advertenciaEvidencia.set(null);
+    this.explicacionSeleccionada.set({});
     this.autorizacion.set(null);
     this.errorAutorizacion.set(false);
     if (this.openInitially && !this.abierto()) {
@@ -345,7 +393,9 @@ export class DiagnosticoIaComponent implements OnChanges {
     this.escenario.set('');
     this.imageQualityIssues.set([]);
     this.estadoProceso.set('');
-    this.resultadoModelo.set(null);
+    this.evidenciaAnterior.set(!!this.resultadoModelo());
+    this.advertenciaEvidencia.set(null);
+    this.recibioResultadoModelo = false;
 
     let formData: FormData;
     try {
@@ -371,6 +421,13 @@ export class DiagnosticoIaComponent implements OnChanges {
         if (evt.type === 'model_result') {
           const { type: _type, ...resultado } = evt;
           this.resultadoModelo.set(resultado);
+          this.recibioResultadoModelo = true;
+          this.evidenciaAnterior.set(false);
+          this.explicacionSeleccionada.set(Object.fromEntries(
+            resultado.radiographs
+              .filter(radio => this.explicacionesDe(radio).length)
+              .map(radio => [this.claveRadiografia(radio), this.explicacionesDe(radio)[0].class_name])
+          ));
         }
         if (evt.type === 'chunk')  this.texto.update(t => t + evt.text);
         if (evt.type === 'error')  this.error.set(evt.message || 'El asistente de IA no pudo responder. Inténtalo nuevamente.');
@@ -384,11 +441,21 @@ export class DiagnosticoIaComponent implements OnChanges {
           if (actual) this.autorizacion.set({ ...actual, autorizada: false, fecha: null, canal: null });
           return;
         }
+        if (this.resultadoModelo() && this.tieneRadiografia) {
+          this.advertenciaEvidencia.set(
+            'La nueva ejecución no terminó. Se conserva la última evidencia radiográfica completa disponible.'
+          );
+        }
         this.error.set('No se pudo conectar con el asistente de IA. Inténtalo nuevamente.');
       },
       complete: () => {
         this.streaming.set(false);
         this.estadoProceso.set('');
+        if (this.tieneRadiografia && !this.recibioResultadoModelo) {
+          this.advertenciaEvidencia.set(
+            'Esta ejecución no devolvió evidencia radiográfica nueva. Se conserva el resultado anterior para no perder información.'
+          );
+        }
         if (!this.texto() && !this.error()) {
           this.error.set('El asistente de IA no devolvió respuesta. Inténtalo nuevamente.');
         }
@@ -427,35 +494,64 @@ export class DiagnosticoIaComponent implements OnChanges {
     const conPeso = consultas.find(c => c.pesoEnConsulta);
     if (conPeso?.pesoEnConsulta) fd.append('peso', `${conPeso.pesoEnConsulta} kg`);
 
-    for (const { consultaId, archivo } of this.archivosLabConConsulta) {
+    const contextoArchivos: Record<string, unknown>[] = [];
+    for (const { consulta, archivo } of this.archivosLabConConsulta) {
+      const consultaId = consulta.id;
       const file = await this.fetchAsFile(consultaId, archivo);
       fd.append('archivo_hemograma', file, file.name);
+      contextoArchivos.push(this.contextoDeArchivo('archivo_hemograma', consulta, archivo));
     }
-    for (const { consultaId, archivo } of this.archivosRadioConConsulta) {
+    for (const { consulta, archivo } of this.archivosRadioConConsulta) {
+      const consultaId = consulta.id;
       const file = await this.fetchAsFile(consultaId, archivo);
       fd.append('archivo_radiografia', file, file.name);
+      contextoArchivos.push(this.contextoDeArchivo('archivo_radiografia', consulta, archivo));
     }
+    fd.append('contexto_archivos', JSON.stringify(contextoArchivos));
 
     return fd;
   }
 
-  private get archivosLabConConsulta(): { consultaId: number; archivo: ArchivoClinico }[] {
+  private get archivosLabConConsulta(): { consulta: ConsultaResumen; archivo: ArchivoClinico }[] {
     return this.todasConsultas.flatMap(c =>
-      c.archivos.filter(a => a.tipo === 'LABORATORIO').map(archivo => ({ consultaId: c.id, archivo }))
+      c.archivos.filter(a => a.tipo === 'LABORATORIO').map(archivo => ({ consulta: c, archivo }))
     );
   }
 
-  private get archivosRadioConConsulta(): { consultaId: number; archivo: ArchivoClinico }[] {
+  private get archivosRadioConConsulta(): { consulta: ConsultaResumen; archivo: ArchivoClinico }[] {
     return this.todasConsultas.flatMap(c =>
-      c.archivos.filter(a => a.tipo === 'RADIOGRAFIA').map(archivo => ({ consultaId: c.id, archivo }))
+      c.archivos.filter(a => a.tipo === 'RADIOGRAFIA').map(archivo => ({ consulta: c, archivo }))
     );
+  }
+
+  private contextoDeArchivo(field: string, consulta: ConsultaResumen, archivo: ArchivoClinico) {
+    return {
+      field,
+      consulta_id: consulta.id,
+      consulta_fecha: consulta.fechaConsulta,
+      consulta_motivo: consulta.motivoConsulta,
+      archivo_id: archivo.id,
+      filename: archivo.nombre,
+      descripcion: archivo.descripcion ?? null,
+      fecha_carga: archivo.fechaCarga,
+    };
   }
 
   private async fetchAsFile(consultaId: number, archivo: ArchivoClinico): Promise<File> {
-    const blob = await firstValueFrom(this.hcService.obtenerContenidoArchivo(consultaId, archivo.id));
-    return new File([blob], archivo.nombre, {
-      type: archivo.tipoMime ?? blob.type ?? 'application/octet-stream',
-    });
+    const key = `${consultaId}:${archivo.id}`;
+    const existente = this.archivoCache.get(key);
+    if (existente) return existente;
+
+    const carga = firstValueFrom(this.hcService.obtenerContenidoArchivo(consultaId, archivo.id))
+      .then(blob => new File([blob], archivo.nombre, {
+        type: archivo.tipoMime ?? blob.type ?? 'application/octet-stream',
+      }))
+      .catch(error => {
+        this.archivoCache.delete(key);
+        throw error;
+      });
+    this.archivoCache.set(key, carga);
+    return carga;
   }
 
   formatFecha(fecha: string): string {
