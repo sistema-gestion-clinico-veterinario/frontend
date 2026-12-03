@@ -7,6 +7,7 @@ import { AutorizacionIa } from '../../../../models/response/autorizacion-ia-resp
 import { HistoriaClinicaService } from '../../../../core/services/historia-clinica.service';
 import {
   ESCENARIO_LABEL,
+  ConcordanciaClaseRadiografica,
   RadiografiaAnalizada,
   ResultadoModeloRadiografico,
 } from '../../../../models/response/diagnostico-ia-response';
@@ -227,6 +228,28 @@ export class DiagnosticoIaComponent implements OnChanges {
     const explicaciones = this.explicacionesDe(radiografia);
     const seleccionada = this.explicacionSeleccionada()[this.claveRadiografia(radiografia)];
     return explicaciones.find(e => e.class_name === seleccionada) ?? explicaciones[0];
+  }
+
+  explicacionesComplementariasDe(radiografia: RadiografiaAnalizada) {
+    const activa = this.explicacionActiva(radiografia)?.class_name;
+    return this.explicacionesDe(radiografia).filter(item => item.class_name !== activa);
+  }
+
+  clasesConcordancia(resultado: ResultadoModeloRadiografico): ConcordanciaClaseRadiografica[] {
+    const clases = resultado.concordance?.classes ?? [];
+    const relevantes = clases.filter(item => item.positive_count > 0);
+    return (relevantes.length ? relevantes : clases).slice(0, 4);
+  }
+
+  etiquetaConcordancia(estado: string): string {
+    const etiquetas: Record<string, string> = {
+      concordant: 'Coincide entre proyecciones',
+      partial: 'Coincidencia parcial',
+      below_threshold: 'Sin proyecciones sobre el umbral',
+      no_positive_concordance: 'Sin coincidencia positiva',
+      single_projection: 'Una sola proyección',
+    };
+    return etiquetas[estado] ?? 'Resultado no determinado';
   }
 
   seleccionarExplicacion(radiografia: RadiografiaAnalizada, clase: string): void {
