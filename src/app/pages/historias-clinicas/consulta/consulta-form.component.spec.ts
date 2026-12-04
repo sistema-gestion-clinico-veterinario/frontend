@@ -85,8 +85,7 @@ describe('ConsultaFormComponent – permission computed signals', () => {
   it('muestra desde el primer render los botones para cerrar y reabrir la consulta', () => {
     spyOn(component, 'canEditConsulta').and.returnValue(true);
     spyOn(component, 'canReabrirConsulta').and.returnValue(true);
-    const confirmationService = TestBed.inject(ConfirmationService);
-    const confirm = confirmationService.confirm as jasmine.Spy;
+    const confirm = spyOn((component as any).confirmSvc, 'confirm');
 
     component.confirmarCerrar();
     const cerrar = confirm.calls.mostRecent().args[0];
