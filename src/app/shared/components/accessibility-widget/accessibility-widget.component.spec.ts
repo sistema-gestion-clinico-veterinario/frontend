@@ -36,6 +36,12 @@ describe('AccessibilityWidgetComponent — seguimiento del ratón', () => {
     expect(escuchasDeRaton(alta)).toBe(0);
   });
 
+  it('abre el panel con el mismo clic que carga el componente diferido', () => {
+    component.openInitially = true;
+
+    expect(component.panelOpen()).toBeTrue();
+  });
+
   it('con la guía de lectura activa sigue al ratón', () => {
     a11y.toggle('readingGuide');
     fixture.detectChanges();

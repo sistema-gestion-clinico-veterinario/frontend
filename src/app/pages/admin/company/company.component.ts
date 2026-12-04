@@ -368,14 +368,19 @@ export class CompanyComponent implements OnInit {
     const desactivaPortal = this.isEdit
       && this.originalOwnerPortalMode !== 'SOLO_GESTION_INTERNA'
       && formValue.modoAccesoPropietario === 'SOLO_GESTION_INTERNA';
-    const reactivaDisponibilidad = this.isEdit
+    const reactivaAccesoParaTodos = this.isEdit
       && this.originalOwnerPortalMode === 'SOLO_GESTION_INTERNA'
-      && formValue.modoAccesoPropietario !== 'SOLO_GESTION_INTERNA';
+      && formValue.modoAccesoPropietario === 'PORTAL_POR_DEFECTO';
+    const reactivaPortalOpcional = this.isEdit
+      && this.originalOwnerPortalMode === 'SOLO_GESTION_INTERNA'
+      && formValue.modoAccesoPropietario === 'PORTAL_OPCIONAL';
     const portalMessage = desactivaPortal
       ? ' Se cerrarán las sesiones de todos los propietarios y se cancelarán sus accesos pendientes. Sus datos e historiales no se eliminarán.'
-      : reactivaDisponibilidad
-        ? ' El portal volverá a estar disponible, pero ningún propietario será reactivado automáticamente; deberás habilitarlos individualmente.'
-        : '';
+      : reactivaAccesoParaTodos
+        ? ' El portal volverá a estar disponible y se reactivarán automáticamente los propietarios que ya tengan credenciales válidas. No se enviarán correos de invitación.'
+        : reactivaPortalOpcional
+          ? ' El portal volverá a estar disponible, pero el acceso de cada propietario se habilitará de forma individual.'
+          : '';
     this.confirmDialog.set({
       title: this.isEdit ? '¿Actualizar empresa?' : '¿Registrar empresa?',
       message: `Se ${this.isEdit ? 'actualizarán los datos de' : 'registrará una nueva'} la empresa "${normalizeText(formValue.name)}".${portalMessage} ¿Deseas continuar?`,

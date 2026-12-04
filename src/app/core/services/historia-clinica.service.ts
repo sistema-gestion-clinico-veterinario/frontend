@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { HistoriaClinicaDetalle } from '../../models/response/historia-clinica-response';
 import { ConsultaResponse } from '../../models/response/consulta-response';
-import { CerrarConsultaRequest } from '../../models/request/consulta-request';
+import { CerrarConsultaRequest, ConsultaCierreRevisionResponse } from '../../models/request/consulta-request';
 import { PrescripcionRequest } from '../../models/request/prescripcion-request';
 import { PrescripcionResponse } from '../../models/response/prescripcion-response';
 import { DiagnosticoRequest, EstadoDiagnostico } from '../../models/request/diagnostico-request';
@@ -65,6 +65,14 @@ export class HistoriaClinicaService {
 
   cerrarConsulta(consultaId: number, request: CerrarConsultaRequest) {
     return this.http.patch<ApiResponse<ConsultaResponse>>(`${this.citasUrl}/${consultaId}/close`, request);
+  }
+
+  revisarCierreConsulta(consultaId: number) {
+    return this.http.get<ApiResponse<ConsultaCierreRevisionResponse>>(`${this.citasUrl}/${consultaId}/closure-review`);
+  }
+
+  cerrarConsultaAdministrativamente(consultaId: number, version: number) {
+    return this.http.patch<ApiResponse<ConsultaResponse>>(`${this.citasUrl}/${consultaId}/administrative-close`, { version });
   }
 
   reabrirConsulta(consultaId: number) {

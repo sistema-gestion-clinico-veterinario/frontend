@@ -15,6 +15,7 @@ export interface CitaResponse {
   servicioId?: number;
   servicioNombre?: string;
   requiereConsultaClinica?: boolean;
+  tipoControlPreventivo?: 'VACUNACION' | 'DESPARASITACION' | null;
   motivoCita: string;
   fechaHoraInicio: string;
   fechaHoraFin: string;

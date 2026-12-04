@@ -59,7 +59,8 @@ const CONTROLES: Record<ControlCumplimiento, ControlPresentacion> = {
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
   providers: [MessageService],
-  templateUrl: './cumplimiento-clinica.component.html'
+  templateUrl: './cumplimiento-clinica.component.html',
+  styleUrl: '../privacy-subpage.scss'
 })
 export class CumplimientoClinicaComponent implements OnInit {
   private readonly compliance = inject(CompanyComplianceService);
