@@ -224,11 +224,7 @@
                           [class]="clase.status === 'concordant' ? 'border-emerald-500' : clase.status === 'partial' ? 'border-amber-400' : 'border-slate-300'">
                           <p class="text-sm font-extrabold text-slate-900">{{ clase.class_label }}</p>
                           <p class="mt-1 text-xs font-bold text-slate-600">
-                            {{ clase.positive_count }} de {{ clase.evaluated_count }} sobre el umbral
-                          </p>
-                          <p class="mt-1 text-xs text-slate-500">
-                            Promedio {{ clase.mean_probability * 100 | number:'1.0-1' }}% · rango
-                            {{ clase.min_probability * 100 | number:'1.0-1' }}–{{ clase.max_probability * 100 | number:'1.0-1' }}%
+                            Coincidencia en {{ clase.positive_count }} de {{ clase.evaluated_count }} proyecciones
                           </p>
                         </div>
                       }
@@ -297,18 +293,12 @@
                           <aside class="border-t border-slate-200 pt-4 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
                             <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Lectura técnica</p>
                             <h5 class="mt-2 text-base font-extrabold text-slate-900">{{ explicacion.class_label }}</h5>
-                            <p class="mt-1 text-xs font-bold" [class]="explicacion.positive ? 'text-emerald-700' : 'text-slate-600'">
-                              {{ explicacion.positive ? 'Sobre el umbral de la clase' : 'Bajo el umbral de la clase' }}
-                            </p>
                             <dl class="mt-4 divide-y divide-slate-200 border-y border-slate-200">
                               <div class="flex items-center justify-between py-2.5"><dt class="text-xs text-slate-600">Puntaje</dt><dd class="text-sm font-extrabold text-slate-900">{{ explicacion.probability * 100 | number:'1.0-1' }}%</dd></div>
                               <div class="flex items-center justify-between py-2.5"><dt class="text-xs text-slate-600">Umbral</dt><dd class="text-sm font-extrabold text-slate-900">{{ explicacion.threshold * 100 | number:'1.0-1' }}%</dd></div>
                               <div class="flex items-center justify-between py-2.5"><dt class="text-xs text-slate-600">Diferencia</dt><dd class="text-sm font-extrabold" [class]="explicacion.margin >= 0 ? 'text-emerald-700' : 'text-slate-700'">{{ explicacion.margin >= 0 ? '+' : '' }}{{ explicacion.margin * 100 | number:'1.0-1' }}</dd></div>
                               <div class="flex items-center justify-between py-2.5"><dt class="text-xs text-slate-600">Área visual</dt><dd class="text-sm font-extrabold text-slate-900">{{ explicacion.highlighted_area_percent | number:'1.0-1' }}%</dd></div>
                             </dl>
-                            <p class="mt-4 text-xs leading-5 text-slate-600">
-                              El mapa explica qué regiones influyeron en el puntaje; no delimita una lesión.
-                            </p>
                           </aside>
                         </div>
 
@@ -331,7 +321,7 @@
                                     </span>
                                   </span>
                                   <span class="mt-0.5 block text-[11px] text-slate-500">
-                                    {{ complementaria.positive ? 'Sobre el umbral' : 'Exploratorio · bajo el umbral' }}
+                                    Mapa de influencia complementario
                                   </span>
                                 </button>
                               }
@@ -442,7 +432,7 @@
 
     <footer class="shrink-0 border-t border-slate-200 bg-white px-5 py-3 lg:px-7">
       <p class="text-[11px] leading-5 text-slate-600">
-        Herramienta de apoyo. Los puntajes y mapas de influencia deben interpretarse junto con la anamnesis, el examen físico y el criterio del médico veterinario.
+        La interpretación debe correlacionarse con la anamnesis, el examen físico, los estudios complementarios y el criterio del médico veterinario.
       </p>
     </footer>
   </aside>
