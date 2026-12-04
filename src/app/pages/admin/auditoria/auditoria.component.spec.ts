@@ -1,7 +1,8 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { AuditoriaComponent } from './auditoria.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RealtimeStompService } from '../../../core/services/realtime-stomp.service';
+import { AhorroEnergiaService } from '../../../core/services/ahorro-energia.service';
 import { AuthStore } from '../../../store/auth.store';
 
 describe('AuditoriaComponent', () => {
@@ -119,4 +120,72 @@ describe('AuditoriaComponent - dispositivo', () => {
       'MODIFICAR_PERMISOS_ROL', 'MODIFICAR_ASIGNACIONES_ROL', 'ACTUALIZAR_EMPRESA'
     ]));
   });
+});
+
+describe('AuditoriaComponent - temporizador del estado del tiempo real', () => {
+  const DIEZ_MINUTOS = 10 * 60 * 1000;
+  let visibilidad: jasmine.Spy;
+
+  beforeEach(async () => {
+    visibilidad = spyOnProperty(document, 'visibilityState', 'get').and.returnValue('visible');
+    await TestBed.configureTestingModule({ imports: [AuditoriaComponent, HttpClientTestingModule] })
+      .overrideComponent(AuditoriaComponent, { set: { template: '' } })
+      .compileComponents();
+  });
+
+  afterEach(() => {
+    localStorage.removeItem('softvet_ahorro_preferencia');
+    document.documentElement.classList.remove('modo-ahorro');
+  });
+
+  function crear() {
+    const fixture = TestBed.createComponent(AuditoriaComponent);
+    fixture.detectChanges();
+    const consultas = jasmine.createSpy('isConnected').and.returnValue(true);
+    (fixture.componentInstance as any).realtimeConnection = { isConnected: consultas, disconnect: () => undefined };
+    return { fixture, consultas };
+  }
+
+  it('en 10 minutos simulados consulta 200 veces en modo normal', fakeAsync(() => {
+    const { fixture, consultas } = crear();
+
+    tick(DIEZ_MINUTOS);
+
+    expect(consultas).toHaveBeenCalledTimes(200);
+    fixture.destroy();
+  }));
+
+  it('en 10 minutos simulados consulta 66 veces con el modo ahorro activo', fakeAsync(() => {
+    TestBed.inject(AhorroEnergiaService).setPreferencia('siempre');
+    const { fixture, consultas } = crear();
+
+    tick(DIEZ_MINUTOS);
+
+    expect(consultas).toHaveBeenCalledTimes(66);
+    fixture.destroy();
+  }));
+
+  it('con la pestaña oculta no consulta y al volver actualiza una vez', fakeAsync(() => {
+    visibilidad.and.returnValue('hidden');
+    const { fixture, consultas } = crear();
+
+    tick(DIEZ_MINUTOS);
+    expect(consultas).not.toHaveBeenCalled();
+
+    visibilidad.and.returnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(consultas).toHaveBeenCalledTimes(1);
+    fixture.destroy();
+  }));
+
+  it('al destruir el componente deja de consultar y no queda ningún temporizador', fakeAsync(() => {
+    const { fixture, consultas } = crear();
+    tick(9000);
+    expect(consultas).toHaveBeenCalledTimes(3);
+
+    fixture.destroy();
+    tick(DIEZ_MINUTOS);
+
+    expect(consultas).toHaveBeenCalledTimes(3);
+  }));
 });

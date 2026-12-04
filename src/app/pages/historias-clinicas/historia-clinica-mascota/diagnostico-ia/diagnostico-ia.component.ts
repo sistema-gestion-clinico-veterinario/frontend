@@ -7,7 +7,10 @@ import { AutorizacionIa } from '../../../../models/response/autorizacion-ia-resp
 import { HistoriaClinicaService } from '../../../../core/services/historia-clinica.service';
 import {
   ESCENARIO_LABEL,
+  ConcordanciaClaseRadiografica,
+  ContenidoReporteIa,
   RadiografiaAnalizada,
+  ReporteIaResumen,
   ResultadoModeloRadiografico,
 } from '../../../../models/response/diagnostico-ia-response';
 import {
@@ -27,7 +30,7 @@ import { formatearFechaClinica } from '../../../../shared/utils/fecha-clinica.ut
   encapsulation: ViewEncapsulation.None,
   styles: [`
     .ia-report h2 {
-      font-size: 0.68rem;
+      font-size: 1rem;
       font-weight: 800;
       color: var(--brand-primary);
       text-transform: uppercase;
@@ -38,13 +41,13 @@ import { formatearFechaClinica } from '../../../../shared/utils/fecha-clinica.ut
     }
     .ia-report h2:first-child { margin-top: 0; }
     .ia-report h3 {
-      font-size: 0.7rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: #1e293b;
       margin: 0.65rem 0 0.2rem;
     }
     .ia-report p {
-      font-size: 0.72rem;
+      font-size: 0.875rem;
       color: #475569;
       line-height: 1.65;
       margin: 0.2rem 0;
@@ -55,7 +58,7 @@ import { formatearFechaClinica } from '../../../../shared/utils/fecha-clinica.ut
       list-style-type: disc;
     }
     .ia-report li {
-      font-size: 0.72rem;
+      font-size: 0.875rem;
       color: #475569;
       line-height: 1.6;
       margin: 0.15rem 0;
@@ -71,7 +74,7 @@ import { formatearFechaClinica } from '../../../../shared/utils/fecha-clinica.ut
     .ia-report em { font-style: italic; }
     .ia-report code {
       font-family: monospace;
-      font-size: 0.65rem;
+      font-size: 0.8rem;
       background: #f1f5f9;
       padding: 1px 5px;
       border-radius: 3px;
@@ -87,6 +90,17 @@ export class DiagnosticoIaComponent implements OnChanges {
   private readonly autorizacionService = inject(IaAutorizacionService);
   private readonly hcService = inject(HistoriaClinicaService);
   private streamSub: Subscription | null = null;
+  private readonly archivoCache = new Map<string, Promise<File>>();
+  private mascotaCacheId: number | null = null;
+  private recibioResultadoModelo = false;
+  readonly nivelesRadar = [0.25, 0.5, 0.75, 1];
+  private readonly ordenRadar = [
+    'alveolar_pattern',
+    'bronchial_pattern',
+    'pleural_effusion',
+    'cardiomegaly',
+    'no_finding',
+  ];
 
   abierto            = signal(false);
   analizando         = signal(false);
@@ -98,9 +112,17 @@ export class DiagnosticoIaComponent implements OnChanges {
   imageQualityIssues = signal<string[]>([]);
   estadoProceso      = signal('');
   resultadoModelo    = signal<ResultadoModeloRadiografico | null>(null);
+  evidenciaAnterior  = signal(false);
+  advertenciaEvidencia = signal<string | null>(null);
+  explicacionSeleccionada = signal<Record<string, string>>({});
   autorizacion       = signal<AutorizacionIa | null>(null);
   verificandoAutorizacion = signal(false);
   errorAutorizacion  = signal(false);
+  historialReportes = signal<ReporteIaResumen[]>([]);
+  cargandoHistorial = signal(false);
+  guardandoReporte = signal(false);
+  reporteActivoId = signal<number | null>(null);
+  reporteGuardadoId = signal<number | null>(null);
 
   get todasConsultas(): ConsultaResumen[] {
     return this.hc?.consultas ?? [];
@@ -139,7 +161,7 @@ export class DiagnosticoIaComponent implements OnChanges {
     const labels: Record<string, string> = {
       procesando_radiografias: 'Analizando radiografías y generando el mapa explicativo…',
       procesando_laboratorio: 'Procesando los resultados de laboratorio…',
-      redactando_informe: 'Preparando la correlación clínica con OpenAI…',
+      redactando_informe: 'Preparando la interpretación clínica…',
     };
     return labels[this.estadoProceso()] ?? 'Analizando…';
   }
@@ -150,7 +172,119 @@ export class DiagnosticoIaComponent implements OnChanges {
       .sort((a, b) => b.probability - a.probability);
   }
 
+  radarDatosDe(radiografia: RadiografiaAnalizada) {
+    const entradas = Object.entries(radiografia.predictions)
+      .map(([key, value]) => ({ key, ...value }))
+      .sort((a, b) => {
+        const ia = this.ordenRadar.indexOf(a.key);
+        const ib = this.ordenRadar.indexOf(b.key);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      });
+    const total = Math.max(entradas.length, 1);
+    return entradas.map((item, index) => {
+      const angle = -Math.PI / 2 + (index * 2 * Math.PI) / total;
+      const labelRadius = 116;
+      const labelX = 150 + Math.cos(angle) * labelRadius;
+      return {
+        ...item,
+        axisX: 150 + Math.cos(angle) * 88,
+        axisY: 130 + Math.sin(angle) * 88,
+        labelX,
+        labelY: 130 + Math.sin(angle) * labelRadius,
+        anchor: labelX < 140 ? 'end' : labelX > 160 ? 'start' : 'middle',
+      };
+    });
+  }
+
+  radarPuntosDe(
+    radiografia: RadiografiaAnalizada,
+    campo: 'probability' | 'threshold',
+    escala = 1,
+  ): string {
+    const datos = this.radarDatosDe(radiografia);
+    const total = Math.max(datos.length, 1);
+    return datos.map((item, index) => {
+      const angle = -Math.PI / 2 + (index * 2 * Math.PI) / total;
+      const value = campo === 'probability' ? item.probability : item.threshold;
+      const radius = 88 * Math.max(0, Math.min(1, value)) * escala;
+      return `${150 + Math.cos(angle) * radius},${130 + Math.sin(angle) * radius}`;
+    }).join(' ');
+  }
+
+  radarAnilloDe(radiografia: RadiografiaAnalizada, escala: number): string {
+    return this.radarPuntosDe(radiografia, 'probability', escala)
+      .split(' ')
+      .map((_, index) => {
+        const total = Math.max(this.radarDatosDe(radiografia).length, 1);
+        const angle = -Math.PI / 2 + (index * 2 * Math.PI) / total;
+        const radius = 88 * escala;
+        return `${150 + Math.cos(angle) * radius},${130 + Math.sin(angle) * radius}`;
+      })
+      .join(' ');
+  }
+
+  claveRadiografia(radiografia: RadiografiaAnalizada): string {
+    return radiografia.analysis_id || `${radiografia.source_context?.consulta_id ?? 'sin-consulta'}:${radiografia.filename}`;
+  }
+
+  explicacionesDe(radiografia: RadiografiaAnalizada) {
+    return radiografia.explanations?.length ? radiografia.explanations : [radiografia.explanation];
+  }
+
+  explicacionActiva(radiografia: RadiografiaAnalizada) {
+    const explicaciones = this.explicacionesDe(radiografia);
+    const seleccionada = this.explicacionSeleccionada()[this.claveRadiografia(radiografia)];
+    return explicaciones.find(e => e.class_name === seleccionada) ?? explicaciones[0];
+  }
+
+  explicacionesComplementariasDe(radiografia: RadiografiaAnalizada) {
+    const activa = this.explicacionActiva(radiografia)?.class_name;
+    return this.explicacionesDe(radiografia).filter(item => item.class_name !== activa);
+  }
+
+  clasesConcordancia(resultado: ResultadoModeloRadiografico): ConcordanciaClaseRadiografica[] {
+    const clases = resultado.concordance?.classes ?? [];
+    const relevantes = clases.filter(item => item.positive_count > 0);
+    return (relevantes.length ? relevantes : clases).slice(0, 4);
+  }
+
+  etiquetaConcordancia(estado: string): string {
+    const etiquetas: Record<string, string> = {
+      concordant: 'Coincide entre proyecciones',
+      partial: 'Coincidencia parcial',
+      below_threshold: 'Sin proyecciones sobre el umbral',
+      no_positive_concordance: 'Sin coincidencia positiva',
+      single_projection: 'Una sola proyección',
+    };
+    return etiquetas[estado] ?? 'Resultado no determinado';
+  }
+
+  seleccionarExplicacion(radiografia: RadiografiaAnalizada, clase: string): void {
+    this.explicacionSeleccionada.update(actual => ({
+      ...actual,
+      [this.claveRadiografia(radiografia)]: clase,
+    }));
+  }
+
+  imagenOriginalDe(radiografia: RadiografiaAnalizada): string {
+    return radiografia.original_data_url || radiografia.explanation?.original_data_url || '';
+  }
+
+  get consultasConFuentes() {
+    return this.todasConsultas
+      .map(consulta => ({
+        consulta,
+        radiografias: consulta.archivos.filter(a => a.tipo === 'RADIOGRAFIA'),
+        laboratorios: consulta.archivos.filter(a => a.tipo === 'LABORATORIO'),
+      }))
+      .filter(item => item.radiografias.length || item.laboratorios.length);
+  }
+
   ngOnChanges(): void {
+    if (this.mascotaCacheId !== this.hc?.mascotaId) {
+      this.archivoCache.clear();
+      this.mascotaCacheId = this.hc?.mascotaId ?? null;
+    }
     this.texto.set('');
     this.error.set('');
     this.escenario.set('');
@@ -158,8 +292,14 @@ export class DiagnosticoIaComponent implements OnChanges {
     this.imageQualityIssues.set([]);
     this.estadoProceso.set('');
     this.resultadoModelo.set(null);
+    this.evidenciaAnterior.set(false);
+    this.advertenciaEvidencia.set(null);
+    this.explicacionSeleccionada.set({});
     this.autorizacion.set(null);
     this.errorAutorizacion.set(false);
+    this.historialReportes.set([]);
+    this.reporteActivoId.set(null);
+    this.reporteGuardadoId.set(null);
     if (this.openInitially && !this.abierto()) {
       this.abrir();
     }
@@ -168,6 +308,69 @@ export class DiagnosticoIaComponent implements OnChanges {
   abrir(): void {
     this.abierto.set(true);
     this.verificarAutorizacion();
+    this.cargarHistorialReportes();
+  }
+
+  cargarHistorialReportes(): void {
+    if (!this.hc?.mascotaId || this.cargandoHistorial()) return;
+    this.cargandoHistorial.set(true);
+    this.iaService.listarReportes(this.hc.mascotaId).subscribe({
+      next: ({ data }) => {
+        this.historialReportes.set(data ?? []);
+        this.cargandoHistorial.set(false);
+      },
+      error: () => this.cargandoHistorial.set(false),
+    });
+  }
+
+  abrirReporte(reporte: ReporteIaResumen): void {
+    this.iaService.obtenerReporte(this.hc.mascotaId, reporte.id).subscribe(({ data }) => {
+      this.resultadoModelo.set(data.contenido.resultadoModelo);
+      this.texto.set(data.contenido.texto ?? '');
+      this.escenario.set(data.contenido.escenario ?? data.escenario ?? '');
+      this.imageQualityIssues.set(data.contenido.imageQualityIssues ?? []);
+      this.reporteActivoId.set(data.id);
+      this.reporteGuardadoId.set(data.id);
+      this.error.set(null);
+    });
+  }
+
+  guardarReporte(): void {
+    if (this.guardandoReporte() || (!this.resultadoModelo() && !this.texto())) return;
+    this.guardandoReporte.set(true);
+    const contenido: ContenidoReporteIa = {
+      resultadoModelo: this.resultadoModelo(),
+      texto: this.texto(),
+      escenario: this.escenario(),
+      imageQualityIssues: this.imageQualityIssues(),
+    };
+    this.iaService.guardarReporte(this.hc.mascotaId, this.escenario(), contenido).subscribe({
+      next: ({ data }) => {
+        this.reporteGuardadoId.set(data.id);
+        this.reporteActivoId.set(data.id);
+        this.guardandoReporte.set(false);
+        this.cargarHistorialReportes();
+      },
+      error: () => {
+        this.guardandoReporte.set(false);
+        this.error.set('No se pudo guardar el reporte. Inténtalo nuevamente.');
+      },
+    });
+  }
+
+  fechaHoraReporte(valor: string): string {
+    return new Date(valor).toLocaleString('es-PE', {
+      timeZone: 'America/Lima', day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    });
+  }
+
+  rolReporte(rol: string): string {
+    const normalizado = rol.toUpperCase();
+    if (normalizado.includes('VETER')) return 'Veterinario';
+    if (normalizado.includes('ADMIN')) return 'Administrador';
+    if (normalizado.includes('CLIENT') || normalizado.includes('PROPIET')) return 'Propietario';
+    return rol;
   }
 
   verificarAutorizacion(): void {
@@ -218,7 +421,7 @@ export class DiagnosticoIaComponent implements OnChanges {
 
       const encabezado: InstanceType<typeof Paragraph>[] = [
         new Paragraph({
-          text: 'Informe de Diagnóstico IA',
+          text: 'Síntesis clínica asistida por IA',
           heading: HeadingLevel.HEADING_1,
           spacing: { after: 120 },
         }),
@@ -312,7 +515,7 @@ export class DiagnosticoIaComponent implements OnChanges {
       const url  = URL.createObjectURL(blob);
       const a    = document.createElement('a');
       a.href     = url;
-      a.download = `diagnostico_ia_${nombre.replace(/\s+/g, '_')}.docx`;
+      a.download = `sintesis_clinica_ia_${nombre.replace(/\s+/g, '_')}.docx`;
       a.click();
       URL.revokeObjectURL(url);
     } finally {
@@ -345,7 +548,11 @@ export class DiagnosticoIaComponent implements OnChanges {
     this.escenario.set('');
     this.imageQualityIssues.set([]);
     this.estadoProceso.set('');
-    this.resultadoModelo.set(null);
+    this.evidenciaAnterior.set(!!this.resultadoModelo());
+    this.advertenciaEvidencia.set(null);
+    this.recibioResultadoModelo = false;
+    this.reporteActivoId.set(null);
+    this.reporteGuardadoId.set(null);
 
     let formData: FormData;
     try {
@@ -371,6 +578,13 @@ export class DiagnosticoIaComponent implements OnChanges {
         if (evt.type === 'model_result') {
           const { type: _type, ...resultado } = evt;
           this.resultadoModelo.set(resultado);
+          this.recibioResultadoModelo = true;
+          this.evidenciaAnterior.set(false);
+          this.explicacionSeleccionada.set(Object.fromEntries(
+            resultado.radiographs
+              .filter(radio => this.explicacionesDe(radio).length)
+              .map(radio => [this.claveRadiografia(radio), this.explicacionesDe(radio)[0].class_name])
+          ));
         }
         if (evt.type === 'chunk')  this.texto.update(t => t + evt.text);
         if (evt.type === 'error')  this.error.set(evt.message || 'El asistente de IA no pudo responder. Inténtalo nuevamente.');
@@ -384,11 +598,21 @@ export class DiagnosticoIaComponent implements OnChanges {
           if (actual) this.autorizacion.set({ ...actual, autorizada: false, fecha: null, canal: null });
           return;
         }
+        if (this.resultadoModelo() && this.tieneRadiografia) {
+          this.advertenciaEvidencia.set(
+            'La nueva ejecución no terminó. Se conserva la última evidencia radiográfica completa disponible.'
+          );
+        }
         this.error.set('No se pudo conectar con el asistente de IA. Inténtalo nuevamente.');
       },
       complete: () => {
         this.streaming.set(false);
         this.estadoProceso.set('');
+        if (this.tieneRadiografia && !this.recibioResultadoModelo) {
+          this.advertenciaEvidencia.set(
+            'Esta ejecución no devolvió evidencia radiográfica nueva. Se conserva el resultado anterior para no perder información.'
+          );
+        }
         if (!this.texto() && !this.error()) {
           this.error.set('El asistente de IA no devolvió respuesta. Inténtalo nuevamente.');
         }
@@ -427,35 +651,64 @@ export class DiagnosticoIaComponent implements OnChanges {
     const conPeso = consultas.find(c => c.pesoEnConsulta);
     if (conPeso?.pesoEnConsulta) fd.append('peso', `${conPeso.pesoEnConsulta} kg`);
 
-    for (const { consultaId, archivo } of this.archivosLabConConsulta) {
+    const contextoArchivos: Record<string, unknown>[] = [];
+    for (const { consulta, archivo } of this.archivosLabConConsulta) {
+      const consultaId = consulta.id;
       const file = await this.fetchAsFile(consultaId, archivo);
       fd.append('archivo_hemograma', file, file.name);
+      contextoArchivos.push(this.contextoDeArchivo('archivo_hemograma', consulta, archivo));
     }
-    for (const { consultaId, archivo } of this.archivosRadioConConsulta) {
+    for (const { consulta, archivo } of this.archivosRadioConConsulta) {
+      const consultaId = consulta.id;
       const file = await this.fetchAsFile(consultaId, archivo);
       fd.append('archivo_radiografia', file, file.name);
+      contextoArchivos.push(this.contextoDeArchivo('archivo_radiografia', consulta, archivo));
     }
+    fd.append('contexto_archivos', JSON.stringify(contextoArchivos));
 
     return fd;
   }
 
-  private get archivosLabConConsulta(): { consultaId: number; archivo: ArchivoClinico }[] {
+  private get archivosLabConConsulta(): { consulta: ConsultaResumen; archivo: ArchivoClinico }[] {
     return this.todasConsultas.flatMap(c =>
-      c.archivos.filter(a => a.tipo === 'LABORATORIO').map(archivo => ({ consultaId: c.id, archivo }))
+      c.archivos.filter(a => a.tipo === 'LABORATORIO').map(archivo => ({ consulta: c, archivo }))
     );
   }
 
-  private get archivosRadioConConsulta(): { consultaId: number; archivo: ArchivoClinico }[] {
+  private get archivosRadioConConsulta(): { consulta: ConsultaResumen; archivo: ArchivoClinico }[] {
     return this.todasConsultas.flatMap(c =>
-      c.archivos.filter(a => a.tipo === 'RADIOGRAFIA').map(archivo => ({ consultaId: c.id, archivo }))
+      c.archivos.filter(a => a.tipo === 'RADIOGRAFIA').map(archivo => ({ consulta: c, archivo }))
     );
+  }
+
+  private contextoDeArchivo(field: string, consulta: ConsultaResumen, archivo: ArchivoClinico) {
+    return {
+      field,
+      consulta_id: consulta.id,
+      consulta_fecha: consulta.fechaConsulta,
+      consulta_motivo: consulta.motivoConsulta,
+      archivo_id: archivo.id,
+      filename: archivo.nombre,
+      descripcion: archivo.descripcion ?? null,
+      fecha_carga: archivo.fechaCarga,
+    };
   }
 
   private async fetchAsFile(consultaId: number, archivo: ArchivoClinico): Promise<File> {
-    const blob = await firstValueFrom(this.hcService.obtenerContenidoArchivo(consultaId, archivo.id));
-    return new File([blob], archivo.nombre, {
-      type: archivo.tipoMime ?? blob.type ?? 'application/octet-stream',
-    });
+    const key = `${consultaId}:${archivo.id}`;
+    const existente = this.archivoCache.get(key);
+    if (existente) return existente;
+
+    const carga = firstValueFrom(this.hcService.obtenerContenidoArchivo(consultaId, archivo.id))
+      .then(blob => new File([blob], archivo.nombre, {
+        type: archivo.tipoMime ?? blob.type ?? 'application/octet-stream',
+      }))
+      .catch(error => {
+        this.archivoCache.delete(key);
+        throw error;
+      });
+    this.archivoCache.set(key, carga);
+    return carga;
   }
 
   formatFecha(fecha: string): string {

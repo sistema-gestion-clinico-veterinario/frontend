@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { CancelarDatosCardComponent } from './cancelar-datos-card.component';
 import { CancelacionDatosService } from '../../../core/services/cancelacion-datos.service';
@@ -7,6 +7,7 @@ import {
   SolicitudCancelacion
 } from '../../../models/privacy/cancelacion-datos.model';
 import { AuthStore } from '../../../store/auth.store';
+import { AhorroEnergiaService } from '../../../core/services/ahorro-energia.service';
 
 describe('CancelarDatosCardComponent', () => {
   let fixture: ComponentFixture<CancelarDatosCardComponent>;
@@ -41,7 +42,26 @@ describe('CancelarDatosCardComponent', () => {
     fixture.detectChanges();
   }
 
-  afterEach(() => componente?.cancelar());
+  afterEach(() => {
+    componente?.cancelar();
+    localStorage.removeItem('softvet_ahorro_preferencia');
+    document.documentElement.classList.remove('modo-ahorro');
+  });
+
+  it('con el modo ahorro activo la cuenta regresiva mantiene su paso de un segundo', async () => {
+    await crear('CLIENT_PORTAL');
+    TestBed.inject(AhorroEnergiaService).setPreferencia('siempre');
+
+    fakeAsync(() => {
+      (componente as any).iniciarContador(30);
+      expect(componente.espera()).toBe(30);
+
+      tick(5000);
+
+      expect(componente.espera()).toBe(25);
+      discardPeriodicTasks();
+    })();
+  });
 
   it('solo los clientes ven la opción, y para otros roles no consulta nada', async () => {
     await crear('COMPANY_ADMIN');

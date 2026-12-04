@@ -1,1 +1,41 @@
 
+:host ::ng-deep .ia-report {
+  color: #334155;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+:host ::ng-deep .ia-report h2 {
+  margin: 1.5rem 0 0.65rem;
+  color: #0f172a;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+:host ::ng-deep .ia-report h3 {
+  margin: 1.2rem 0 0.5rem;
+  color: #1e293b;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+:host ::ng-deep .ia-report p {
+  margin: 0.55rem 0;
+}
+
+:host ::ng-deep .ia-report ul,
+:host ::ng-deep .ia-report ol {
+  margin: 0.65rem 0;
+  padding-left: 1.35rem;
+}
+
+:host ::ng-deep .ia-report li {
+  margin: 0.35rem 0;
+}
+
+@media (max-width: 640px) {
+  :host ::ng-deep .ia-report {
+    font-size: 0.8125rem;
+    line-height: 1.65;
+  }
+}

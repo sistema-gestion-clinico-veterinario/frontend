@@ -1,9 +1,11 @@
-import { Component, OnInit, OnDestroy, inject, signal, computed, effect, untracked } from '@angular/core';
+import { Component, DestroyRef, OnInit, OnDestroy, inject, signal, computed, effect, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PaginatorModule } from 'primeng/paginator';
 import { Toast } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
+import { AhorroEnergiaService } from '../../../core/services/ahorro-energia.service';
 import { AuditLogService } from '../../../core/services/audit-log.service';
 import { AuditLog } from '../../../models/response/audit-log-response';
 import { CompanyService } from '../../../core/services/company.service';
@@ -32,12 +34,13 @@ export class AuditoriaComponent implements OnInit, OnDestroy {
   private readonly companyService = inject(CompanyService);
   private readonly messageService = inject(MessageService);
   private readonly realtimeStompService = inject(RealtimeStompService);
+  private readonly ahorro = inject(AhorroEnergiaService);
+  private readonly destroyRef = inject(DestroyRef);
   readonly authStore = inject(AuthStore);
 
   private realtimeConnection: RealtimeStompConnection | null = null;
   private lastSubscribedDestination: string | null = null;
   private loadTimeout: any = null;
-  private realtimeStatusInterval: any = null;
 
   readonly realtimeConnected = signal(false);
 
@@ -126,15 +129,14 @@ export class AuditoriaComponent implements OnInit, OnDestroy {
       });
     }
     // La carga inicial de logs la gestiona el effect() del constructor
-    this.realtimeStatusInterval = setInterval(() => {
+    this.ahorro.sondeo(3000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.realtimeConnected.set(this.realtimeConnection?.isConnected() ?? false);
-    }, 3000);
+    });
   }
 
   ngOnDestroy() {
     this.realtimeConnection?.disconnect();
     if (this.loadTimeout) clearTimeout(this.loadTimeout);
-    if (this.realtimeStatusInterval) clearInterval(this.realtimeStatusInterval);
   }
 
   setupWebSocket(targetCompanyId: number | undefined) {

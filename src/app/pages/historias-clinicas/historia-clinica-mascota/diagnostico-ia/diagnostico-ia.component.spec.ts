@@ -28,7 +28,9 @@ describe('DiagnosticoIaComponent', () => {
 
   beforeEach(async () => {
     autorizaciones = jasmine.createSpyObj<IaAutorizacionService>('IaAutorizacionService', ['autorizacion']);
-    diagnostico = jasmine.createSpyObj<DiagnosticoIaService>('DiagnosticoIaService', ['analizarStream']);
+    diagnostico = jasmine.createSpyObj<DiagnosticoIaService>('DiagnosticoIaService',
+      ['analizarStream', 'listarReportes', 'obtenerReporte', 'guardarReporte']);
+    diagnostico.listarReportes.and.returnValue(of({ success: true, message: 'ok', data: [] }));
     await TestBed.configureTestingModule({
       imports: [DiagnosticoIaComponent, HttpClientTestingModule],
       providers: [
@@ -57,6 +59,37 @@ describe('DiagnosticoIaComponent', () => {
     expect(autorizaciones.autorizacion).toHaveBeenCalledWith(7);
     expect(component.autorizacion()?.autorizada).toBeTrue();
     expect(component.verificandoAutorizacion()).toBeFalse();
+    expect(diagnostico.listarReportes).toHaveBeenCalledWith(7);
+  });
+
+  it('guarda manualmente el resultado y vuelve a cargar el historial', () => {
+    component.texto.set('Interpretación clínica');
+    component.escenario.set('HC_Radiografia');
+    diagnostico.guardarReporte.and.returnValue(of({ success: true, message: 'ok', data: {
+      id: 12, mascotaId: 7, escenario: 'HC_Radiografia', creadoPorNombre: 'María Vet',
+      creadoPorEmail: 'maria@vet.test', rol: 'VETERINARIAN', creadoEn: '2026-12-03T15:20:00',
+      contenido: { resultadoModelo: null, texto: 'Interpretación clínica', escenario: 'HC_Radiografia', imageQualityIssues: [] },
+    } }));
+
+    component.guardarReporte();
+
+    expect(diagnostico.guardarReporte).toHaveBeenCalled();
+    expect(component.reporteGuardadoId()).toBe(12);
+    expect(diagnostico.listarReportes).toHaveBeenCalledWith(7);
+  });
+
+  it('abre un reporte histórico sin volver a ejecutar el modelo', () => {
+    const resumen = { id: 9, mascotaId: 7, escenario: 'HC_Radiografia', creadoPorNombre: 'María Vet',
+      creadoPorEmail: 'maria@vet.test', rol: 'VETERINARIAN', creadoEn: '2026-12-03T15:00:00' };
+    diagnostico.obtenerReporte.and.returnValue(of({ success: true, message: 'ok', data: {
+      ...resumen, contenido: { resultadoModelo: null, texto: 'Reporte anterior', escenario: 'HC_Radiografia', imageQualityIssues: [] },
+    } }));
+
+    component.abrirReporte(resumen);
+
+    expect(component.texto()).toBe('Reporte anterior');
+    expect(component.reporteActivoId()).toBe(9);
+    expect(diagnostico.analizarStream).not.toHaveBeenCalled();
   });
 
   it('se abre con el primer clic cuando fue cargado bajo demanda', () => {
@@ -158,15 +191,26 @@ describe('DiagnosticoIaComponent', () => {
       type: 'model_result', model: 'densenet121', errors: [],
       summary: { diagnoses: ['cardiomegaly'], predictions: {} },
       radiographs: [{
-        filename: 'torax.png', model: 'densenet121', inference_ms: 800,
+        analysis_id: '3:9', filename: 'torax.png', model: 'densenet121', inference_ms: 800,
         diagnoses: ['cardiomegaly'], image_quality: { parece_radiografia: true, issues: [] },
+        original_data_url: 'data:image/jpeg;base64,AA==',
+        technical_conclusion: '',
         predictions: {
           cardiomegaly: { label: 'Cardiomegalia', probability: 0.81, threshold: 0.77, margin: 0.04, positive: true },
         },
+        explanations: [{
+          class_name: 'cardiomegaly', class_label: 'Cardiomegalia', method: 'Grad-CAM',
+          probability: 0.81, threshold: 0.77, margin: 0.04, positive: true,
+          heatmap_data_url: 'data:image/jpeg;base64,AA==', highlighted_area_percent: 18,
+          focus: { x_percent: 50, y_percent: 50, zone: 'sector visual medio central' },
+          narrative: '',
+        }],
         explanation: {
           class_name: 'cardiomegaly', class_label: 'Cardiomegalia', method: 'Grad-CAM',
+          probability: 0.81, threshold: 0.77, margin: 0.04, positive: true,
           original_data_url: 'data:image/jpeg;base64,AA==', heatmap_data_url: 'data:image/jpeg;base64,AA==',
-          highlighted_area_percent: 18,
+          highlighted_area_percent: 18, focus: { x_percent: 50, y_percent: 50, zone: 'centro' },
+          narrative: '',
         },
       }],
     });
@@ -206,7 +250,7 @@ describe('DiagnosticoIaComponent - pantalla', () => {
   });
   const texto = () => (fixture.nativeElement as HTMLElement).textContent?.replace(/\s+/g, ' ') ?? '';
   const botonAnalizar = () => [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')]
-    .find(b => /Analizar con IA/.test(b.textContent ?? ''));
+    .find(b => /Iniciar análisis|Actualizar análisis/.test(b.textContent ?? ''));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
