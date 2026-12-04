@@ -1,112 +1,138 @@
-<div class="min-h-screen bg-slate-50 p-4 sm:p-6">
-  <div class="mx-auto max-w-6xl space-y-5">
-    <header class="flex flex-wrap items-start justify-between gap-3">
+<div class="privacy-page">
+  <div class="privacy-shell">
+    <header class="privacy-header">
       <div>
-        <a routerLink="/admin/company" class="mb-2 inline-flex items-center gap-2 text-xs font-bold text-[var(--brand-primary)]"><i class="pi pi-arrow-left"></i> Volver a empresa</a>
-        <h1 class="text-2xl font-extrabold text-slate-900">Privacidad y protección de datos</h1>
-        <p class="mt-1 text-sm text-slate-500">Administra los avisos y las solicitudes de la clínica desde un solo lugar.</p>
+        <a routerLink="/admin/company" class="privacy-back"><i class="pi pi-arrow-left"></i> Volver a empresa</a>
+        <h1>Privacidad y protección de datos</h1>
+        <p>Administra los avisos, derechos y solicitudes de la clínica desde un solo lugar.</p>
       </div>
     </header>
 
-    <div class="grid items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
-      <aside class="rounded-xl border border-slate-200 bg-white p-2 lg:sticky lg:top-4" aria-label="Secciones de privacidad">
-        <p class="px-3 pb-2 pt-3 text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Avisos de privacidad</p>
-        <button type="button" (click)="seleccionarAudiencia(audienciaPropietarios)" [attr.aria-current]="audiencia() === audienciaPropietarios ? 'page' : null"
-          [class]="audiencia() === audienciaPropietarios ? 'flex w-full items-start gap-3 rounded-lg bg-cyan-50 px-3 py-3 text-left text-[var(--brand-primary)]' : 'flex w-full items-start gap-3 rounded-lg px-3 py-3 text-left text-slate-600 hover:bg-slate-50'">
-          <i class="pi pi-users mt-0.5"></i><span><strong class="block text-sm">Propietarios y autorizados</strong><small class="mt-0.5 block text-xs font-normal text-slate-500">Clientes y cuidadores</small></span>
-        </button>
-        <button type="button" (click)="seleccionarAudiencia(audienciaTrabajadores)" [attr.aria-current]="audiencia() === audienciaTrabajadores ? 'page' : null"
-          [class]="audiencia() === audienciaTrabajadores ? 'mt-1 flex w-full items-start gap-3 rounded-lg bg-cyan-50 px-3 py-3 text-left text-[var(--brand-primary)]' : 'mt-1 flex w-full items-start gap-3 rounded-lg px-3 py-3 text-left text-slate-600 hover:bg-slate-50'">
-          <i class="pi pi-id-card mt-0.5"></i><span><strong class="block text-sm">Trabajadores y usuarios</strong><small class="mt-0.5 block text-xs font-normal text-slate-500">Personal y usuarios internos</small></span>
-        </button>
+    <div class="privacy-layout">
+      <aside class="privacy-sidebar">
+        <nav aria-label="Secciones de privacidad">
+          <p>Avisos de privacidad</p>
+          <button type="button" (click)="seleccionarAudiencia(audienciaPropietarios)"
+            [class.is-active]="audiencia() === audienciaPropietarios"
+            [attr.aria-current]="audiencia() === audienciaPropietarios ? 'page' : null">
+            <i class="pi pi-users"></i>
+            <span><strong>Propietarios y autorizados</strong><small>Clientes y cuidadores</small></span>
+          </button>
+          <button type="button" (click)="seleccionarAudiencia(audienciaTrabajadores)"
+            [class.is-active]="audiencia() === audienciaTrabajadores"
+            [attr.aria-current]="audiencia() === audienciaTrabajadores ? 'page' : null">
+            <i class="pi pi-id-card"></i>
+            <span><strong>Trabajadores y usuarios</strong><small>Personal y usuarios internos</small></span>
+          </button>
 
-        @if (puedePublicar()) {
-          <div class="mx-3 my-2 border-t border-slate-100"></div>
-          <p class="px-3 pb-2 pt-2 text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Gestión de datos</p>
-          <a routerLink="/admin/privacidad/configuracion" class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-[var(--brand-primary)]"><i class="pi pi-shield"></i> Cumplimiento y privacidad</a>
-          <a routerLink="/admin/privacidad/derechos" class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-[var(--brand-primary)]"><i class="pi pi-id-card"></i> Derechos de datos</a>
-          <a routerLink="/admin/privacidad/solicitudes" class="flex items-start gap-3 rounded-lg px-3 py-3 text-sm font-bold leading-5 text-slate-600 hover:bg-slate-50 hover:text-[var(--brand-primary)]"><i class="pi pi-eraser mt-0.5"></i> Solicitudes de cancelación</a>
-        }
+          @if (puedePublicar()) {
+            <div class="privacy-sidebar__separator"></div>
+            <p>Gestión de datos</p>
+            <a routerLink="/admin/privacidad/configuracion"><i class="pi pi-shield"></i> Cumplimiento y privacidad</a>
+            <a routerLink="/admin/privacidad/derechos"><i class="pi pi-id-card"></i> Derechos de datos</a>
+            <a routerLink="/admin/privacidad/solicitudes"><i class="pi pi-eraser"></i> Solicitudes de cancelación</a>
+          }
+        </nav>
       </aside>
 
-      <main class="min-w-0 space-y-5">
+      <main class="privacy-content">
+      <header class="privacy-content__header">
         <div>
-          <p class="text-xs font-extrabold uppercase tracking-wide text-[var(--brand-primary)]">Aviso de privacidad</p>
-          <h2 class="mt-1 text-xl font-extrabold text-slate-900">{{ audiencia() === audienciaPropietarios ? 'Propietarios y autorizados' : 'Trabajadores y usuarios' }}</h2>
-          <p class="mt-1 text-sm text-slate-500">Edita el contenido que corresponde a esta audiencia.</p>
+          <p class="privacy-eyebrow">Aviso de privacidad</p>
+          <h2>{{ audiencia() === audienciaPropietarios ? 'Propietarios y autorizados' : 'Trabajadores y usuarios' }}</h2>
+          <p>Edita el contenido que corresponde a esta audiencia.</p>
         </div>
-
-        @if (gestionAvisoSoftvet() === false) {
-          <div class="text-sm leading-6 text-amber-800">
-            <p class="font-extrabold">Gestión documental definida por la plataforma</p>
-            <p>Este aviso se gestiona externamente o fue declarado no aplicable. Cualquier cambio debe solicitarse al administrador de plataforma.</p>
-          </div>
+        @if (vigente(); as version) {
+          <p class="privacy-current-version">Versión vigente: {{ version.version }}</p>
         }
+      </header>
 
-        @if (cargando()) {
-          <p class="py-8 text-sm text-slate-500"><i class="pi pi-spin pi-spinner mr-2"></i>Cargando configuración…</p>
+      @if (gestionAvisoSoftvet() === false) {
+        <div class="privacy-notice">
+          <p>Gestión documental definida por la plataforma</p>
+          <span>Este aviso se gestiona externamente o fue declarado no aplicable. Cualquier cambio debe solicitarse al administrador de plataforma.</span>
+        </div>
+      }
+
+      @if (cargando()) {
+        <p class="privacy-loading"><i class="pi pi-spin pi-spinner"></i> Cargando configuración…</p>
+      } @else {
+        @if (puedePublicar()) {
+          <form [formGroup]="form" (ngSubmit)="solicitarPublicacion()" class="privacy-form">
+            <section class="privacy-form__section">
+              <header>
+                <span>01</span>
+                <h3>Responsable del banco de datos</h3>
+                <p>Identifica a la clínica y el canal habilitado para ejercer derechos.</p>
+              </header>
+              <div class="privacy-fields">
+                <label>Razón social *<input formControlName="razonSocial" maxlength="150" /></label>
+                <label>RUC *<input formControlName="ruc" maxlength="11" inputmode="numeric" /></label>
+                <label>Domicilio *<input formControlName="domicilio" maxlength="200" /></label>
+                <label>Correo para ejercer derechos *<input formControlName="correoDerechos" maxlength="100" type="email" /></label>
+                <label>Registro del banco de datos<input formControlName="registroBancoDatos" maxlength="100" placeholder="Completar cuando se obtenga" /></label>
+                <label>Encargado del tratamiento<input formControlName="encargadoTratamiento" maxlength="200" /></label>
+              </div>
+            </section>
+
+            <section class="privacy-form__section">
+              <header>
+                <span>02</span>
+                <h3>Tratamiento de los datos</h3>
+                <p>En los campos de lista escribe un elemento por línea.</p>
+              </header>
+              <div class="privacy-fields privacy-fields--areas">
+                <label>Finalidades *<textarea formControlName="finalidades" rows="6"></textarea></label>
+                <label>Datos obligatorios *<textarea formControlName="datosObligatorios" rows="6"></textarea></label>
+                <label>Datos facultativos<textarea formControlName="datosFacultativos" rows="5"></textarea></label>
+                <label>Destinatarios *<textarea formControlName="destinatarios" rows="5"></textarea></label>
+                <label>Transferencias nacionales o internacionales *<textarea formControlName="transferencias" maxlength="500" rows="4"></textarea></label>
+                <label>Plazo de conservación *<textarea formControlName="plazoConservacion" maxlength="300" rows="4"></textarea></label>
+              </div>
+            </section>
+
+            <footer class="privacy-form__actions">
+              <p>Antes de publicar podrás revisar el documento final y regresar a editarlo.</p>
+              <button type="submit" [disabled]="cargandoVistaPrevia() || publicando()">
+                <i [class]="cargandoVistaPrevia() ? 'pi pi-spin pi-spinner' : 'pi pi-arrow-right'"></i>
+                {{ cargandoVistaPrevia() ? 'Preparando revisión…' : 'Revisar y publicar' }}
+              </button>
+            </footer>
+          </form>
         } @else {
-          @if (puedePublicar()) {
-            <form [formGroup]="form" (ngSubmit)="solicitarPublicacion()" class="space-y-5">
-              <section class="rounded-xl border border-slate-200 bg-white p-5">
-                <div class="mb-4"><h3 class="text-sm font-extrabold text-slate-800">Responsable del banco de datos</h3><p class="mt-0.5 text-xs text-slate-500">Identifica a la clínica y el canal para ejercer derechos.</p></div>
-                <div class="grid gap-4 md:grid-cols-2">
-                  <label class="text-xs font-bold text-slate-600">Razón social *<input formControlName="razonSocial" maxlength="150" class="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm font-normal outline-none focus:border-[var(--brand-primary)]" /></label>
-                  <label class="text-xs font-bold text-slate-600">RUC *<input formControlName="ruc" maxlength="11" inputmode="numeric" class="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm font-normal outline-none focus:border-[var(--brand-primary)]" /></label>
-                  <label class="text-xs font-bold text-slate-600">Domicilio *<input formControlName="domicilio" maxlength="200" class="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm font-normal outline-none focus:border-[var(--brand-primary)]" /></label>
-                  <label class="text-xs font-bold text-slate-600">Correo para ejercer derechos *<input formControlName="correoDerechos" maxlength="100" type="email" class="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm font-normal outline-none focus:border-[var(--brand-primary)]" /></label>
-                  <label class="text-xs font-bold text-slate-600">Registro del banco de datos<input formControlName="registroBancoDatos" maxlength="100" placeholder="Completar cuando se obtenga" class="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm font-normal outline-none focus:border-[var(--brand-primary)]" /></label>
-                  <label class="text-xs font-bold text-slate-600">Encargado del tratamiento<input formControlName="encargadoTratamiento" maxlength="200" class="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm font-normal outline-none focus:border-[var(--brand-primary)]" /></label>
-                </div>
-              </section>
-
-              <section class="rounded-xl border border-slate-200 bg-white p-5">
-                <div class="mb-4"><h3 class="text-sm font-extrabold text-slate-800">Tratamiento de los datos</h3><p class="mt-0.5 text-xs text-slate-500">En las listas escribe un elemento por línea.</p></div>
-                <div class="grid gap-4 md:grid-cols-2">
-                  <label class="text-xs font-bold text-slate-600">Finalidades *<textarea formControlName="finalidades" rows="6" class="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm font-normal outline-none focus:border-[var(--brand-primary)]"></textarea></label>
-                  <label class="text-xs font-bold text-slate-600">Datos obligatorios *<textarea formControlName="datosObligatorios" rows="6" class="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm font-normal outline-none focus:border-[var(--brand-primary)]"></textarea></label>
-                  <label class="text-xs font-bold text-slate-600">Datos facultativos<textarea formControlName="datosFacultativos" rows="5" class="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm font-normal outline-none focus:border-[var(--brand-primary)]"></textarea></label>
-                  <label class="text-xs font-bold text-slate-600">Destinatarios *<textarea formControlName="destinatarios" rows="5" class="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm font-normal outline-none focus:border-[var(--brand-primary)]"></textarea></label>
-                  <label class="text-xs font-bold text-slate-600">Transferencias nacionales o internacionales *<textarea formControlName="transferencias" maxlength="500" rows="4" class="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm font-normal outline-none focus:border-[var(--brand-primary)]"></textarea></label>
-                  <label class="text-xs font-bold text-slate-600">Plazo de conservación *<textarea formControlName="plazoConservacion" maxlength="300" rows="4" class="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm font-normal outline-none focus:border-[var(--brand-primary)]"></textarea></label>
-                </div>
-              </section>
-
-              <div class="flex justify-end">
-                <button type="submit" [disabled]="cargandoVistaPrevia() || publicando()" class="w-full rounded-lg bg-[var(--brand-primary)] px-6 py-3 text-sm font-bold text-white hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
-                  <i [class]="cargandoVistaPrevia() ? 'pi pi-spin pi-spinner mr-2' : 'pi pi-arrow-right mr-2'"></i>{{ cargandoVistaPrevia() ? 'Preparando revisión…' : 'Revisar y publicar' }}
-                </button>
-              </div>
-              <p class="text-right text-xs text-slate-500">Antes de publicar verás el documento final y podrás volver a editarlo.</p>
-            </form>
-          } @else {
-            <p class="text-sm leading-6 text-slate-600">Solo el administrador de la clínica puede redactar y publicar este aviso. Puedes consultar la versión vigente y el historial.</p>
-          }
-
-          <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <div class="border-b border-slate-200 px-5 py-4"><h3 class="text-sm font-extrabold text-slate-800">Historial de versiones</h3><p class="mt-0.5 text-xs text-slate-500">Consulta el contenido y la constancia de cada publicación.</p></div>
-            @if (historial().length) {
-              <div class="overflow-x-auto">
-                <table class="w-full min-w-[680px] text-left text-sm">
-                  <thead class="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500"><tr><th class="px-5 py-3">Versión</th><th class="px-5 py-3">Estado</th><th class="px-5 py-3">Publicación</th><th class="px-5 py-3">Responsable</th><th class="px-5 py-3 text-right">Acción</th></tr></thead>
-                  <tbody class="divide-y divide-slate-100">
-                    @for (version of historial(); track version.audiencia + '-' + version.version) {
-                      <tr class="text-slate-600 hover:bg-slate-50">
-                        <td class="px-5 py-3 font-bold text-slate-800">Versión {{ version.version }}</td>
-                        <td class="px-5 py-3"><span [class]="version.activo ? 'inline-flex items-center gap-1.5 font-bold text-emerald-700' : 'text-slate-500'"><span [class]="version.activo ? 'size-2 rounded-full bg-emerald-500' : 'hidden'"></span>{{ version.activo ? 'Vigente' : 'Reemplazada' }}</span></td>
-                        <td class="px-5 py-3">{{ version.vigenteDesde | date:'dd/MM/yyyy HH:mm' }}</td>
-                        <td class="max-w-56 truncate px-5 py-3">{{ responsableVisible(version) }}</td>
-                        <td class="px-5 py-3 text-right"><button type="button" (click)="abrirVersion(version)" class="rounded-lg px-3 py-2 text-xs font-bold text-[var(--brand-primary)] hover:bg-cyan-50"><i class="pi pi-eye mr-1"></i> Ver</button></td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            } @else {
-              <p class="px-5 py-8 text-center text-sm text-slate-500">Todavía no hay versiones publicadas para esta audiencia.</p>
-            }
-          </section>
+          <p class="privacy-readonly">Solo el administrador de la clínica puede redactar y publicar este aviso. Puedes consultar la versión vigente y el historial.</p>
         }
+
+        <section class="privacy-history">
+          <header>
+            <div>
+              <h3>Historial de versiones</h3>
+              <p>Consulta el contenido y la constancia de cada publicación.</p>
+            </div>
+            <span>{{ historial().length }} {{ historial().length === 1 ? 'versión' : 'versiones' }}</span>
+          </header>
+          @if (historial().length) {
+            <div class="privacy-history__table">
+              <table>
+                <thead><tr><th>Versión</th><th>Estado</th><th>Publicación</th><th>Responsable</th><th>Acción</th></tr></thead>
+                <tbody>
+                  @for (version of historial(); track version.audiencia + '-' + version.version) {
+                    <tr>
+                      <td><strong>Versión {{ version.version }}</strong></td>
+                      <td><span [class.is-current]="version.activo">{{ version.activo ? 'Vigente' : 'Reemplazada' }}</span></td>
+                      <td>{{ version.vigenteDesde | date:'dd/MM/yyyy HH:mm' }}</td>
+                      <td>{{ responsableVisible(version) }}</td>
+                      <td><button type="button" (click)="abrirVersion(version)"><i class="pi pi-eye"></i> Ver</button></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="privacy-history__empty">Todavía no hay versiones publicadas para esta audiencia.</p>
+          }
+        </section>
+      }
       </main>
     </div>
   </div>

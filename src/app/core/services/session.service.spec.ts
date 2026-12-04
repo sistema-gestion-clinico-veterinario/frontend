@@ -65,6 +65,21 @@ describe('SessionService', () => {
     });
   });
 
+  it('no reporta una sesion local en un navegador que nunca se autentico', () => {
+    expect(service.hasLocalSessionHint('clinicaveterinariavargasvet')).toBeFalse();
+  });
+
+  it('reporta el indicio local despues de establecer una sesion y lo elimina al cerrarla', () => {
+    const response = authResponse(['ROLE_ADMIN']);
+    response.data.companySlug = 'clinicaveterinariavargasvet';
+
+    service.establish(response.data);
+    expect(service.hasLocalSessionHint('clinicaveterinariavargasvet')).toBeTrue();
+
+    authStore.logout();
+    expect(service.hasLocalSessionHint('clinicaveterinariavargasvet')).toBeFalse();
+  });
+
   it('no autentica en silencio contra la empresa equivocada cuando el slug de la URL no coincide con la sesion existente (cookies compartidas entre pestañas)', (done) => {
     const response = authResponse(['ROLE_ADMIN']);
     response.data.companySlug = 'clinicaveterinariavargasvet';

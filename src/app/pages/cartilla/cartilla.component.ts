@@ -138,6 +138,9 @@ export class CartillaComponent implements OnInit {
   resultado = signal<CartillaAplicacionResponse | null>(null);
   matriz    = signal<AplicacionPreventiva[]>([]);
   guardando = signal(false);
+  private citaIdActiva: number | null = null;
+  private controlIdInicial: number | null = null;
+  private returnUrl = '/citas/agenda';
 
   readonly controlesOrdenados = computed(() =>
     this.controles()
@@ -182,6 +185,13 @@ export class CartillaComponent implements OnInit {
     this.cargarMascotas();
     const petId = Number(this.route.snapshot.queryParamMap.get('petId'));
     const modoParam = this.route.snapshot.queryParamMap.get('modo');
+    const citaId = Number(this.route.snapshot.queryParamMap.get('citaId'));
+    const servicioId = Number(this.route.snapshot.queryParamMap.get('servicioId'));
+    const controlId = Number(this.route.snapshot.queryParamMap.get('controlId'));
+    this.citaIdActiva = Number.isInteger(citaId) && citaId > 0 ? citaId : null;
+    this.controlIdInicial = Number.isInteger(controlId) && controlId > 0 ? controlId : null;
+    this.returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/citas/agenda';
+    if (Number.isInteger(servicioId) && servicioId > 0) this.servicioId = servicioId;
     if (Number.isInteger(petId) && petId > 0) {
       this.mascotaService.obtenerPorId(petId).subscribe({
         next: response => {
@@ -383,6 +393,17 @@ export class CartillaComponent implements OnInit {
         this.controles.set(data.controles ?? []);
         this.matriz.set(data.aplicaciones ?? []);
         this.controlReprogramandoId.set(null);
+        if (this.citaIdActiva) {
+          const control = this.controlIdInicial
+            ? (data.controles ?? []).find(c => c.id === this.controlIdInicial)
+            : (data.controles ?? []).find(c => c.tipo === this.modo() && c.estado === 'SUSPENDIDO_POR_CITA');
+          if (control) this.prepararAplicacion(control);
+          else {
+            this.fechaAplicacion = this.fechaLocalLima();
+            const servicios = this.serviciosPreventivos().filter(s => s.tipoControlPreventivo === this.modo());
+            if (!this.servicioId && servicios.length === 1) this.servicioId = servicios[0].id;
+          }
+        }
       },
       error: () => {
         this.cargandoCtrl.set(false);
@@ -546,6 +567,7 @@ export class CartillaComponent implements OnInit {
 
     const req = {
       mascotaId: m.id,
+      citaId: this.citaIdActiva ?? undefined,
       controlPreventivoId: this.controlActivo()?.id,
       servicioId: servicioIdFinal!,
       fechaAplicacion: this.fechaAplicacion,
@@ -570,6 +592,9 @@ export class CartillaComponent implements OnInit {
         this.limpiarAplicacion();
         this.msgService.add({ severity: 'success', summary: 'Aplicación registrada', detail: 'La cuenta fue enviada automáticamente a Caja.' });
         this.recargarMascota();
+        if (this.citaIdActiva) {
+          setTimeout(() => this.router.navigateByUrl(this.returnUrl), 1200);
+        }
       },
       error: (err) => { this.guardando.set(false); this.msgService.add({ severity: 'error', summary: 'Error', detail: err.error?.message || 'No se pudo registrar' }); },
       complete: () => this.guardando.set(false)

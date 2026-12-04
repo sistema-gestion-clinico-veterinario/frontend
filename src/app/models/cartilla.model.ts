@@ -1,5 +1,6 @@
 export interface CartillaAplicacionRequest {
   mascotaId: number;
+  citaId?: number;
   controlPreventivoId?: number;
   servicioId: number;
   tipoVacunaId?: number;

@@ -27,3 +27,8 @@ export interface ConsultaRequest {
 }
 
 export interface CerrarConsultaRequest extends ConsultaRequest {}
+
+export interface ConsultaCierreRevisionResponse {
+  completa: boolean;
+  pendientes: string[];
+}

@@ -1442,7 +1442,9 @@ export class AgendaComponent implements OnInit, OnDestroy {
     }
 
     if (!esConsultaClinica && canModifyCita && cita.estado === 'EN_PROCESO') {
-      items.push({ label: 'Finalizar servicio', icon: 'pi pi-check', command: () => this.finalizarServicio(cita) });
+      items.push(cita.tipoControlPreventivo
+        ? { label: 'Continuar aplicación', icon: 'pi pi-shield', command: () => this.irACartillaPreventiva(cita) }
+        : { label: 'Finalizar servicio', icon: 'pi pi-check', command: () => this.finalizarServicio(cita) });
     }
 
     if (esConsultaClinica && this.canReadHistoria() && (cita.estado === 'COMPLETADA' || cita.consultaId) && cita.estado !== 'EN_PROCESO') {
@@ -1485,7 +1487,9 @@ export class AgendaComponent implements OnInit, OnDestroy {
           summary: 'Listo',
           detail: esConsultaClinica ? 'Consulta iniciada' : 'Servicio iniciado'
         });
-        if (res.data) {
+        if (cita.tipoControlPreventivo) {
+          this.irACartillaPreventiva(cita);
+        } else if (res.data) {
           this.router.navigate(['/historias-clinicas/consulta', res.data], { queryParams: { returnUrl: '/citas/agenda' } });
         } else {
           this.loadCitas();
@@ -1493,6 +1497,19 @@ export class AgendaComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.messageService.add({ severity: 'error', summary: 'Error', detail: err.error?.message || 'Error al iniciar atención' });
+      }
+    });
+  }
+
+  private irACartillaPreventiva(cita: CitaResponse) {
+    this.router.navigate(['/historias-clinicas/cartilla'], {
+      queryParams: {
+        petId: cita.mascotaId,
+        modo: cita.tipoControlPreventivo,
+        citaId: cita.id,
+        servicioId: cita.servicioId,
+        controlId: cita.controlPreventivoIds?.[0],
+        returnUrl: '/citas/agenda'
       }
     });
   }

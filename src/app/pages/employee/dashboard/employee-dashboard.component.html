@@ -185,7 +185,13 @@
                             </a>
                           }
                           <!-- Finalizar un servicio no médico en proceso -->
-                          @if (cita.estado === 'EN_PROCESO' && cita.requiereConsultaClinica === false) {
+                          @if (cita.estado === 'EN_PROCESO' && cita.tipoControlPreventivo) {
+                            <button type="button" (click)="irACartillaPreventiva(cita)"
+                              class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
+                              <i class="pi pi-shield text-[8px]"></i>
+                              Continuar aplicación
+                            </button>
+                          } @else if (cita.estado === 'EN_PROCESO' && cita.requiereConsultaClinica === false) {
                             <button
                               type="button"
                               (click)="finalizarServicio(cita)"
@@ -260,7 +266,12 @@
                         <i class="pi pi-pencil text-[9px]"></i> Continuar
                       </a>
                     }
-                    @if (cita.estado === 'EN_PROCESO' && cita.requiereConsultaClinica === false) {
+                    @if (cita.estado === 'EN_PROCESO' && cita.tipoControlPreventivo) {
+                      <button type="button" (click)="irACartillaPreventiva(cita)"
+                        class="flex h-9 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 text-[11px] font-extrabold text-white">
+                        <i class="pi pi-shield text-[9px]"></i> Continuar aplicación
+                      </button>
+                    } @else if (cita.estado === 'EN_PROCESO' && cita.requiereConsultaClinica === false) {
                       <button
                         type="button" (click)="finalizarServicio(cita)"
                         class="flex h-9 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 text-[11px] font-extrabold text-white">

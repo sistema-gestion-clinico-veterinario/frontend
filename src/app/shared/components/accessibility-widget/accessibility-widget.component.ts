@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, HostListener, NgZone, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, Input, NgZone, computed, effect, inject, signal } from '@angular/core';
 import { AccessibilityService } from '../../../core/services/accessibility.service';
 
 const PUNTOS_POR_NIVEL = new Map<number, number[]>();
@@ -16,6 +16,10 @@ export class AccessibilityWidgetComponent {
   readonly panelOpen = signal(false);
   readonly guideY = signal(0);
   readonly maskY = signal(0);
+
+  @Input() set openInitially(open: boolean) {
+    if (open) this.panelOpen.set(true);
+  }
 
   private readonly zone = inject(NgZone);
   private readonly guiaActiva = computed(() => this.a11y.settings().readingGuide);

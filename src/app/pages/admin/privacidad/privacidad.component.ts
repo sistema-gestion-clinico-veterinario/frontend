@@ -15,7 +15,8 @@ import { CompanyComplianceService } from '../../../core/services/company-complia
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
   providers: [MessageService],
-  templateUrl: './privacidad.component.html'
+  templateUrl: './privacidad.component.html',
+  styleUrl: './privacidad.component.scss'
 })
 export class PrivacidadComponent implements OnInit {
   private readonly fb = inject(FormBuilder);

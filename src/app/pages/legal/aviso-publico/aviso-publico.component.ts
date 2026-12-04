@@ -11,7 +11,8 @@ import { ActivatedRoute, Router } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [DatePipe],
-  templateUrl: './aviso-publico.component.html'
+  templateUrl: './aviso-publico.component.html',
+  styleUrl: './aviso-publico.component.scss'
 })
 export class AvisoPublicoComponent implements OnInit {
   private readonly privacidad = inject(PrivacidadService);
@@ -25,6 +26,7 @@ export class AvisoPublicoComponent implements OnInit {
   readonly mensaje = signal('');
   readonly documento = computed(() => this.centro()?.documentos.find(
     documento => documento.codigo === this.documentoSeleccionado()) ?? null);
+  readonly lineasDocumento = computed(() => this.convertirContenido(this.documento()?.contenido ?? ''));
 
   ngOnInit(): void {
     const slug = this.slugContext.slug();
@@ -75,4 +77,22 @@ export class AvisoPublicoComponent implements OnInit {
   imprimir(): void {
     window.print();
   }
+
+  private convertirContenido(contenido: string): LineaDocumentoLegal[] {
+    return contenido.split(/\r?\n/).map((linea) => {
+      const texto = linea.trim();
+      if (!texto) return { tipo: 'espacio', texto: '' };
+      if (/^\d+\.\s+/.test(texto)) return { tipo: 'titulo', texto };
+      if (/^-\s+/.test(texto)) return { tipo: 'elemento', texto: texto.replace(/^-\s+/, '') };
+      if (/^[A-ZÁÉÍÓÚÜÑ][A-ZÁÉÍÓÚÜÑ\s\-–—:]+(?:\s-\sVersión\s\d+)?$/.test(texto)) {
+        return { tipo: 'encabezado', texto };
+      }
+      return { tipo: 'parrafo', texto };
+    });
+  }
+}
+
+interface LineaDocumentoLegal {
+  tipo: 'encabezado' | 'titulo' | 'elemento' | 'parrafo' | 'espacio';
+  texto: string;
 }

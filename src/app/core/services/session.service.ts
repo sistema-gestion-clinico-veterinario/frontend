@@ -4,7 +4,7 @@ import { Observable, catchError, finalize, map, of, retry, shareReplay, tap, thr
 import { AuthLoginData } from '../../models/response/auth-login-response.model';
 import { resolveInitialRoute } from '../routing/initial-route';
 import { esperaDeReintento, MAXIMO_DE_REINTENTOS, servidorNoDisponible } from '../http/fallo-transitorio';
-import { AuthStore } from '../../store/auth.store';
+import { AuthStore, preferencesStorageKey } from '../../store/auth.store';
 import { LoadingStore } from '../../store/loading.store';
 import { AuthService } from './auth.service';
 import { CompanySlugContext } from './company-slug-context.service';
@@ -89,6 +89,16 @@ export class SessionService implements OnDestroy {
   endForOtherCompanySession(): void {
     this.authStore.logout();
     this.router.navigateByUrl('/login?authNotice=sesion_actualizada', { replaceUrl: true });
+  }
+
+  /**
+   * Indicio local no sensible de que este navegador tuvo una sesión para la
+   * empresa. La autenticación siempre se valida en el servidor; esto solo
+   * evita solicitar un refresh inútil en cada visita anónima al login.
+   */
+  hasLocalSessionHint(expectedSlug?: string | null): boolean {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem(preferencesStorageKey(expectedSlug)) !== null;
   }
 
   private syncRoleFromServer(): void {
