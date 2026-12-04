@@ -88,14 +88,14 @@ describe('ConsultaFormComponent – permission computed signals', () => {
     const confirm = spyOn((component as any).confirmSvc, 'confirm');
 
     component.confirmarCerrar();
-    const cerrar = confirm.calls.mostRecent().args[0];
+    const cerrar = confirm.calls.mostRecent().args[0] as any;
 
     expect(cerrar.acceptLabel).toBe('Sí, cerrar');
     expect(cerrar.rejectLabel).toBe('Cancelar');
     expect(cerrar.acceptButtonProps.style).toEqual(jasmine.any(Object));
 
     component.confirmarReabrir();
-    const reabrir = confirm.calls.mostRecent().args[0];
+    const reabrir = confirm.calls.mostRecent().args[0] as any;
 
     expect(reabrir.acceptLabel).toBe('Sí, reabrir');
     expect(reabrir.rejectLabel).toBe('Cancelar');
