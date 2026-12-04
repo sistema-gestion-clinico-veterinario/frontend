@@ -28,7 +28,9 @@ describe('DiagnosticoIaComponent', () => {
 
   beforeEach(async () => {
     autorizaciones = jasmine.createSpyObj<IaAutorizacionService>('IaAutorizacionService', ['autorizacion']);
-    diagnostico = jasmine.createSpyObj<DiagnosticoIaService>('DiagnosticoIaService', ['analizarStream']);
+    diagnostico = jasmine.createSpyObj<DiagnosticoIaService>('DiagnosticoIaService',
+      ['analizarStream', 'listarReportes', 'obtenerReporte', 'guardarReporte']);
+    diagnostico.listarReportes.and.returnValue(of({ success: true, message: 'ok', data: [] }));
     await TestBed.configureTestingModule({
       imports: [DiagnosticoIaComponent, HttpClientTestingModule],
       providers: [
@@ -57,6 +59,37 @@ describe('DiagnosticoIaComponent', () => {
     expect(autorizaciones.autorizacion).toHaveBeenCalledWith(7);
     expect(component.autorizacion()?.autorizada).toBeTrue();
     expect(component.verificandoAutorizacion()).toBeFalse();
+    expect(diagnostico.listarReportes).toHaveBeenCalledWith(7);
+  });
+
+  it('guarda manualmente el resultado y vuelve a cargar el historial', () => {
+    component.texto.set('Interpretación clínica');
+    component.escenario.set('HC_Radiografia');
+    diagnostico.guardarReporte.and.returnValue(of({ success: true, message: 'ok', data: {
+      id: 12, mascotaId: 7, escenario: 'HC_Radiografia', creadoPorNombre: 'María Vet',
+      creadoPorEmail: 'maria@vet.test', rol: 'VETERINARIAN', creadoEn: '2026-12-03T15:20:00',
+      contenido: { resultadoModelo: null, texto: 'Interpretación clínica', escenario: 'HC_Radiografia', imageQualityIssues: [] },
+    } }));
+
+    component.guardarReporte();
+
+    expect(diagnostico.guardarReporte).toHaveBeenCalled();
+    expect(component.reporteGuardadoId()).toBe(12);
+    expect(diagnostico.listarReportes).toHaveBeenCalledWith(7);
+  });
+
+  it('abre un reporte histórico sin volver a ejecutar el modelo', () => {
+    const resumen = { id: 9, mascotaId: 7, escenario: 'HC_Radiografia', creadoPorNombre: 'María Vet',
+      creadoPorEmail: 'maria@vet.test', rol: 'VETERINARIAN', creadoEn: '2026-12-03T15:00:00' };
+    diagnostico.obtenerReporte.and.returnValue(of({ success: true, message: 'ok', data: {
+      ...resumen, contenido: { resultadoModelo: null, texto: 'Reporte anterior', escenario: 'HC_Radiografia', imageQualityIssues: [] },
+    } }));
+
+    component.abrirReporte(resumen);
+
+    expect(component.texto()).toBe('Reporte anterior');
+    expect(component.reporteActivoId()).toBe(9);
+    expect(diagnostico.analizarStream).not.toHaveBeenCalled();
   });
 
   it('se abre con el primer clic cuando fue cargado bajo demanda', () => {
