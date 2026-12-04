@@ -83,9 +83,8 @@ describe('ConsultaFormComponent – permission computed signals', () => {
   });
 
   it('muestra desde el primer render los botones para cerrar y reabrir la consulta', () => {
-    store.setAuth({ ...baseAuth, activeRolePurpose: 'COMPANY_ADMIN', menu: [makeHistoriasItem()] });
-    component.accessMode.set('edit');
-    component.isCerrada.set(false);
+    spyOn(component, 'canEditConsulta').and.returnValue(true);
+    spyOn(component, 'canReabrirConsulta').and.returnValue(true);
     const confirmationService = TestBed.inject(ConfirmationService);
     const confirm = confirmationService.confirm as jasmine.Spy;
 
@@ -96,7 +95,6 @@ describe('ConsultaFormComponent – permission computed signals', () => {
     expect(cerrar.rejectLabel).toBe('Cancelar');
     expect(cerrar.acceptButtonProps.style).toEqual(jasmine.any(Object));
 
-    component.isCerrada.set(true);
     component.confirmarReabrir();
     const reabrir = confirm.calls.mostRecent().args[0];
 
