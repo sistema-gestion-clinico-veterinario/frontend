@@ -1,79 +1,78 @@
-<main class="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 sm:py-10">
+<main class="legal-page">
   @if (cargando()) {
-    <div class="mx-auto max-w-6xl animate-pulse">
-      <div class="mb-7 flex items-center gap-4">
-        <div class="h-12 w-12 rounded-lg bg-slate-200"></div>
-        <div class="space-y-2"><div class="h-5 w-56 rounded bg-slate-200"></div><div class="h-3 w-36 rounded bg-slate-200"></div></div>
-      </div>
-      <div class="grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
-        <div class="h-52 rounded-xl border border-slate-200 bg-white"></div>
-        <div class="h-[34rem] rounded-xl border border-slate-200 bg-white"></div>
-      </div>
+    <div class="legal-container legal-loading" aria-label="Cargando documentos legales">
+      <span></span><span></span><span></span><span></span>
     </div>
   } @else if (centro(); as c) {
-    <div class="mx-auto max-w-6xl">
-      <header class="mb-7 flex items-center gap-4 border-b border-slate-200 pb-5" [style.border-color]="c.colorPrimario">
+    <div class="legal-container" [style.--legal-accent]="c.colorPrimario || '#008b99'">
+      <header class="legal-header">
         @if (c.logoUrl) {
-          <img [src]="c.logoUrl" [alt]="'Logo de ' + c.clinica" class="h-12 w-12 rounded-lg object-contain" />
+          <img [src]="c.logoUrl" [alt]="'Logo de ' + c.clinica" width="48" height="48" />
         }
-        <div class="min-w-0">
-          <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Centro legal</p>
-          <h1 class="truncate text-xl font-extrabold text-slate-900">{{ c.clinica }}</h1>
-          <p class="text-sm text-slate-500">Documentos legales publicados</p>
+        <div>
+          <p class="legal-eyebrow">Centro legal</p>
+          <h1>{{ c.clinica }}</h1>
+          <p class="legal-header__description">Documentos legales publicados por la clínica</p>
         </div>
       </header>
 
-      <div class="mb-4 lg:hidden">
-        <label for="documento-legal" class="mb-1.5 block text-xs font-semibold text-slate-700">Documento</label>
-        <div class="relative">
-          <select id="documento-legal" [value]="documentoSeleccionado()" (change)="onSeleccionMovil($event)"
-            class="h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white px-3 pr-10 text-sm font-semibold text-slate-700 outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]/15">
-            @for (item of c.documentos; track item.codigo) {
-              <option [value]="item.codigo">{{ item.titulo }}</option>
-            }
-          </select>
-          <i class="pi pi-chevron-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
-        </div>
-      </div>
-
-      <div class="grid items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
-        <nav aria-label="Documentos legales" class="hidden rounded-xl border border-slate-200 bg-white p-3 lg:block">
-          <p class="px-3 pb-2 pt-1 text-xs font-bold text-slate-800">Documentos</p>
-          <div class="space-y-1">
-            @for (item of c.documentos; track item.codigo) {
-              <button type="button" (click)="seleccionar(item.codigo)"
-                [class.bg-cyan-50]="item.codigo === documentoSeleccionado()"
-                [class.text-cyan-700]="item.codigo === documentoSeleccionado()"
-                [attr.aria-current]="item.codigo === documentoSeleccionado() ? 'page' : null"
-                class="flex w-full items-start gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900">
-                <i class="pi mt-0.5 text-xs"
-                  [class.pi-shield]="item.codigo === 'AVISO_PRIVACIDAD'"
-                  [class.pi-file-edit]="item.codigo === 'TERMINOS_Y_CONDICIONES'"
-                  [class.pi-lock]="item.codigo === 'POLITICA_PRIVACIDAD'"></i>
-                <span>{{ item.titulo }}</span>
-              </button>
-            }
-          </div>
-        </nav>
-
-        @if (documento(); as doc) {
-          <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <header class="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-              <div>
-                <h2 class="text-lg font-bold text-slate-900">{{ doc.titulo }}</h2>
-                <p class="mt-1 text-xs text-slate-500">Versión {{ doc.version }} · vigente desde {{ doc.vigenteDesde | date: 'dd/MM/yyyy' }}</p>
-              </div>
-              <button type="button" (click)="imprimir()"
-                class="inline-flex h-9 items-center justify-center gap-2 self-start rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50 sm:self-auto">
-                <i class="pi pi-print"></i> Imprimir
-              </button>
-            </header>
-            <article class="whitespace-pre-line p-5 text-sm leading-7 text-slate-700 sm:p-7 lg:p-8">{{ doc.contenido }}</article>
-          </section>
+      <nav class="legal-tabs" aria-label="Documentos legales">
+        @for (item of c.documentos; track item.codigo) {
+          <button
+            type="button"
+            (click)="seleccionar(item.codigo)"
+            [class.is-active]="item.codigo === documentoSeleccionado()"
+            [attr.aria-current]="item.codigo === documentoSeleccionado() ? 'page' : null">
+            {{ item.titulo }}
+          </button>
         }
-      </div>
+      </nav>
+
+      @if (documento(); as doc) {
+        <section class="legal-document">
+          <header class="legal-document__header">
+            <div>
+              <h2>{{ doc.titulo }}</h2>
+              <p>Versión {{ doc.version }} · Vigente desde el {{ doc.vigenteDesde | date: 'dd/MM/yyyy' }}</p>
+            </div>
+            <button type="button" (click)="imprimir()" class="legal-print">
+              <i class="pi pi-print" aria-hidden="true"></i>
+              Imprimir
+            </button>
+          </header>
+
+          <article class="legal-content">
+            @for (linea of lineasDocumento(); track $index) {
+              @switch (linea.tipo) {
+                @case ('encabezado') {
+                  <p class="legal-content__intro">{{ linea.texto }}</p>
+                }
+                @case ('titulo') {
+                  <h3>{{ linea.texto }}</h3>
+                }
+                @case ('elemento') {
+                  <div class="legal-content__item"><span>—</span><p>{{ linea.texto }}</p></div>
+                }
+                @case ('parrafo') {
+                  <p>{{ linea.texto }}</p>
+                }
+                @case ('espacio') {
+                  <span class="legal-content__space" aria-hidden="true"></span>
+                }
+              }
+            }
+          </article>
+
+          <footer class="legal-document__footer">
+            Documento vigente publicado por {{ c.clinica }}.
+          </footer>
+        </section>
+      }
     </div>
   } @else {
-    <p class="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-5 text-center text-sm text-slate-600">{{ mensaje() }}</p>
+    <section class="legal-empty" role="status">
+      <h1>Documentos no disponibles</h1>
+      <p>{{ mensaje() }}</p>
+    </section>
   }
 </main>

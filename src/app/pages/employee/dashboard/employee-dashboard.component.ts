@@ -173,7 +173,9 @@ export class EmployeeDashboardComponent implements OnInit {
           detail: esConsultaClinica ? 'Consulta iniciada con éxito.' : 'Servicio iniciado con éxito.'
         });
         this.loadingStore.hide();
-        if (esConsultaClinica && res.data) {
+        if (cita.tipoControlPreventivo) {
+          this.irACartillaPreventiva(cita);
+        } else if (esConsultaClinica && res.data) {
           this.router.navigate(['/historias-clinicas/consulta', res.data], { queryParams: { returnUrl: '/employee/dashboard' } });
         } else {
           this.loadDashboardData();
@@ -182,6 +184,19 @@ export class EmployeeDashboardComponent implements OnInit {
       error: (err) => {
         this.messageService.add({ severity: 'error', summary: 'Error', detail: err.error?.message || 'Error al iniciar la atención.' });
         this.loadingStore.hide();
+      }
+    });
+  }
+
+  irACartillaPreventiva(cita: any) {
+    this.router.navigate(['/historias-clinicas/cartilla'], {
+      queryParams: {
+        petId: cita.mascotaId,
+        modo: cita.tipoControlPreventivo,
+        citaId: cita.id,
+        servicioId: cita.servicioId,
+        controlId: cita.controlPreventivoIds?.[0],
+        returnUrl: '/employee/dashboard'
       }
     });
   }

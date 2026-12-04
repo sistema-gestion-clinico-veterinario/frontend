@@ -42,7 +42,8 @@ function minimoSinEspacios(minimo: number): ValidatorFn {
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
   providers: [MessageService],
-  templateUrl: './derechos-admin.component.html'
+  templateUrl: './derechos-admin.component.html',
+  styleUrl: '../privacy-subpage.scss'
 })
 export class DerechosAdminComponent implements OnInit {
   private readonly fb = inject(FormBuilder);

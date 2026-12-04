@@ -18,7 +18,8 @@ type Dialogo =
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [CommonModule, RouterLink],
-  templateUrl: './solicitudes-cancelacion.component.html'
+  templateUrl: './solicitudes-cancelacion.component.html',
+  styleUrl: '../privacy-subpage.scss'
 })
 export class SolicitudesCancelacionComponent implements OnInit {
   private readonly servicio = inject(CancelacionDatosService);

@@ -1240,6 +1240,63 @@ version: res.data.version,
     });
   }
 
+  revisarYCerrarAdministrativamente() {
+    if (!this.authStore.isAdmin() || this.isCerrada() || this.closingConsulta()) return;
+    this.closingConsulta.set(true);
+    this.loadingStore.show();
+    this.hcService.revisarCierreConsulta(this.consultaId).pipe(
+      finalize(() => {
+        this.closingConsulta.set(false);
+        this.loadingStore.hide();
+      })
+    ).subscribe({
+      next: ({ data }) => {
+        const pendientes = data?.pendientes ?? [];
+        const detalle = pendientes.length
+          ? `Se encontraron los siguientes pendientes:\n\n• ${pendientes.join('\n• ')}\n\nAl continuar, la cita se completará y los controles preventivos no aplicados volverán a quedar disponibles.`
+          : 'No se detectaron datos básicos pendientes. Este cierre excepcional quedará registrado en la auditoría.';
+        this.confirmSvc.confirm({
+          message: detalle,
+          header: 'Revisión para cierre administrativo',
+          icon: 'pi pi-exclamation-triangle',
+          acceptLabel: 'Cerrar administrativamente',
+          rejectLabel: 'Volver',
+          acceptButtonProps: { style: 'background-color: #b45309; color: white; border: none; font-weight: bold; padding: 0.5rem 1rem; border-radius: 0.375rem;' },
+          rejectButtonStyleClass: 'bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold',
+          accept: () => this.cerrarAdministrativamente()
+        });
+      },
+      error: err => this.msgService.add({
+        severity: 'error', summary: 'No se pudo revisar',
+        detail: err.error?.message || 'No se pudo obtener el detalle de la consulta.'
+      })
+    });
+  }
+
+  private cerrarAdministrativamente() {
+    if (!this.authStore.isAdmin() || this.isCerrada() || this.closingConsulta()) return;
+    const version = this.consulta()?.version;
+    if (version === undefined) return;
+    this.closingConsulta.set(true);
+    this.loadingStore.show();
+    this.hcService.cerrarConsultaAdministrativamente(this.consultaId, version).pipe(
+      finalize(() => {
+        this.closingConsulta.set(false);
+        this.loadingStore.hide();
+      })
+    ).subscribe({
+      next: res => {
+        this.sincronizarConsultaGuardada(res.data);
+        this.msgService.add({ severity: 'success', summary: 'Consulta cerrada', detail: 'El cierre administrativo quedó registrado en la auditoría.' });
+        setTimeout(() => this.router.navigateByUrl(this.returnUrl), 1500);
+      },
+      error: err => this.msgService.add({
+        severity: 'error', summary: 'No se pudo cerrar',
+        detail: err.error?.message || 'No se pudo realizar el cierre administrativo.'
+      })
+    });
+  }
+
   private cerrar() {
     if (!this.canEditConsulta() || this.closingConsulta()) return;
     if (this.form.invalid || this.customClinicalForm.invalid) {

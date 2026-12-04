@@ -108,7 +108,6 @@ export class LoginComponent implements OnInit {
 
     if (this.slug) {
       this.loadBranding(this.slug);
-      this.prepareGoogleLogin();
     } else {
       this.logoUrl = DEFAULT_LOGO_URL;
       this.brandLoaded = true;
@@ -116,10 +115,16 @@ export class LoginComponent implements OnInit {
         this.setupClinicSearch();
       }
     }
-    this.sessionService.initialize(this.slug, this.isAdminRoute).subscribe((authenticated) => {
-      if (!authenticated) return;
-      this.navigateToInitialRoute();
-    });
+    // El refresh usa una cookie HttpOnly y solo aporta valor cuando este
+    // navegador ya estableció una sesión. Evitamos una petición 401 en cada
+    // visita anónima al login, pero conservamos la recuperación automática de
+    // sesiones reales y caducadas.
+    if (this.sessionService.hasLocalSessionHint(this.slug)) {
+      this.sessionService.initialize(this.slug, this.isAdminRoute).subscribe((authenticated) => {
+        if (!authenticated) return;
+        this.navigateToInitialRoute();
+      });
+    }
   }
 
   private loadBranding(slug: string): void {
@@ -323,11 +328,6 @@ export class LoginComponent implements OnInit {
         this.authError = LoginComponent.GOOGLE_ERROR_MESSAGES['google_fallo'];
       }
     });
-  }
-
-  private prepareGoogleLogin(): void {
-    if (!this.slug || this.isAdminRoute) return;
-    this.googleIntentFor(this.slug).subscribe({ error: () => {} });
   }
 
   private googleIntentFor(slug: string): Observable<string> {
