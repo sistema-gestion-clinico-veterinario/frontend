@@ -82,6 +82,29 @@ describe('ConsultaFormComponent – permission computed signals', () => {
     expect(component.canDeleteReceta()).toBeTrue();
   });
 
+  it('muestra desde el primer render los botones para cerrar y reabrir la consulta', () => {
+    store.setAuth({ ...baseAuth, activeRolePurpose: 'COMPANY_ADMIN', menu: [makeHistoriasItem()] });
+    component.accessMode.set('edit');
+    component.isCerrada.set(false);
+    const confirmationService = TestBed.inject(ConfirmationService);
+    const confirm = confirmationService.confirm as jasmine.Spy;
+
+    component.confirmarCerrar();
+    const cerrar = confirm.calls.mostRecent().args[0];
+
+    expect(cerrar.acceptLabel).toBe('Sí, cerrar');
+    expect(cerrar.rejectLabel).toBe('Cancelar');
+    expect(cerrar.acceptButtonProps.style).toEqual(jasmine.any(Object));
+
+    component.isCerrada.set(true);
+    component.confirmarReabrir();
+    const reabrir = confirm.calls.mostRecent().args[0];
+
+    expect(reabrir.acceptLabel).toBe('Sí, reabrir');
+    expect(reabrir.rejectLabel).toBe('Cancelar');
+    expect(reabrir.acceptButtonProps.style).toEqual(jasmine.any(Object));
+  });
+
   it('does not persist the consultation when a clinical field changes', fakeAsync(() => {
     const http = TestBed.inject(HttpTestingController);
     store.setAuth({ ...baseAuth, roles: ['ROLE_EMPLEADO'], menu: [makeHistoriasItem()] });
