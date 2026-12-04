@@ -1225,7 +1225,16 @@ version: res.data.version,
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: 'Sí, cerrar',
       rejectLabel: 'Cancelar',
-      acceptButtonProps: { style: 'background-color: var(--brand-primary); color: white; border: none; font-weight: bold; padding: 0.5rem 1rem; border-radius: 0.375rem;' },
+      acceptButtonProps: {
+        style: {
+          backgroundColor: 'var(--brand-primary)',
+          color: 'white',
+          border: 'none',
+          fontWeight: '700',
+          padding: '0.5rem 1rem',
+          borderRadius: '0.375rem'
+        }
+      },
       rejectButtonStyleClass: 'bg-slate-300 hover:bg-slate-400 text-slate-700 font-bold',
       accept: () => this.cerrar()
     });
@@ -1274,7 +1283,16 @@ version: res.data.version,
       icon: 'pi pi-lock-open',
       acceptLabel: 'Sí, reabrir',
       rejectLabel: 'Cancelar',
-      acceptButtonProps: { style: 'background-color: var(--brand-primary); color: white; border: none; font-weight: bold; padding: 0.5rem 1rem; border-radius: 0.375rem;' },
+      acceptButtonProps: {
+        style: {
+          backgroundColor: 'var(--brand-primary)',
+          color: 'white',
+          border: 'none',
+          fontWeight: '700',
+          padding: '0.5rem 1rem',
+          borderRadius: '0.375rem'
+        }
+      },
       rejectButtonStyleClass: 'bg-slate-300 hover:bg-slate-400 text-slate-700 font-bold',
       accept: () => this.reabrir()
     });
