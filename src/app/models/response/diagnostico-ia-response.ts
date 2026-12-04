@@ -86,6 +86,27 @@ export interface ResultadoModeloRadiografico {
   errors: { filename: string; message: string; source_context?: ContextoFuenteClinica }[];
 }
 
+export interface ReporteIaResumen {
+  id: number;
+  mascotaId: number;
+  escenario?: string;
+  creadoPorNombre: string;
+  creadoPorEmail: string;
+  rol: string;
+  creadoEn: string;
+}
+
+export interface ContenidoReporteIa {
+  resultadoModelo: ResultadoModeloRadiografico | null;
+  texto: string;
+  escenario: string;
+  imageQualityIssues: string[];
+}
+
+export interface ReporteIaDetalle extends ReporteIaResumen {
+  contenido: ContenidoReporteIa;
+}
+
 export type SseEvento =
   | { type: 'meta'; escenario: string; modelo: string; image_quality?: { parece_radiografia: boolean; issues: string[] } }
   | { type: 'status'; stage: 'procesando_radiografias' | 'procesando_laboratorio' | 'redactando_informe' }
