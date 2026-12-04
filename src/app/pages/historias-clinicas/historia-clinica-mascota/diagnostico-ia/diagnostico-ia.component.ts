@@ -8,7 +8,9 @@ import { HistoriaClinicaService } from '../../../../core/services/historia-clini
 import {
   ESCENARIO_LABEL,
   ConcordanciaClaseRadiografica,
+  ContenidoReporteIa,
   RadiografiaAnalizada,
+  ReporteIaResumen,
   ResultadoModeloRadiografico,
 } from '../../../../models/response/diagnostico-ia-response';
 import {
@@ -116,6 +118,11 @@ export class DiagnosticoIaComponent implements OnChanges {
   autorizacion       = signal<AutorizacionIa | null>(null);
   verificandoAutorizacion = signal(false);
   errorAutorizacion  = signal(false);
+  historialReportes = signal<ReporteIaResumen[]>([]);
+  cargandoHistorial = signal(false);
+  guardandoReporte = signal(false);
+  reporteActivoId = signal<number | null>(null);
+  reporteGuardadoId = signal<number | null>(null);
 
   get todasConsultas(): ConsultaResumen[] {
     return this.hc?.consultas ?? [];
@@ -290,6 +297,9 @@ export class DiagnosticoIaComponent implements OnChanges {
     this.explicacionSeleccionada.set({});
     this.autorizacion.set(null);
     this.errorAutorizacion.set(false);
+    this.historialReportes.set([]);
+    this.reporteActivoId.set(null);
+    this.reporteGuardadoId.set(null);
     if (this.openInitially && !this.abierto()) {
       this.abrir();
     }
@@ -298,6 +308,69 @@ export class DiagnosticoIaComponent implements OnChanges {
   abrir(): void {
     this.abierto.set(true);
     this.verificarAutorizacion();
+    this.cargarHistorialReportes();
+  }
+
+  cargarHistorialReportes(): void {
+    if (!this.hc?.mascotaId || this.cargandoHistorial()) return;
+    this.cargandoHistorial.set(true);
+    this.iaService.listarReportes(this.hc.mascotaId).subscribe({
+      next: ({ data }) => {
+        this.historialReportes.set(data ?? []);
+        this.cargandoHistorial.set(false);
+      },
+      error: () => this.cargandoHistorial.set(false),
+    });
+  }
+
+  abrirReporte(reporte: ReporteIaResumen): void {
+    this.iaService.obtenerReporte(this.hc.mascotaId, reporte.id).subscribe(({ data }) => {
+      this.resultadoModelo.set(data.contenido.resultadoModelo);
+      this.texto.set(data.contenido.texto ?? '');
+      this.escenario.set(data.contenido.escenario ?? data.escenario ?? '');
+      this.imageQualityIssues.set(data.contenido.imageQualityIssues ?? []);
+      this.reporteActivoId.set(data.id);
+      this.reporteGuardadoId.set(data.id);
+      this.error.set(null);
+    });
+  }
+
+  guardarReporte(): void {
+    if (this.guardandoReporte() || (!this.resultadoModelo() && !this.texto())) return;
+    this.guardandoReporte.set(true);
+    const contenido: ContenidoReporteIa = {
+      resultadoModelo: this.resultadoModelo(),
+      texto: this.texto(),
+      escenario: this.escenario(),
+      imageQualityIssues: this.imageQualityIssues(),
+    };
+    this.iaService.guardarReporte(this.hc.mascotaId, this.escenario(), contenido).subscribe({
+      next: ({ data }) => {
+        this.reporteGuardadoId.set(data.id);
+        this.reporteActivoId.set(data.id);
+        this.guardandoReporte.set(false);
+        this.cargarHistorialReportes();
+      },
+      error: () => {
+        this.guardandoReporte.set(false);
+        this.error.set('No se pudo guardar el reporte. Inténtalo nuevamente.');
+      },
+    });
+  }
+
+  fechaHoraReporte(valor: string): string {
+    return new Date(valor).toLocaleString('es-PE', {
+      timeZone: 'America/Lima', day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    });
+  }
+
+  rolReporte(rol: string): string {
+    const normalizado = rol.toUpperCase();
+    if (normalizado.includes('VETER')) return 'Veterinario';
+    if (normalizado.includes('ADMIN')) return 'Administrador';
+    if (normalizado.includes('CLIENT') || normalizado.includes('PROPIET')) return 'Propietario';
+    return rol;
   }
 
   verificarAutorizacion(): void {
@@ -478,6 +551,8 @@ export class DiagnosticoIaComponent implements OnChanges {
     this.evidenciaAnterior.set(!!this.resultadoModelo());
     this.advertenciaEvidencia.set(null);
     this.recibioResultadoModelo = false;
+    this.reporteActivoId.set(null);
+    this.reporteGuardadoId.set(null);
 
     let formData: FormData;
     try {

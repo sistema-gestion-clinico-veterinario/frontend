@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { SseEvento } from '../../models/response/diagnostico-ia-response';
+import { ContenidoReporteIa, ReporteIaDetalle, ReporteIaResumen } from '../../models/response/diagnostico-ia-response';
+import { ApiResponse } from '../../models/response/api-response';
 import { SKIP_GLOBAL_LOADING } from '../interceptors/api.interceptor';
 
 @Injectable({ providedIn: 'root' })
@@ -53,5 +55,21 @@ export class DiagnosticoIaService {
 
       return () => suscripcion.unsubscribe();
     });
+  }
+
+  listarReportes(mascotaId: number): Observable<ApiResponse<ReporteIaResumen[]>> {
+    return this.http.get<ApiResponse<ReporteIaResumen[]>>(`${environment.apiUrl}/ia/reportes/mascotas/${mascotaId}`);
+  }
+
+  obtenerReporte(mascotaId: number, reporteId: number): Observable<ApiResponse<ReporteIaDetalle>> {
+    return this.http.get<ApiResponse<ReporteIaDetalle>>(
+      `${environment.apiUrl}/ia/reportes/mascotas/${mascotaId}/${reporteId}`
+    );
+  }
+
+  guardarReporte(mascotaId: number, escenario: string, contenido: ContenidoReporteIa): Observable<ApiResponse<ReporteIaDetalle>> {
+    return this.http.post<ApiResponse<ReporteIaDetalle>>(
+      `${environment.apiUrl}/ia/reportes/mascotas/${mascotaId}`, { escenario, contenido }
+    );
   }
 }
