@@ -2,11 +2,12 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup } from '@angular/forms';
 import { PrescripcionResponse } from '../../../../models/response/prescripcion-response';
+import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-receta-modals',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule],
   templateUrl: './receta-modals.component.html',
   styleUrl: './receta-modals.component.scss'
 })

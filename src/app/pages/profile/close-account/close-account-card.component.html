@@ -1,7 +1,7 @@
 @if (visible()) {
   <section class="rounded-2xl border border-slate-100 bg-white p-6">
     <h3 class="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-700">
-      <i class="pi pi-sign-out text-slate-400"></i> Cerrar mi cuenta
+      <app-vet-icon name="salir" class="text-slate-400" /> Cerrar mi cuenta
     </h3>
     <p class="text-xs leading-5 text-slate-600">
       Dejas de acceder a esta clínica con tu cuenta. La clínica conserva sus registros (citas, historias y pagos)
@@ -30,7 +30,7 @@
         class="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl sm:p-8">
         <button type="button" (click)="cancel()" [disabled]="working()" title="Cerrar" aria-label="Cerrar"
           class="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 disabled:opacity-50">
-          <i class="pi pi-times text-xs"></i>
+          <app-vet-icon name="cerrar" class="text-xs" />
         </button>
 
         <div class="flex h-12 w-12 items-center justify-center rounded-full"

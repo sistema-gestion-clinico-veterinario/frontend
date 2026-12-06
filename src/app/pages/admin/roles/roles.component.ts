@@ -16,6 +16,7 @@ import { resolveInitialRoute } from '../../../core/routing/initial-route';
 import { hasMeaningfulText } from '../../../core/utils/input-validation.util';
 import { normalizeText } from '../../../core/utils/normalize-text.util';
 import { SessionService } from '../../../core/services/session.service';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 type Section = 'empresa' | 'sistema';
 
@@ -25,7 +26,7 @@ const SIN_VENTANAS: RolVentanaPermiso[] = [];
   selector: 'app-roles',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, ToastModule, FormsModule, NgTemplateOutlet, RouterLink, SkeletonModule, HasPermissionDirective],
+  imports: [VetIconComponent, CommonModule, ToastModule, FormsModule, NgTemplateOutlet, RouterLink, SkeletonModule, HasPermissionDirective],
   providers: [MessageService],
   templateUrl: './roles.component.html',
   styleUrl: './roles.component.scss'

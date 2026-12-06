@@ -27,7 +27,7 @@
     @if (requiresCompanySelection) {
       <div class="bg-white border border-slate-200 rounded-xl px-5 py-4 flex items-start gap-3">
         <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-500 flex items-center justify-center shrink-0">
-          <i class="pi pi-building text-sm"></i>
+          <app-vet-icon name="clinica" class="text-sm" />
         </div>
         <div>
           <p class="text-sm font-semibold text-slate-700">Selecciona una empresa</p>
@@ -43,21 +43,21 @@
             [class]="activeTab() === 'categorias'
               ? 'flex items-center gap-2 border-b-2 border-blue-500 px-1 py-2 text-blue-500'
               : 'flex items-center gap-2 border-b-2 border-transparent px-1 py-2 text-slate-500 hover:text-slate-800'">
-            <i class="pi pi-tags text-sm"></i>
+            <app-vet-icon name="etiqueta" class="text-sm" />
             <strong class="text-base font-bold">Categorías</strong>
           </button>
           <button type="button" (click)="cambiarTab('unidades')"
             [class]="activeTab() === 'unidades'
               ? 'flex items-center gap-2 border-b-2 border-blue-500 px-1 py-2 text-blue-500'
               : 'flex items-center gap-2 border-b-2 border-transparent px-1 py-2 text-slate-500 hover:text-slate-800'">
-            <i class="pi pi-box text-sm"></i>
+            <app-vet-icon name="lote" class="text-sm" />
             <strong class="text-base font-bold">Unidades de medida</strong>
           </button>
           <button type="button" (click)="cambiarTab('marcas')"
             [class]="activeTab() === 'marcas'
               ? 'flex items-center gap-2 border-b-2 border-blue-500 px-1 py-2 text-blue-500'
               : 'flex items-center gap-2 border-b-2 border-transparent px-1 py-2 text-slate-500 hover:text-slate-800'">
-            <i class="pi pi-bookmark text-sm"></i>
+            <app-vet-icon name="marcador" class="text-sm" />
             <strong class="text-base font-bold">Marcas</strong>
           </button>
         </nav>
@@ -65,7 +65,7 @@
 
       <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
         <div class="relative min-w-0 flex-1 sm:max-w-md">
-          <i class="pi pi-search pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+          <app-vet-icon name="buscar" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400" />
           <input
             type="search"
             [value]="searchQuery()"
@@ -98,7 +98,7 @@
           </div>
           <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:escribir'" (click)="openCategoriaModal()"
             class="flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 text-sm font-bold text-white hover:bg-blue-600">
-            <i class="pi pi-plus text-xs"></i>
+            <app-vet-icon name="mas" class="text-xs" />
             Nueva categoría
           </button>
         </div>
@@ -120,7 +120,7 @@
                   <tr [ngClass]="item.activo ? 'bg-white' : 'bg-slate-50/70'">
                     <td class="px-5 py-2">
                       <div class="flex min-w-0 items-center gap-3">
-                        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-500"><i class="pi pi-tag text-xs"></i></span>
+                        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-500"><app-vet-icon name="etiqueta" class="text-xs" /></span>
                         <span class="truncate text-sm font-bold text-slate-800">{{ item.nombre }}</span>
                       </div>
                     </td>
@@ -133,17 +133,17 @@
                     </td>
                     <td class="px-5 py-2">
                       <div class="flex items-center justify-end gap-1">
-                        <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:modificar'" (click)="openCategoriaModal(item)" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-blue-500"><i class="pi pi-pencil text-[11px]"></i>Editar</button>
-                        <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:modificar'" (click)="openConfirm(item.activo ? 'Desactivar categoría' : 'Activar categoría', '¿Está seguro de ' + (item.activo ? 'desactivar' : 'activar') + ' la categoría «' + item.nombre + '»?', 'toggle-categoria', item, 'warning', 'Confirmar')" class="grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100" [attr.aria-label]="item.activo ? 'Desactivar categoría' : 'Activar categoría'" [title]="item.activo ? 'Desactivar' : 'Activar'"><i [class]="item.activo ? 'pi pi-eye-slash text-xs' : 'pi pi-check-circle text-xs'"></i></button>
+                        <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:modificar'" (click)="openCategoriaModal(item)" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-blue-500"><app-vet-icon name="lapiz" class="text-[11px]" />Editar</button>
+                        <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:modificar'" (click)="openConfirm(item.activo ? 'Desactivar categoría' : 'Activar categoría', '¿Está seguro de ' + (item.activo ? 'desactivar' : 'activar') + ' la categoría «' + item.nombre + '»?', 'toggle-categoria', item, 'warning', 'Confirmar')" class="grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100" [attr.aria-label]="item.activo ? 'Desactivar categoría' : 'Activar categoría'" [title]="item.activo ? 'Desactivar' : 'Activar'"><app-vet-icon [pi]="item.activo ? 'pi pi-eye-slash text-xs' : 'pi pi-check-circle text-xs'" /></button>
                         @if (item.productosAsociados === 0) {
-                          <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:eliminar'" (click)="openConfirm('Eliminar categoría', 'Esta acción eliminará permanentemente la categoría «' + item.nombre + '». ¿Deseas continuar?', 'eliminar-categoria', item, 'danger', 'Eliminar')" class="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar categoría sin productos asociados" title="Eliminar permanentemente"><i class="pi pi-trash text-xs"></i></button>
+                          <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:eliminar'" (click)="openConfirm('Eliminar categoría', 'Esta acción eliminará permanentemente la categoría «' + item.nombre + '». ¿Deseas continuar?', 'eliminar-categoria', item, 'danger', 'Eliminar')" class="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar categoría sin productos asociados" title="Eliminar permanentemente"><app-vet-icon name="papelera" class="text-xs" /></button>
                         }
                       </div>
                     </td>
                   </tr>
                 }
                 @if (categorias().length === 0) {
-                  <tr><td colspan="5" class="px-5 py-14 text-center"><span class="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-slate-100 text-slate-400"><i class="pi pi-tags"></i></span><p class="text-sm font-bold text-slate-600">No se encontraron categorías</p><p class="mt-1 text-xs text-slate-400">Prueba con otro término o cambia el filtro.</p></td></tr>
+                  <tr><td colspan="5" class="px-5 py-14 text-center"><span class="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-slate-100 text-slate-400"><app-vet-icon name="etiqueta" /></span><p class="text-sm font-bold text-slate-600">No se encontraron categorías</p><p class="mt-1 text-xs text-slate-400">Prueba con otro término o cambia el filtro.</p></td></tr>
                 }
               </tbody>
             </table>
@@ -173,7 +173,7 @@
           </div>
           <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:escribir'" (click)="openUnidadModal()"
             class="flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 text-sm font-bold text-white hover:bg-blue-600">
-            <i class="pi pi-plus text-xs"></i>
+            <app-vet-icon name="mas" class="text-xs" />
             Nueva unidad
           </button>
         </div>
@@ -195,7 +195,7 @@
                   <tr [ngClass]="item.activo ? 'bg-white' : 'bg-slate-50/70'">
                     <td class="px-5 py-2">
                       <div class="flex min-w-0 items-center gap-3">
-                        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-500"><i class="pi pi-box text-xs"></i></span>
+                        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-500"><app-vet-icon name="lote" class="text-xs" /></span>
                         <span class="truncate text-sm font-bold text-slate-800">{{ item.nombre }}</span>
                       </div>
                     </td>
@@ -208,17 +208,17 @@
                     </td>
                     <td class="px-5 py-2">
                       <div class="flex items-center justify-end gap-1">
-                        <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:modificar'" (click)="openUnidadModal(item)" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-blue-500"><i class="pi pi-pencil text-[11px]"></i>Editar</button>
-                        <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:modificar'" (click)="openConfirm(item.activo ? 'Desactivar unidad' : 'Activar unidad', '¿Está seguro de ' + (item.activo ? 'desactivar' : 'activar') + ' la unidad «' + item.nombre + '»?', 'toggle-unidad', item, 'warning', 'Confirmar')" class="grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100" [attr.aria-label]="item.activo ? 'Desactivar unidad' : 'Activar unidad'" [title]="item.activo ? 'Desactivar' : 'Activar'"><i [class]="item.activo ? 'pi pi-eye-slash text-xs' : 'pi pi-check-circle text-xs'"></i></button>
+                        <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:modificar'" (click)="openUnidadModal(item)" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-blue-500"><app-vet-icon name="lapiz" class="text-[11px]" />Editar</button>
+                        <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:modificar'" (click)="openConfirm(item.activo ? 'Desactivar unidad' : 'Activar unidad', '¿Está seguro de ' + (item.activo ? 'desactivar' : 'activar') + ' la unidad «' + item.nombre + '»?', 'toggle-unidad', item, 'warning', 'Confirmar')" class="grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100" [attr.aria-label]="item.activo ? 'Desactivar unidad' : 'Activar unidad'" [title]="item.activo ? 'Desactivar' : 'Activar'"><app-vet-icon [pi]="item.activo ? 'pi pi-eye-slash text-xs' : 'pi pi-check-circle text-xs'" /></button>
                         @if (item.productosAsociados === 0) {
-                          <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:eliminar'" (click)="openConfirm('Eliminar unidad', 'Esta acción eliminará permanentemente la unidad «' + item.nombre + '». ¿Deseas continuar?', 'eliminar-unidad', item, 'danger', 'Eliminar')" class="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar unidad sin productos asociados" title="Eliminar permanentemente"><i class="pi pi-trash text-xs"></i></button>
+                          <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:eliminar'" (click)="openConfirm('Eliminar unidad', 'Esta acción eliminará permanentemente la unidad «' + item.nombre + '». ¿Deseas continuar?', 'eliminar-unidad', item, 'danger', 'Eliminar')" class="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar unidad sin productos asociados" title="Eliminar permanentemente"><app-vet-icon name="papelera" class="text-xs" /></button>
                         }
                       </div>
                     </td>
                   </tr>
                 }
                 @if (unidades().length === 0) {
-                  <tr><td colspan="5" class="px-5 py-14 text-center"><span class="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-slate-100 text-slate-400"><i class="pi pi-box"></i></span><p class="text-sm font-bold text-slate-600">No se encontraron unidades de medida</p><p class="mt-1 text-xs text-slate-400">Prueba con otro término o cambia el filtro.</p></td></tr>
+                  <tr><td colspan="5" class="px-5 py-14 text-center"><span class="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-slate-100 text-slate-400"><app-vet-icon name="lote" /></span><p class="text-sm font-bold text-slate-600">No se encontraron unidades de medida</p><p class="mt-1 text-xs text-slate-400">Prueba con otro término o cambia el filtro.</p></td></tr>
                 }
               </tbody>
             </table>
@@ -248,7 +248,7 @@
           </div>
           <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:escribir'" (click)="openMarcaModal()"
             class="flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 text-sm font-bold text-white hover:bg-blue-600">
-            <i class="pi pi-plus text-xs"></i>Nueva marca
+            <app-vet-icon name="mas" class="text-xs" />Nueva marca
           </button>
         </div>
 
@@ -267,23 +267,23 @@
               <tbody class="divide-y divide-slate-100">
                 @for (item of marcas(); track item.id) {
                   <tr [ngClass]="item.activo ? 'bg-white' : 'bg-slate-50/70'">
-                    <td class="px-5 py-2"><div class="flex min-w-0 items-center gap-3"><span class="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-500"><i class="pi pi-bookmark text-xs"></i></span><span class="truncate text-sm font-bold text-slate-800">{{ item.nombre }}</span></div></td>
+                    <td class="px-5 py-2"><div class="flex min-w-0 items-center gap-3"><span class="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-500"><app-vet-icon name="marcador" class="text-xs" /></span><span class="truncate text-sm font-bold text-slate-800">{{ item.nombre }}</span></div></td>
                     <td class="px-5 py-2"><p class="truncate text-xs text-slate-500" [title]="item.descripcion || 'Sin descripción'">{{ item.descripcion || 'Sin descripción' }}</p></td>
                     <td class="px-5 py-2 text-center"><span class="inline-flex min-w-7 justify-center rounded-full bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-600">{{ item.productosAsociados || 0 }}</span></td>
                     <td class="px-5 py-2"><span [ngClass]="item.activo ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'" class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold"><span [ngClass]="item.activo ? 'bg-emerald-500' : 'bg-slate-400'" class="size-1.5 rounded-full"></span>{{ item.activo ? 'Activa' : 'Inactiva' }}</span></td>
                     <td class="px-5 py-2">
                       <div class="flex items-center justify-end gap-1">
-                        <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:modificar'" (click)="openMarcaModal(item)" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-blue-500"><i class="pi pi-pencil text-[11px]"></i>Editar</button>
-                        <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:modificar'" (click)="openConfirm(item.activo ? 'Desactivar marca' : 'Activar marca', '¿Está seguro de ' + (item.activo ? 'desactivar' : 'activar') + ' la marca «' + item.nombre + '»?', 'toggle-marca', item, 'warning', 'Confirmar')" class="grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100" [attr.aria-label]="item.activo ? 'Desactivar marca' : 'Activar marca'" [title]="item.activo ? 'Desactivar' : 'Activar'"><i [class]="item.activo ? 'pi pi-eye-slash text-xs' : 'pi pi-check-circle text-xs'"></i></button>
+                        <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:modificar'" (click)="openMarcaModal(item)" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-blue-500"><app-vet-icon name="lapiz" class="text-[11px]" />Editar</button>
+                        <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:modificar'" (click)="openConfirm(item.activo ? 'Desactivar marca' : 'Activar marca', '¿Está seguro de ' + (item.activo ? 'desactivar' : 'activar') + ' la marca «' + item.nombre + '»?', 'toggle-marca', item, 'warning', 'Confirmar')" class="grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100" [attr.aria-label]="item.activo ? 'Desactivar marca' : 'Activar marca'" [title]="item.activo ? 'Desactivar' : 'Activar'"><app-vet-icon [pi]="item.activo ? 'pi pi-eye-slash text-xs' : 'pi pi-check-circle text-xs'" /></button>
                         @if (item.productosAsociados === 0) {
-                          <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:eliminar'" (click)="openConfirm('Eliminar marca', 'Esta acción eliminará permanentemente la marca «' + item.nombre + '». ¿Deseas continuar?', 'eliminar-marca', item, 'danger', 'Eliminar')" class="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar marca sin productos asociados" title="Eliminar permanentemente"><i class="pi pi-trash text-xs"></i></button>
+                          <button *appHasPermission="'VISTA_CATEGORIAS_PRODUCTO:eliminar'" (click)="openConfirm('Eliminar marca', 'Esta acción eliminará permanentemente la marca «' + item.nombre + '». ¿Deseas continuar?', 'eliminar-marca', item, 'danger', 'Eliminar')" class="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar marca sin productos asociados" title="Eliminar permanentemente"><app-vet-icon name="papelera" class="text-xs" /></button>
                         }
                       </div>
                     </td>
                   </tr>
                 }
                 @if (marcas().length === 0) {
-                  <tr><td colspan="5" class="px-5 py-14 text-center"><span class="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-slate-100 text-slate-400"><i class="pi pi-bookmark"></i></span><p class="text-sm font-bold text-slate-600">No se encontraron marcas</p><p class="mt-1 text-xs text-slate-400">Prueba con otro término o cambia el filtro.</p></td></tr>
+                  <tr><td colspan="5" class="px-5 py-14 text-center"><span class="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-slate-100 text-slate-400"><app-vet-icon name="marcador" /></span><p class="text-sm font-bold text-slate-600">No se encontraron marcas</p><p class="mt-1 text-xs text-slate-400">Prueba con otro término o cambia el filtro.</p></td></tr>
                 }
               </tbody>
             </table>
@@ -304,7 +304,7 @@
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 rounded-t-lg">
         <h2 class="text-lg font-bold text-slate-800">{{ editingCategoria() ? 'Modificar categoría' : 'Nueva categoría' }}</h2>
         <button (click)="showCategoriaModal.set(false)" class="text-slate-400 hover:text-slate-600 transition-colors p-2">
-          <i class="pi pi-times"></i>
+          <app-vet-icon name="cerrar" />
         </button>
       </div>
       <div class="flex-1 overflow-y-auto p-6">
@@ -360,7 +360,7 @@
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 rounded-t-lg">
         <h2 class="text-lg font-bold text-slate-800">{{ editingUnidad() ? 'Modificar unidad' : 'Nueva unidad' }}</h2>
         <button (click)="showUnidadModal.set(false)" class="text-slate-400 hover:text-slate-600 transition-colors p-2">
-          <i class="pi pi-times"></i>
+          <app-vet-icon name="cerrar" />
         </button>
       </div>
       <div class="flex-1 overflow-y-auto p-6">
@@ -412,7 +412,7 @@
     <div class="flex max-h-[95dvh] w-full max-w-sm flex-col rounded-t-2xl border border-slate-200 bg-white sm:rounded-lg">
       <div class="flex items-center justify-between rounded-t-lg border-b border-slate-200 bg-slate-50 px-6 py-4">
         <h2 class="text-lg font-bold text-slate-800">{{ editingMarca() ? 'Modificar marca' : 'Nueva marca' }}</h2>
-        <button type="button" (click)="showMarcaModal.set(false)" class="p-2 text-slate-400 hover:text-slate-600" aria-label="Cerrar"><i class="pi pi-times"></i></button>
+        <button type="button" (click)="showMarcaModal.set(false)" class="p-2 text-slate-400 hover:text-slate-600" aria-label="Cerrar"><app-vet-icon name="cerrar" /></button>
       </div>
       <div class="flex-1 overflow-y-auto p-6">
         <form [formGroup]="marcaForm" (ngSubmit)="guardarMarca()" class="space-y-5">
@@ -448,7 +448,7 @@
     <div class="mx-0 w-full max-w-sm rounded-t-2xl border border-slate-200 bg-white p-6 sm:mx-4 sm:rounded-xl">
       <div class="flex items-start gap-3 mb-4">
         <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" [ngClass]="confirmIconClass()">
-          <i class="pi pi-exclamation-triangle"></i>
+          <app-vet-icon name="alerta" />
         </div>
         <div>
           <h3 class="text-sm font-semibold text-slate-800">{{ confirmDialog()!.title }}</h3>

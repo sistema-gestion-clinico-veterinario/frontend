@@ -2,11 +2,12 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup } from '@angular/forms';
 import { DiagnosticoResponse } from '../../../../models/response/diagnostico-response';
+import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-diagnostico-modals',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule],
   templateUrl: './diagnostico-modals.component.html'
 })
 export class DiagnosticoModalsComponent {

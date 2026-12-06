@@ -11,12 +11,12 @@
     <div class="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-3">
       @if (saving()) {
         <span class="flex items-center gap-1.5 text-xs text-slate-500 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
-          <i class="pi pi-spin pi-spinner text-blue-500 text-xs"></i> Guardando...
+          <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-blue-500 text-xs" /> Guardando...
         </span>
       }
       <button (click)="nuevaVista()"
         class="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-500 text-white text-sm font-semibold hover:bg-blue-600 transition-colors">
-        <i class="pi pi-plus text-xs"></i> Nueva vista
+        <app-vet-icon name="mas" class="text-xs" /> Nueva vista
       </button>
     </div>
   </div>
@@ -25,7 +25,7 @@
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
     <div class="bg-white rounded-xl border border-slate-100 px-4 py-3 flex items-center gap-3">
       <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
-        <i class="pi pi-list text-blue-500 text-sm"></i>
+        <app-vet-icon name="lista" class="text-blue-500 text-sm" />
       </div>
       <div>
         <p class="text-[11px] text-slate-400 font-medium">Total</p>
@@ -34,7 +34,7 @@
     </div>
     <div class="bg-white rounded-xl border border-slate-100 px-4 py-3 flex items-center gap-3">
       <div class="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0">
-        <i class="pi pi-check-circle text-emerald-600 text-sm"></i>
+        <app-vet-icon name="check-circulo" class="text-emerald-600 text-sm" />
       </div>
       <div>
         <p class="text-[11px] text-slate-400 font-medium">Activas</p>
@@ -43,7 +43,7 @@
     </div>
     <div class="bg-white rounded-xl border border-slate-100 px-4 py-3 flex items-center gap-3">
       <div class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center shrink-0">
-        <i class="pi pi-minus-circle text-rose-500 text-sm"></i>
+        <app-vet-icon name="menos-circulo" class="text-rose-500 text-sm" />
       </div>
       <div>
         <p class="text-[11px] text-slate-400 font-medium">Inactivas</p>
@@ -52,7 +52,7 @@
     </div>
     <div class="bg-white rounded-xl border border-slate-100 px-4 py-3 flex items-center gap-3">
       <div class="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center shrink-0">
-        <i class="pi pi-folder text-violet-600 text-sm"></i>
+        <app-vet-icon name="carpeta" class="text-violet-600 text-sm" />
       </div>
       <div>
         <p class="text-[11px] text-slate-400 font-medium">Módulos</p>
@@ -64,7 +64,7 @@
   <!-- FILTROS -->
   <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-5">
     <div class="relative w-full sm:flex-1 sm:max-w-xs">
-      <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-300 text-sm pointer-events-none"></i>
+      <app-vet-icon name="buscar" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300 text-sm pointer-events-none" />
       <input type="text" placeholder="Buscar vistas..."
         [ngModel]="filterText()" (ngModelChange)="filterText.set($event)"
         class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
@@ -90,7 +90,7 @@
           <div
             class="bg-white rounded-2xl border border-dashed border-slate-200 py-16 text-center">
             <div class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-3">
-              <i class="pi pi-inbox text-2xl text-slate-300"></i>
+              <app-vet-icon name="bandeja" class="text-2xl text-slate-300" />
             </div>
             <p class="text-sm font-semibold text-slate-400">No hay vistas aún</p>
             <p class="text-xs text-slate-300 mt-1">Crea tu primera vista con el botón de arriba</p>
@@ -138,13 +138,13 @@
                       (click)="$event.stopPropagation(); startRenameGroup(group)"
                       class="p-1.5 rounded-lg text-slate-300 hover:text-blue-500 hover:bg-blue-50 transition-colors"
                       title="Renombrar módulo">
-                      <i class="pi pi-pencil text-xs"></i>
+                      <app-vet-icon name="lapiz" class="text-xs" />
                     </button>
                   }
                   <button (click)="$event.stopPropagation(); addVistaToGroup(group.key)"
                     class="p-1.5 rounded-lg text-slate-300 hover:text-blue-500 hover:bg-blue-50 transition-colors"
                     title="Agregar vista a este módulo">
-                    <i class="pi pi-plus text-xs"></i>
+                    <app-vet-icon name="mas" class="text-xs" />
                   </button>
                   <i class="pi text-slate-300 text-xs ml-1"
                   [ngClass]="isGroupExpanded(group.key) ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
@@ -185,7 +185,7 @@
                         <button (click)="$event.stopPropagation(); selectVista(vista); eliminarVista()"
                           class="p-1 rounded-lg text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition-all"
                           title="Eliminar">
-                          <i class="pi pi-trash text-xs"></i>
+                          <app-vet-icon name="papelera" class="text-xs" />
                         </button>
                       </div>
                     </div>
@@ -204,7 +204,7 @@
         <!-- Hint de arrastre -->
         @if (displayGroups().length > 0) {
           <p class="text-[11px] text-slate-300 flex items-center gap-1.5 px-1 pt-1">
-            <i class="pi pi-info-circle"></i>
+            <app-vet-icon name="info" />
             @if (reordenHabilitado()) {
               Arrastra las vistas para reordenarlas o moverlas entre módulos. El menú lateral cambia en el siguiente inicio de sesión o recarga de cada usuario.
             } @else {
@@ -276,12 +276,12 @@
                     <span class="text-slate-500 truncate flex-1 text-left text-xs">
                       {{ vistaForm().icono ? vistaForm().icono.replace('pi-','') : 'Elegir ícono...' }}
                     </span>
-                    <i class="pi pi-chevron-down text-slate-300 text-[10px] shrink-0"></i>
+                    <app-vet-icon name="chevron-abajo" class="text-slate-300 text-[10px] shrink-0" />
                   </button>
                   @if (vistaForm().icono) {
                     <button type="button" (click)="updateField('icono', '')"
                       class="p-2.5 rounded-xl border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 transition-colors shrink-0">
-                      <i class="pi pi-times text-xs"></i>
+                      <app-vet-icon name="cerrar" class="text-xs" />
                     </button>
                   }
                 </div>
@@ -392,7 +392,7 @@
                   class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
                   <div class="bg-white rounded-t-2xl sm:rounded-2xl p-6 max-w-sm w-full border border-slate-200">
                     <div class="w-12 h-12 rounded-2xl bg-rose-50 flex items-center justify-center mx-auto mb-4">
-                      <i class="pi pi-trash text-xl text-rose-500"></i>
+                      <app-vet-icon name="papelera" class="text-xl text-rose-500" />
                     </div>
                     <h3 class="text-base font-extrabold text-slate-800 text-center mb-1">{{ dialog.title }}</h3>
                     <p class="text-sm text-slate-500 text-center mb-5">{{ dialog.message }}</p>

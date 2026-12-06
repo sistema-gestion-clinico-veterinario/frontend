@@ -38,12 +38,13 @@ import { FINALIDAD_RECORDATORIOS as RECORDATORIOS, FINALIDAD_USO_IA as USO_IA } 
 import { AvisoPublico, ConsentimientoEstado } from '../../../models/privacy/privacidad.model';
 import { Router } from '@angular/router';
 import { TAMANO_MAXIMO_PAGINA } from '../../../core/constants/paginacion.constants';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-client',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [
+  imports: [VetIconComponent, 
     CommonModule,
     ReactiveFormsModule,
     FormsModule,

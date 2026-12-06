@@ -3,7 +3,7 @@
     <div class="flex flex-wrap items-center gap-3">
       <button (click)="cancelar()"
         class="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-blue-500 bg-white px-4 text-sm font-semibold text-blue-500 transition-colors hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-100">
-        <i class="pi pi-arrow-left text-xs"></i>
+        <app-vet-icon name="flecha-izq" class="text-xs" />
         Volver
       </button>
 
@@ -21,7 +21,7 @@
       @if (modoDetalle && !errorCarga()) {
         <button *appHasPermission="'VISTA_PRODUCTOS:modificar'" type="button" (click)="editarDesdeDetalle()"
           class="ml-auto inline-flex h-10 items-center gap-2 rounded-lg bg-blue-500 px-4 text-sm font-bold text-white transition-colors hover:bg-blue-600">
-          <i class="pi pi-pencil text-xs"></i>Editar producto
+          <app-vet-icon name="lapiz" class="text-xs" />Editar producto
         </button>
       }
     </div>
@@ -93,7 +93,7 @@
 
           <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
             <div class="relative mb-4 flex items-center gap-2 border-b border-slate-200 pb-3 after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-8 after:bg-blue-500">
-              <i class="pi pi-shopping-bag text-blue-500"></i>
+              <app-vet-icon name="frasco" class="text-blue-500" />
               <h2 class="text-sm font-extrabold text-slate-800">Información general</h2>
             </div>
 
@@ -104,13 +104,13 @@
                   [ngClass]="productoForm.get('nombre')?.invalid && productoForm.get('nombre')?.touched ? 'border-rose-400 focus:ring-rose-500/20 focus:border-rose-500' : 'border-slate-300 focus:ring-blue-100 focus:border-blue-500'"
                   class="h-11 w-full rounded-lg border px-3 py-2 text-sm outline-none transition-colors focus:ring-2" />
                 @if (productoForm.get('nombre')?.touched && productoForm.get('nombre')?.errors?.['required']) {
-                  <p class="text-xs text-rose-600 flex items-center gap-1"><i class="pi pi-exclamation-circle text-[10px]"></i>El nombre del producto es requerido</p>
+                  <p class="text-xs text-rose-600 flex items-center gap-1"><app-vet-icon name="alerta-circulo" class="text-[10px]" />El nombre del producto es requerido</p>
                 } @else if (productoForm.get('nombre')?.touched && productoForm.get('nombre')?.errors?.['minlength']) {
-                  <p class="text-xs text-rose-600 flex items-center gap-1"><i class="pi pi-exclamation-circle text-[10px]"></i>Mínimo 2 caracteres</p>
+                  <p class="text-xs text-rose-600 flex items-center gap-1"><app-vet-icon name="alerta-circulo" class="text-[10px]" />Mínimo 2 caracteres</p>
                 } @else if (productoForm.get('nombre')?.touched && productoForm.get('nombre')?.errors?.['leadingTrailingSpace']) {
-                  <p class="text-xs text-rose-600 flex items-center gap-1"><i class="pi pi-exclamation-circle text-[10px]"></i>No debe tener espacios al inicio o al final</p>
+                  <p class="text-xs text-rose-600 flex items-center gap-1"><app-vet-icon name="alerta-circulo" class="text-[10px]" />No debe tener espacios al inicio o al final</p>
                 } @else if (productoForm.get('nombre')?.touched && productoForm.get('nombre')?.errors?.['textContent']) {
-                  <p class="text-xs text-rose-600 flex items-center gap-1"><i class="pi pi-exclamation-circle text-[10px]"></i>Ingrese un nombre válido</p>
+                  <p class="text-xs text-rose-600 flex items-center gap-1"><app-vet-icon name="alerta-circulo" class="text-[10px]" />Ingrese un nombre válido</p>
                 } @else {
                   <p class="text-xs text-slate-500">Ingresa el nombre completo del producto.</p>
                 }
@@ -127,7 +127,7 @@
                   }
                 </select>
                 @if (productoForm.get('categoriaId')?.touched && productoForm.get('categoriaId')?.errors?.['required']) {
-                  <p class="flex items-center gap-1 text-xs text-rose-600"><i class="pi pi-exclamation-circle text-[10px]"></i>La categoría es requerida</p>
+                  <p class="flex items-center gap-1 text-xs text-rose-600"><app-vet-icon name="alerta-circulo" class="text-[10px]" />La categoría es requerida</p>
                 } @else if (categorias().length === 0) {
                   <p class="text-xs text-slate-500">Aún no hay categorías. <a routerLink="/admin/categorias-producto" class="whitespace-nowrap font-semibold text-blue-500 underline">Crear una</a></p>
                 } @else {
@@ -149,7 +149,7 @@
                   }
                 </select>
                 @if (productoForm.get('marcaId')?.touched && productoForm.get('marcaId')?.errors?.['required']) {
-                  <p class="flex items-center gap-1 text-xs text-rose-600"><i class="pi pi-exclamation-circle text-[10px]"></i>La marca es requerida</p>
+                  <p class="flex items-center gap-1 text-xs text-rose-600"><app-vet-icon name="alerta-circulo" class="text-[10px]" />La marca es requerida</p>
                 } @else if (marcas().length === 0) {
                   <p class="text-xs text-slate-500">Aún no hay marcas. <a [routerLink]="['/admin/categorias-producto']" [queryParams]="{ tab: 'marcas' }" class="whitespace-nowrap font-semibold text-blue-500 underline">Crear una</a></p>
                 } @else {
@@ -166,7 +166,7 @@
                     class="h-11 w-full rounded-lg border py-2 pl-9 pr-3 text-sm outline-none transition-colors focus:ring-2" />
                 </div>
                 @if (productoForm.get('precio')?.invalid && productoForm.get('precio')?.touched) {
-                  <p class="flex items-center gap-1 text-xs text-rose-600"><i class="pi pi-exclamation-circle text-[10px]"></i>@if (productoForm.get('precio')?.errors?.['required']) { El precio es requerido } @if (productoForm.get('precio')?.errors?.['min']) { El precio mínimo es S/ 0.10 } @if (productoForm.get('precio')?.errors?.['max']) { El precio no debe superar S/ 5000 }</p>
+                  <p class="flex items-center gap-1 text-xs text-rose-600"><app-vet-icon name="alerta-circulo" class="text-[10px]" />@if (productoForm.get('precio')?.errors?.['required']) { El precio es requerido } @if (productoForm.get('precio')?.errors?.['min']) { El precio mínimo es S/ 0.10 } @if (productoForm.get('precio')?.errors?.['max']) { El precio no debe superar S/ 5000 }</p>
                 } @else {
                   <p class="text-xs text-slate-500">Precio de venta al público.</p>
                 }
@@ -213,10 +213,10 @@
                   <input type="text" formControlName="codigoBarras" maxlength="64" placeholder="Escanea o escribe el código" (keydown.enter)="$event.preventDefault()"
                     [ngClass]="productoForm.get('codigoBarras')?.invalid && productoForm.get('codigoBarras')?.touched ? 'border-rose-400 focus:ring-rose-500/20 focus:border-rose-500' : 'border-slate-300 focus:ring-blue-100 focus:border-blue-500'"
                     class="h-11 w-full rounded-lg border py-2 pl-3 pr-10 text-sm outline-none transition-colors focus:ring-2" />
-                  <i class="pi pi-barcode absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400" aria-hidden="true"></i>
+                  <app-vet-icon name="codigo-barras" class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400" aria-hidden="true" />
                 </div>
                 @if (productoForm.get('codigoBarras')?.touched && productoForm.get('codigoBarras')?.errors?.['pattern']) {
-                  <p class="flex items-center gap-1 text-xs text-rose-600"><i class="pi pi-exclamation-circle text-[10px]"></i>Solo letras, números y guiones</p>
+                  <p class="flex items-center gap-1 text-xs text-rose-600"><app-vet-icon name="alerta-circulo" class="text-[10px]" />Solo letras, números y guiones</p>
                 } @else {
                   <p class="text-xs text-slate-500">Con el cursor en este campo, escanea con tu lector USB/Bluetooth: se llena automáticamente.</p>
                 }
@@ -226,7 +226,7 @@
 
           <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
             <div class="relative mb-4 flex items-center gap-2 border-b border-slate-200 pb-3 after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-8 after:bg-blue-500">
-              <i class="pi pi-filter text-blue-500"></i>
+              <app-vet-icon name="filtro" class="text-blue-500" />
               <h2 class="text-sm font-extrabold text-slate-800">Aplicación por especie</h2>
             </div>
 
@@ -247,7 +247,7 @@
                 </label>
               </div>
               @if (productoForm.get('aplicacionEspecie')?.touched && clasificacionPendiente) {
-                <p class="flex items-center gap-1 text-xs text-rose-600"><i class="pi pi-exclamation-circle text-[10px]"></i>Indica si el producto es de uso general o para especies específicas</p>
+                <p class="flex items-center gap-1 text-xs text-rose-600"><app-vet-icon name="alerta-circulo" class="text-[10px]" />Indica si el producto es de uso general o para especies específicas</p>
               }
             </div>
 
@@ -267,7 +267,7 @@
                   }
                 </div>
                 @if (especiesIncompletas && productoForm.get('especies')?.touched) {
-                  <p class="flex items-center gap-1 text-xs text-rose-600"><i class="pi pi-exclamation-circle text-[10px]"></i>Selecciona al menos una especie</p>
+                  <p class="flex items-center gap-1 text-xs text-rose-600"><app-vet-icon name="alerta-circulo" class="text-[10px]" />Selecciona al menos una especie</p>
                 } @else {
                   <p class="text-xs text-slate-500">Puedes marcar varias. Durante la atención, el sistema mostrará primero los productos compatibles con la mascota.</p>
                 }
@@ -277,7 +277,7 @@
 
           <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
             <div class="relative mb-4 flex items-center gap-2 border-b border-slate-200 pb-3 after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-8 after:bg-blue-500">
-              <i class="pi pi-box text-blue-500"></i>
+              <app-vet-icon name="lote" class="text-blue-500" />
               <h2 class="text-sm font-extrabold text-slate-800">Inventario</h2>
             </div>
 
@@ -312,7 +312,7 @@
                     [ngClass]="productoForm.get('stock')?.invalid && productoForm.get('stock')?.touched ? 'border-rose-400 focus:ring-rose-500/20 focus:border-rose-500' : 'border-slate-300 focus:ring-blue-100 focus:border-blue-500'"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 outline-none h-11 transition-colors" />
                   @if (productoForm.get('stock')?.invalid && productoForm.get('stock')?.touched) {
-                    <p class="text-xs text-rose-600 flex items-center gap-1"><i class="pi pi-exclamation-circle text-[10px]"></i>El stock no puede ser negativo</p>
+                    <p class="text-xs text-rose-600 flex items-center gap-1"><app-vet-icon name="alerta-circulo" class="text-[10px]" />El stock no puede ser negativo</p>
                   } @else {
                     <p class="text-xs text-slate-500">Cantidad inicial del producto.</p>
                   }
@@ -336,7 +336,7 @@
                   [ngClass]="productoForm.get('stockMinimo')?.invalid && productoForm.get('stockMinimo')?.touched ? 'border-rose-400 focus:ring-rose-500/20 focus:border-rose-500' : 'border-slate-300 focus:ring-blue-100 focus:border-blue-500'"
                   class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 outline-none h-11 transition-colors" />
                 @if (productoForm.get('stockMinimo')?.invalid && productoForm.get('stockMinimo')?.touched) {
-                  <p class="text-xs text-rose-600 flex items-center gap-1"><i class="pi pi-exclamation-circle text-[10px]"></i>El stock mínimo no puede ser negativo</p>
+                  <p class="text-xs text-rose-600 flex items-center gap-1"><app-vet-icon name="alerta-circulo" class="text-[10px]" />El stock mínimo no puede ser negativo</p>
                 } @else {
                   <p class="text-xs text-slate-500">Umbral para avisar que hay que reponer.</p>
                 }
@@ -363,7 +363,7 @@
 
           <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
             <div class="relative mb-4 flex items-center gap-2 border-b border-slate-200 pb-3 after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-8 after:bg-blue-500">
-              <i class="pi pi-file text-blue-500"></i>
+              <app-vet-icon name="historia" class="text-blue-500" />
               <h2 class="text-sm font-extrabold text-slate-800">Descripción</h2>
             </div>
 
@@ -373,7 +373,7 @@
                 class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 outline-none resize-none transition-colors"></textarea>
               <div class="flex items-center justify-between">
                 @if (productoForm.get('descripcion')?.touched && productoForm.get('descripcion')?.errors?.['maxlength']) {
-                  <p class="text-xs text-rose-600 flex items-center gap-1"><i class="pi pi-exclamation-circle text-[10px]"></i>Máximo 1.000 caracteres</p>
+                  <p class="text-xs text-rose-600 flex items-center gap-1"><app-vet-icon name="alerta-circulo" class="text-[10px]" />Máximo 1.000 caracteres</p>
                 } @else {
                   <span></span>
                 }
@@ -387,7 +387,7 @@
         <div>
           <aside class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 lg:sticky lg:top-4">
             <div class="mb-4 flex items-start gap-3">
-              <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-500"><i class="pi pi-image text-sm"></i></span>
+              <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-500"><app-vet-icon name="imagen" class="text-sm" /></span>
               <div><h2 class="text-sm font-extrabold text-slate-800">Foto del producto</h2><p class="mt-1 text-xs leading-5 text-slate-500">Agrega una imagen para identificar el producto en el catálogo.</p></div>
             </div>
 
@@ -395,7 +395,7 @@
               @if (!previewUrl()) {
                 @if (modoDetalle) {
                   <div class="flex min-h-48 w-full flex-col items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center">
-                    <i class="pi pi-image text-3xl text-slate-300"></i><p class="text-sm font-semibold text-slate-500">Sin imagen registrada</p>
+                    <app-vet-icon name="imagen" class="text-3xl text-slate-300" /><p class="text-sm font-semibold text-slate-500">Sin imagen registrada</p>
                   </div>
                 } @else {
                   <div class="relative flex min-h-48 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors"
@@ -404,7 +404,7 @@
                     <i class="pi text-3xl text-slate-400" [ngClass]="isDragging() ? 'pi-upload' : 'pi-image'"></i>
                     <div class="space-y-0.5"><p class="text-sm font-semibold text-slate-700">{{ isDragging() ? 'Suéltala aquí' : 'Arrastra una foto aquí' }}</p><p class="text-xs text-slate-500">o haz clic para explorar tus archivos</p><p class="mt-1 text-xs text-slate-400">JPG, PNG o WEBP — máximo 5 MB</p></div>
                     <input type="file" #fileInput accept=".jpg,.jpeg,.png,.webp" (change)="onPhotoSelected($event)" class="hidden" />
-                    @if (uploadingPhoto()) { <span class="mt-1 block text-xs text-slate-500"><i class="pi pi-spin pi-spinner mr-1"></i>Cargando imagen...</span> }
+                    @if (uploadingPhoto()) { <span class="mt-1 block text-xs text-slate-500"><app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none mr-1" />Cargando imagen...</span> }
                   </div>
                 }
               }
@@ -415,26 +415,26 @@
                       class="w-full h-auto object-cover max-h-[220px] bg-slate-50" />
                     @if (isDragging()) {
                       <div class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-blue-500 bg-blue-50/95">
-                        <i class="pi pi-upload text-2xl text-blue-500"></i>
+                        <app-vet-icon name="subir" class="text-2xl text-blue-500" />
                         <p class="text-sm font-semibold text-blue-500">Suelta para reemplazar la foto</p>
                       </div>
                     }
                     @if (uploadingPhoto()) {
                       <div class="absolute inset-0 bg-white/85 flex items-center justify-center">
-                        <i class="pi pi-spin pi-spinner text-xl text-blue-500"></i>
+                        <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-xl text-blue-500" />
                       </div>
                     }
                   </div>
                   @if (!modoDetalle) {
                     <div class="grid grid-cols-2 gap-2">
-                      <label class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-blue-500 px-4 py-2 text-sm font-semibold text-blue-500 transition-colors hover:bg-blue-50"><i class="pi pi-upload text-sm"></i>Cambiar<input type="file" accept=".jpg,.jpeg,.png,.webp" (change)="onPhotoSelected($event)" class="hidden" /></label>
-                      <button type="button" (click)="removePhoto()" class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-rose-300 px-4 py-2 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50"><i class="pi pi-trash text-sm"></i>Quitar</button>
+                      <label class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-blue-500 px-4 py-2 text-sm font-semibold text-blue-500 transition-colors hover:bg-blue-50"><app-vet-icon name="subir" class="text-sm" />Cambiar<input type="file" accept=".jpg,.jpeg,.png,.webp" (change)="onPhotoSelected($event)" class="hidden" /></label>
+                      <button type="button" (click)="removePhoto()" class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-rose-300 px-4 py-2 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50"><app-vet-icon name="papelera" class="text-sm" />Quitar</button>
                     </div>
                   }
                 </div>
               }
             </div>
-            <div class="mt-4 flex items-start gap-2 rounded-lg bg-blue-50 px-3 py-3 text-xs leading-5 text-blue-800"><i class="pi pi-info-circle mt-0.5"></i><span>Una buena imagen ayuda a identificar el producto y mejora la experiencia de compra.</span></div>
+            <div class="mt-4 flex items-start gap-2 rounded-lg bg-blue-50 px-3 py-3 text-xs leading-5 text-blue-800"><app-vet-icon name="info" class="mt-0.5" /><span>Una buena imagen ayuda a identificar el producto y mejora la experiencia de compra.</span></div>
           </aside>
         </div>
 
@@ -447,9 +447,9 @@
           <button type="submit" [disabled]="guardando() || uploadingPhoto()"
             class="flex h-11 items-center justify-center gap-2 rounded-lg bg-blue-500 px-5 text-sm font-bold text-white transition-colors hover:bg-blue-600 disabled:opacity-60">
             @if (guardando() || uploadingPhoto()) {
-              <i class="pi pi-spin pi-spinner text-xs"></i>
+              <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-xs" />
             } @else {
-              <i class="pi pi-save text-xs"></i>
+              <app-vet-icon name="guardar" class="text-xs" />
             }
             {{ uploadingPhoto() ? 'Subiendo imagen...' : (guardando() ? 'Guardando...' : (productoId ? 'Guardar cambios' : 'Crear producto')) }}
           </button>
@@ -468,7 +468,7 @@
             @if (!modoDetalle) {
               <button *appHasPermission="'VISTA_PRODUCTOS:escribir'" type="button" (click)="openLoteModal()"
                 class="flex h-9 w-max shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 text-xs font-semibold text-white transition-colors hover:bg-blue-600">
-                <i class="pi pi-plus text-[10px]"></i>Nuevo lote
+                <app-vet-icon name="mas" class="text-[10px]" />Nuevo lote
               </button>
             }
           </div>
@@ -504,8 +504,8 @@
                   @if (!modoDetalle) {
                     <div class="flex shrink-0 items-center gap-1.5">
                       <button *appHasPermission="'VISTA_PRODUCTOS:modificar'" type="button" (click)="toggleActivoLote(lote)" [class]="lote.activo ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-600 border-rose-200'" class="inline-flex items-center rounded border px-2.5 py-1 text-xs font-medium transition-colors">{{ lote.activo ? 'Activo' : 'Inactivo' }}</button>
-                      <button *appHasPermission="'VISTA_PRODUCTOS:modificar'" type="button" (click)="openLoteModal(lote)" aria-label="Editar lote" class="rounded-lg p-2 text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-500"><i class="pi pi-pencil text-sm"></i></button>
-                      <button *appHasPermission="'VISTA_PRODUCTOS:eliminar'" type="button" (click)="eliminarLote(lote)" aria-label="Eliminar lote" class="rounded-lg p-2 text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600"><i class="pi pi-trash text-sm"></i></button>
+                      <button *appHasPermission="'VISTA_PRODUCTOS:modificar'" type="button" (click)="openLoteModal(lote)" aria-label="Editar lote" class="rounded-lg p-2 text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-500"><app-vet-icon name="lapiz" class="text-sm" /></button>
+                      <button *appHasPermission="'VISTA_PRODUCTOS:eliminar'" type="button" (click)="eliminarLote(lote)" aria-label="Eliminar lote" class="rounded-lg p-2 text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600"><app-vet-icon name="papelera" class="text-sm" /></button>
                     </div>
                   } @else {
                     <span class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold" [ngClass]="lote.activo ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'">{{ lote.activo ? 'Activo' : 'Inactivo' }}</span>
@@ -564,7 +564,7 @@
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <h2 class="text-base font-bold text-slate-900">Ajustar stock</h2>
         <button (click)="showAjusteModal.set(false)" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 transition-colors p-2">
-          <i class="pi pi-times"></i>
+          <app-vet-icon name="cerrar" />
         </button>
       </div>
       <div class="flex-1 overflow-y-auto p-5">
@@ -627,7 +627,7 @@
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <h2 class="text-base font-bold text-slate-900">{{ editingLote() ? 'Modificar lote' : 'Nuevo lote' }}</h2>
         <button (click)="showLoteModal.set(false)" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 transition-colors p-2">
-          <i class="pi pi-times"></i>
+          <app-vet-icon name="cerrar" />
         </button>
       </div>
       <div class="flex-1 overflow-y-auto p-5">

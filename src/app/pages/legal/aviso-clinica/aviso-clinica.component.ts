@@ -8,12 +8,13 @@ import { AuthStore } from '../../../store/auth.store';
 import { resolveInitialRoute } from '../../../core/routing/initial-route';
 import { SessionService } from '../../../core/services/session.service';
 import { DocumentoLegalComponent } from '../../../shared/components/documento-legal/documento-legal.component';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-aviso-clinica',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [DatePipe, DocumentoLegalComponent],
+  imports: [VetIconComponent, DatePipe, DocumentoLegalComponent],
   templateUrl: './aviso-clinica.component.html'
 })
 export class AvisoClinicaComponent implements OnInit {

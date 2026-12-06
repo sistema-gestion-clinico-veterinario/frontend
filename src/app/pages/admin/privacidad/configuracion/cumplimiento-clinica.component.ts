@@ -13,6 +13,7 @@ import {
   ModoGestionCumplimiento,
   SolicitudCambioCumplimiento
 } from '../../../../models/privacy/company-compliance.model';
+import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
 
 interface ControlPresentacion {
   nombre: string;
@@ -57,7 +58,7 @@ const CONTROLES: Record<ControlCumplimiento, ControlPresentacion> = {
 @Component({
   selector: 'app-cumplimiento-clinica',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
   providers: [MessageService],
   templateUrl: './cumplimiento-clinica.component.html',
   styleUrl: '../privacy-subpage.scss'

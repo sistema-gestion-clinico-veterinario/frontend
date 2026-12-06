@@ -5,7 +5,7 @@
     <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
 
       <div class="flex items-center gap-3">
-        <i class="pi pi-calendar text-blue-500 text-3xl shrink-0"></i>
+        <app-vet-icon name="calendario" class="text-blue-500 text-3xl shrink-0" />
         <div>
           <h1 class="text-xl font-extrabold text-slate-900 leading-tight">Agenda de Citas</h1>
           <p class="text-sm text-slate-400 font-medium hidden sm:block">Gestión y seguimiento de consultas</p>
@@ -21,7 +21,7 @@
             [class.shadow-sm]="vistaActual()==='lista'"
             [class.text-slate-400]="vistaActual()!=='lista'"
             class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
-            <i class="pi pi-list text-sm"></i>
+            <app-vet-icon name="lista" class="text-sm" />
             <span class="hidden sm:inline">Agenda</span>
           </button>
           <button (click)="cambiarVista('dia')"
@@ -30,7 +30,7 @@
             [class.shadow-sm]="vistaActual()==='dia'"
             [class.text-slate-400]="vistaActual()!=='dia'"
             class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
-            <i class="pi pi-calendar text-sm"></i>
+            <app-vet-icon name="calendario" class="text-sm" />
             <span class="hidden sm:inline">Día</span>
           </button>
           <button (click)="cambiarVista('semana')"
@@ -39,7 +39,7 @@
             [class.shadow-sm]="vistaActual()==='semana'"
             [class.text-slate-400]="vistaActual()!=='semana'"
             class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
-            <i class="pi pi-table text-sm"></i>
+            <app-vet-icon name="tabla" class="text-sm" />
             <span class="hidden sm:inline">Semana</span>
           </button>
           <button type="button" data-testid="agenda-view-month" (click)="cambiarVista('mes')"
@@ -48,7 +48,7 @@
             [class.shadow-sm]="vistaActual()==='mes'"
             [class.text-slate-400]="vistaActual()!=='mes'"
             class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
-            <i class="pi pi-calendar text-sm"></i>
+            <app-vet-icon name="calendario" class="text-sm" />
             <span class="hidden sm:inline">Mes</span>
           </button>
         </div>
@@ -57,7 +57,7 @@
           @if (activeCompanyId) {
             <button (click)="openNew()" data-tour="appointment-create"
               class="shrink-0 flex items-center gap-1.5 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-xl px-3 sm:px-4 py-2 text-sm transition-all active:scale-95">
-              <i class="pi pi-plus text-sm"></i>
+              <app-vet-icon name="mas" class="text-sm" />
               <span class="hidden sm:inline">Nueva Cita</span>
             </button>
           }
@@ -149,7 +149,7 @@
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4 lg:gap-3">
           <div class="flex min-h-[62px] items-center gap-3 rounded-xl border border-slate-200 bg-white px-2.5 py-2 lg:min-h-[76px] lg:gap-4 lg:px-4 lg:py-3">
             <div class="grid size-10 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600">
-              <i class="pi pi-calendar text-lg"></i>
+              <app-vet-icon name="calendario" class="text-lg" />
             </div>
             <div>
               <p class="text-xl font-extrabold text-slate-900 leading-none">{{ agendaCounters().programadas }}</p>
@@ -159,7 +159,7 @@
           </div>
           <div class="flex min-h-[62px] items-center gap-3 rounded-xl border border-slate-200 bg-white px-2.5 py-2 lg:min-h-[76px] lg:gap-4 lg:px-4 lg:py-3">
             <div class="grid size-10 shrink-0 place-items-center rounded-lg bg-amber-50 text-amber-600">
-              <i class="pi pi-clock text-lg"></i>
+              <app-vet-icon name="reloj" class="text-lg" />
             </div>
             <div>
               <p class="text-xl font-extrabold text-slate-900 leading-none">{{ agendaCounters().enProceso }}</p>
@@ -169,7 +169,7 @@
           </div>
           <div class="flex min-h-[62px] items-center gap-3 rounded-xl border border-slate-200 bg-white px-2.5 py-2 lg:min-h-[76px] lg:gap-4 lg:px-4 lg:py-3">
             <div class="grid size-10 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-600">
-              <i class="pi pi-check-circle text-lg"></i>
+              <app-vet-icon name="check-circulo" class="text-lg" />
             </div>
             <div>
               <p class="text-xl font-extrabold text-slate-900 leading-none">{{ agendaCounters().completadas }}</p>
@@ -179,7 +179,7 @@
           </div>
           <div class="flex min-h-[62px] items-center gap-3 rounded-xl border border-slate-200 bg-white px-2.5 py-2 lg:min-h-[76px] lg:gap-4 lg:px-4 lg:py-3">
             <div class="grid size-10 shrink-0 place-items-center rounded-lg bg-rose-50 text-rose-600">
-              <i class="pi pi-times-circle text-lg"></i>
+              <app-vet-icon name="cerrar-circulo" class="text-lg" />
             </div>
             <div>
               <p class="text-xl font-extrabold text-slate-900 leading-none">{{ agendaCounters().canceladas }}</p>
@@ -195,7 +195,7 @@
           class="bg-white border border-slate-200 rounded-xl px-3 sm:px-4 py-3 flex items-center justify-between gap-2 sm:gap-3">
           <button (click)="navegarCalendario(-1)"
             class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-blue-500 transition-all">
-            <i class="pi pi-chevron-left text-sm"></i>
+            <app-vet-icon name="chevron-izq" class="text-sm" />
           </button>
           <div class="flex items-center gap-3 relative" (click)="$event.stopPropagation()">
             <button type="button" (click)="toggleCalendarPicker()"
@@ -203,7 +203,7 @@
               [attr.aria-expanded]="showCalendarPicker()"
               class="flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-slate-800 capitalize text-center hover:text-blue-500 transition-colors">
               {{ tituloCalendario() }}
-              <i class="pi pi-chevron-down text-[9px] text-slate-400"></i>
+              <app-vet-icon name="chevron-abajo" class="text-[9px] text-slate-400" />
             </button>
             <button (click)="irAHoy()"
               class="text-xs font-bold text-blue-500 bg-blue-50 px-2.5 py-1 rounded-lg hover:bg-blue-500 hover:text-white transition-all">
@@ -219,12 +219,12 @@
                     <div class="flex items-center justify-between mb-2">
                       <button type="button" (click)="pickerYearPrev()"
                         class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 hover:text-blue-500 transition-colors">
-                        <i class="pi pi-chevron-left text-xs"></i>
+                        <app-vet-icon name="chevron-izq" class="text-xs" />
                       </button>
                       <span class="text-sm font-extrabold text-slate-800">{{ pickerYear() }}</span>
                       <button type="button" (click)="pickerYearNext()"
                         class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 hover:text-blue-500 transition-colors">
-                        <i class="pi pi-chevron-right text-xs"></i>
+                        <app-vet-icon name="chevron-der" class="text-xs" />
                       </button>
                     </div>
                     <div class="grid grid-cols-4 gap-1.5">
@@ -260,7 +260,7 @@
           </div>
           <button (click)="navegarCalendario(1)"
             class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-blue-500 transition-all">
-            <i class="pi pi-chevron-right text-sm"></i>
+            <app-vet-icon name="chevron-der" class="text-sm" />
           </button>
         </div>
       }
@@ -272,7 +272,7 @@
             @if (vistaActual() === 'lista') {
               <div class="flex flex-col gap-1.5">
                 <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                  <i class="pi pi-calendar text-[10px]"></i> Periodo
+                  <app-vet-icon name="calendario" class="text-[10px]" /> Periodo
                 </label>
                 <select [(ngModel)]="agendaPeriodo" (change)="onAgendaPeriodoChange()"
                   class="w-full h-10 bg-slate-50 border border-slate-200 rounded-xl px-3 text-sm font-semibold text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all">
@@ -310,7 +310,7 @@
                 @if (vistaActual() === 'dia') {
                   <div class="flex flex-col gap-1.5">
                     <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                      <i class="pi pi-calendar text-[10px]"></i> Fecha
+                      <app-vet-icon name="calendario" class="text-[10px]" /> Fecha
                     </label>
                     <input type="date" [(ngModel)]="filterFecha" (change)="onFilterFechaChange()"
                       class="w-full h-10 bg-slate-50 border border-slate-200 rounded-xl px-3 text-sm font-semibold text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all" />
@@ -318,13 +318,13 @@
                   }
                   <div class="flex flex-col gap-1.5">
                     <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                      <i class="pi pi-tag text-[10px]"></i> Estado
+                      <app-vet-icon name="etiqueta" class="text-[10px]" /> Estado
                     </label>
                     <div class="relative" (click)="$event.stopPropagation()">
                       <button type="button" (click)="showEstadoFilter.set(!showEstadoFilter())"
                         class="w-full h-10 text-left px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none flex justify-between items-center hover:border-slate-300 transition-all">
                         <span class="truncate">{{ getEstadoLabel() }}</span>
-                        <i class="pi pi-chevron-down text-[10px] text-slate-400"></i>
+                        <app-vet-icon name="chevron-abajo" class="text-[10px] text-slate-400" />
                       </button>
                       @if (showEstadoFilter()) {
                         <div
@@ -344,13 +344,13 @@
                   @if (canViewAllCitas()) {
                     <div class="flex flex-col gap-1.5">
                       <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                        <i class="pi pi-user text-[10px]"></i> Veterinario
+                        <app-vet-icon name="usuario" class="text-[10px]" /> Veterinario
                       </label>
                       <div class="relative" (click)="$event.stopPropagation()">
                         <button type="button" (click)="showVeterinarioFilter.set(!showVeterinarioFilter())"
                           class="w-full h-10 text-left px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none flex justify-between items-center hover:border-slate-300 transition-all">
                           <span class="truncate">{{ getVeterinarioFilterLabel() }}</span>
-                          <i class="pi pi-chevron-down text-[10px] text-slate-400"></i>
+                          <app-vet-icon name="chevron-abajo" class="text-[10px] text-slate-400" />
                         </button>
                         @if (showVeterinarioFilter()) {
                           <div
@@ -372,7 +372,7 @@
                     <div class="flex items-center gap-2">
                       <button type="button" (click)="limpiarFiltros()" [disabled]="!hasFiltrosActivos()" title="Limpiar filtros"
                         class="h-10 w-10 flex-shrink-0 flex items-center justify-center bg-white text-slate-400 hover:bg-slate-50 hover:text-blue-500 rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-slate-400">
-                        <i class="pi pi-filter-slash text-base"></i>
+                        <app-vet-icon name="filtro-quitar" class="text-base" />
                       </button>
                       <button (click)="refreshCurrentView()" [disabled]="vistaActual() === 'lista' && !!agendaRangoError()"
                         class="flex-1 h-10 flex items-center justify-center gap-2 bg-blue-500 text-white hover:bg-blue-600 text-sm font-semibold rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400">
@@ -430,13 +430,13 @@
                             <p-menu #citaMenuMobile [model]="citaActionItems(cita)" [popup]="true" appendTo="body"></p-menu>
                             <button type="button" (click)="citaMenuMobile.toggle($event)" pTooltip="Acciones" tooltipPosition="top"
                               class="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-all hover:bg-blue-50 hover:text-blue-500 active:scale-95">
-                              <i class="pi pi-ellipsis-h text-base"></i>
+                              <app-vet-icon name="puntos" class="text-base" />
                             </button>
                           </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 pl-[3.15rem] text-xs text-slate-500">
-                          <span class="inline-flex items-center gap-1"><i class="pi pi-user text-[10px]"></i>{{ cita.apoderadoNombre }}</span>
-                          <span class="inline-flex items-center gap-1"><i class="pi pi-heart text-[10px]"></i>{{ cita.veterinarioNombre || 'Sin asignar' }}</span>
+                          <span class="inline-flex items-center gap-1"><app-vet-icon name="usuario" class="text-[10px]" />{{ cita.apoderadoNombre }}</span>
+                          <span class="inline-flex items-center gap-1"><app-vet-icon name="huella" class="text-[10px]" />{{ cita.veterinarioNombre || 'Sin asignar' }}</span>
                           @if (cita.motivoCita) {
                             <span class="truncate text-slate-400">{{ cita.motivoCita }}</span>
                           }
@@ -483,7 +483,7 @@
                           <p-menu #citaMenu [model]="citaActionItems(cita)" [popup]="true" appendTo="body"></p-menu>
                           <button type="button" (click)="citaMenu.toggle($event)" pTooltip="Acciones" tooltipPosition="top"
                             class="inline-flex size-9 items-center justify-center rounded-lg text-slate-500 transition-all hover:bg-blue-50 hover:text-blue-500 active:scale-95">
-                            <i class="pi pi-ellipsis-h text-base"></i>
+                            <app-vet-icon name="puntos" class="text-base" />
                           </button>
                         </div>
                       </div>
@@ -494,7 +494,7 @@
                 @if (citasAgenda().length === 0) {
                   <div class="flex flex-col items-center gap-3 py-20 text-center">
                     <div class="flex size-14 items-center justify-center rounded-2xl bg-slate-100">
-                      <i class="pi pi-calendar text-2xl text-slate-300"></i>
+                      <app-vet-icon name="calendario" class="text-2xl text-slate-300" />
                     </div>
                     <p class="text-sm font-semibold text-slate-400">{{ agendaEmptyTitle() }}</p>
                     <p class="text-xs text-slate-300">Cambia el periodo o crea una nueva cita</p>
@@ -522,7 +522,7 @@
               <div class="agenda-calendar-shell bg-white border border-slate-200 rounded-xl p-3 sm:p-4">
                 @if (cargandoCal()) {
                   <div class="py-16 flex flex-col items-center gap-3 text-slate-400">
-                    <i class="pi pi-refresh pi-spin text-2xl"></i>
+                    <app-vet-icon name="actualizar" class="animate-spin motion-reduce:animate-none text-2xl" />
                     <span class="text-sm font-medium">Cargando agenda...</span>
                   </div>
                 }
@@ -545,13 +545,13 @@
                               <span [class]="'inline-flex items-center justify-center whitespace-nowrap rounded-full px-2 py-0.5 text-[9px] font-extrabold ' + estadoClass(cita.estado)">
                                 {{ estadoLabel(cita.estado) }}
                               </span>
-                              <i class="pi pi-chevron-right text-[10px] text-slate-300"></i>
+                              <app-vet-icon name="chevron-der" class="text-[10px] text-slate-300" />
                             </button>
                           }
                         </div>
                       } @else {
                         <div class="flex min-h-48 flex-col items-center justify-center gap-1.5 text-center">
-                          <i class="pi pi-calendar text-xl text-slate-300"></i>
+                          <app-vet-icon name="calendario" class="text-xl text-slate-300" />
                           <p class="text-sm font-bold text-slate-500">Sin citas para este día</p>
                           <p class="text-[11px] text-slate-400">Puedes elegir otra fecha o crear una nueva cita.</p>
                         </div>
@@ -570,7 +570,7 @@
                             </span>
                             <span class="flex min-w-0 items-center gap-2 text-[11px] font-semibold text-slate-500">
                               <span class="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] text-slate-500">
-                                <i class="pi pi-calendar"></i>
+                                <app-vet-icon name="calendario" />
                               </span>
                               <span class="truncate">
                                 {{ getCitasDia(dia).length
@@ -584,12 +584,12 @@
                           </button>
                         }
                         <div class="mt-1 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 border-t border-slate-200 px-3 pb-1 pt-3.5 text-slate-600">
-                          <span class="text-xs text-blue-500"><i class="pi pi-info-circle"></i></span>
+                          <span class="text-xs text-blue-500"><app-vet-icon name="info" /></span>
                           <span>
                             <strong class="block text-[11px] font-extrabold">Vista semanal</strong>
                             <small class="mt-1 block text-[9px] leading-snug text-slate-500">Selecciona un día para consultar y gestionar sus citas.</small>
                           </span>
-                          <i class="pi pi-calendar text-xl text-blue-300"></i>
+                          <app-vet-icon name="calendario" class="text-xl text-blue-300" />
                         </div>
                       </div>
                     }
@@ -628,7 +628,7 @@
                         [options]="calendarOptions" />
                     } @placeholder {
                       <div class="flex min-h-64 items-center justify-center gap-2 text-sm text-slate-400">
-                        <i class="pi pi-refresh pi-spin"></i>
+                        <app-vet-icon name="actualizar" class="animate-spin motion-reduce:animate-none" />
                         <span>Preparando calendario...</span>
                       </div>
                     }

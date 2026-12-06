@@ -10,11 +10,12 @@ import { EmpleadoService } from '../../../../core/services/empleado.service';
 import { HorarioEmpleadoResponse } from '../../../../models/response/horario-empleado-response';
 import { HasPermissionDirective } from '../../../../core/directives/has-permission.directive';
 import { toDateInputKey } from '../../../../core/utils/input-validation.util';
+import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-schedule-management',
   standalone: true,
-  imports: [
+  imports: [VetIconComponent, 
     CommonModule,
     ReactiveFormsModule,
     DatePicker,

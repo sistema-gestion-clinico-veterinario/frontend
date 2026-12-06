@@ -10,7 +10,7 @@
           <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-9 h-9 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0">
-                <i class="pi pi-calendar-plus text-blue-500 text-sm"></i>
+                <app-vet-icon name="calendario" class="text-blue-500 text-sm" />
               </div>
               <div class="min-w-0">
                 <h2 class="text-sm font-bold text-slate-800 leading-tight">
@@ -23,7 +23,7 @@
             </div>
             <button (click)="context().displayModal.set(false)" data-tour="appointment-modal-close"
               class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all shrink-0">
-              <i class="pi pi-times text-sm"></i>
+              <app-vet-icon name="cerrar" class="text-sm" />
             </button>
           </div>
           <div class="flex-1 overflow-y-auto">
@@ -45,7 +45,7 @@
                         (click)="context().showNuevoCliente.set(!context().showNuevoCliente()); context().showClienteSelector.set(false); context().showNuevaMascota.set(false)"
                         class="text-[10px] font-bold flex items-center gap-1 px-2 py-1 rounded-lg transition-all"
                         [class]="context().showNuevoCliente() ? 'bg-slate-100 text-slate-500 hover:bg-slate-200' : 'bg-blue-50 text-blue-500 hover:bg-blue-100'">
-                        <i [class]="context().showNuevoCliente() ? 'pi pi-times' : 'pi pi-plus'" class="text-[9px]"></i>
+                        <app-vet-icon [pi]="context().showNuevoCliente() ? 'pi pi-times' : 'pi pi-plus'" class="text-[9px]" />
                         {{ context().showNuevoCliente() ? 'Cancelar' : 'Nuevo cliente' }}
                       </button>
                     }
@@ -56,7 +56,7 @@
                       class="w-full h-10 text-left px-3 border rounded-xl text-xs outline-none flex justify-between items-center transition-all"
                       [class]="context().isEditing() || context().isReprogramando() ? 'bg-slate-50 border-slate-100 text-slate-400 cursor-not-allowed' : 'bg-white border-slate-200 hover:border-blue-500/50 cursor-pointer'">
                       <span class="truncate" [class]="context().selectedClienteId() ? 'text-slate-800 font-bold' : 'text-slate-400 font-medium'">{{ context().selectedClienteLabel() }}</span>
-                      <i class="pi pi-chevron-down text-[10px] text-slate-400 shrink-0 ml-2"></i>
+                      <app-vet-icon name="chevron-abajo" class="text-[10px] text-slate-400 shrink-0 ml-2" />
                     </button>
                     @if (context().showClienteSelector() && !context().isReprogramando()) {
                       <div
@@ -85,7 +85,7 @@
                       <div
                         class="border border-blue-200 rounded-xl p-4 space-y-3 bg-blue-50/30">
                         <p class="text-[10px] font-extrabold text-blue-500 uppercase tracking-wider flex items-center gap-1.5">
-                          <i class="pi pi-user-plus text-[10px]"></i> Datos del nuevo cliente
+                          <app-vet-icon name="usuario-mas" class="text-[10px]" /> Datos del nuevo cliente
                         </p>
                         <div class="grid grid-cols-2 gap-2.5">
                           <div class="flex flex-col gap-1">
@@ -146,12 +146,12 @@
                                         <button type="button" (click)="context().ncGenero.set('MASCULINO')"
                                           class="h-9 flex items-center justify-center gap-1.5 border rounded-lg text-xs font-bold transition-all"
                                           [class]="context().ncGenero() === 'MASCULINO' ? 'bg-blue-500 text-white border-blue-500' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'">
-                                          <i class="pi pi-mars text-[10px]"></i> Masculino
+                                          <app-vet-icon name="macho" class="text-[10px]" /> Masculino
                                         </button>
                                         <button type="button" (click)="context().ncGenero.set('FEMENINO')"
                                           class="h-9 flex items-center justify-center gap-1.5 border rounded-lg text-xs font-bold transition-all"
                                           [class]="context().ncGenero() === 'FEMENINO' ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'">
-                                          <i class="pi pi-venus text-[10px]"></i> Femenino
+                                          <app-vet-icon name="hembra" class="text-[10px]" /> Femenino
                                         </button>
                                       </div>
                                     </div>
@@ -169,10 +169,10 @@
                                     <button type="button" (click)="context().crearNuevoCliente()" [disabled]="context().savingNuevoCliente()"
                                       class="w-full h-9 flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold rounded-lg transition-all disabled:opacity-50">
                                       @if (context().savingNuevoCliente()) {
-                                        <i class="pi pi-spin pi-spinner text-xs"></i>
+                                        <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-xs" />
                                       }
                                       @if (!context().savingNuevoCliente()) {
-                                        <i class="pi pi-check text-xs"></i>
+                                        <app-vet-icon name="check" class="text-xs" />
                                       }
                                       {{ context().savingNuevoCliente() ? 'Registrando cliente...' : 'Crear y seleccionar cliente' }}
                                     </button>
@@ -195,7 +195,7 @@
                                         (click)="context().toggleNuevaMascota()"
                                         class="text-[10px] font-bold flex items-center gap-1 px-2 py-1 rounded-lg transition-all"
                                         [class]="context().showNuevaMascota() ? 'bg-slate-100 text-slate-500 hover:bg-slate-200' : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100'">
-                                        <i [class]="context().showNuevaMascota() ? 'pi pi-times' : 'pi pi-plus'" class="text-[9px]"></i>
+                                        <app-vet-icon [pi]="context().showNuevaMascota() ? 'pi pi-times' : 'pi pi-plus'" class="text-[9px]" />
                                         {{ context().showNuevaMascota() ? 'Cancelar' : 'Nueva mascota' }}
                                       </button>
                                     }
@@ -212,7 +212,7 @@
                                     class="w-full h-10 text-left px-3 border rounded-xl text-xs outline-none flex justify-between items-center transition-all"
                                     [class]="(context().isReprogramando() || !context().selectedClienteId()) ? 'bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed' : 'bg-white border-slate-200 hover:border-emerald-400/50 cursor-pointer'">
                                     <span class="truncate" [class]="context().citaForm.get('mascotaId')?.value ? 'text-slate-800 font-bold' : (context().selectedClienteId() ? 'text-slate-400 font-medium' : 'text-slate-300 font-medium')">{{ context().selectedMascotaLabel() }}</span>
-                                    <i class="pi pi-chevron-down text-[10px] text-slate-400 shrink-0 ml-2"></i>
+                                    <app-vet-icon name="chevron-abajo" class="text-[10px] text-slate-400 shrink-0 ml-2" />
                                   </button>
                                   @if (context().showMascotaSelector() && context().selectedClienteId() && !context().isReprogramando()) {
                                     <div
@@ -236,7 +236,7 @@
                                   <div
                                     class="border border-emerald-200 rounded-xl p-4 space-y-3 bg-emerald-50/30">
                                     <p class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
-                                      <i class="pi pi-heart-fill text-[10px]"></i> Datos de la nueva mascota
+                                      <app-vet-icon name="huella" class="text-[10px]" /> Datos de la nueva mascota
                                     </p>
                                     <div class="flex flex-col gap-1">
                                       <label class="text-[10px] font-semibold text-slate-500">Nombre <span class="text-rose-500">*</span></label>
@@ -280,7 +280,7 @@
                                             <button type="button" (click)="context().loadRazasAgenda()"
                                               class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-all flex-shrink-0"
                                               title="Recargar razas">
-                                              <i class="pi pi-refresh text-base"></i>
+                                              <app-vet-icon name="actualizar" class="text-base" />
                                             </button>
                                           </div>
                                         </div>
@@ -294,10 +294,10 @@
                                         <button type="button" (click)="context().crearNuevaMascota()" [disabled]="context().savingNuevaMascota()"
                                           class="w-full h-9 flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-lg transition-all disabled:opacity-50">
                                           @if (context().savingNuevaMascota()) {
-                                            <i class="pi pi-spin pi-spinner text-xs"></i>
+                                            <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-xs" />
                                           }
                                           @if (!context().savingNuevaMascota()) {
-                                            <i class="pi pi-check text-xs"></i>
+                                            <app-vet-icon name="check" class="text-xs" />
                                           }
                                           {{ context().savingNuevaMascota() ? 'Registrando mascota...' : 'Crear y seleccionar mascota' }}
                                         </button>
@@ -319,7 +319,7 @@
                                           class="w-full h-10 text-left px-3 border rounded-xl text-xs font-semibold outline-none flex justify-between items-center transition-all"
                                           [class]="context().isEditing() || context().isReprogramando() ? 'bg-slate-50 border-slate-100 text-slate-400 cursor-not-allowed' : 'bg-white border-slate-200 hover:border-slate-300 cursor-pointer'">
                                           <span class="truncate text-slate-600">{{ context().getServicioLabel() }}</span>
-                                          <i class="pi pi-chevron-down text-[10px] text-slate-400 shrink-0"></i>
+                                          <app-vet-icon name="chevron-abajo" class="text-[10px] text-slate-400 shrink-0" />
                                         </button>
                                         @if (context().showServicioSelector() && !context().isEditing() && !context().isReprogramando()) {
                                           <div
@@ -345,7 +345,7 @@
                                           class="w-full h-10 text-left px-3 border rounded-xl text-xs font-semibold outline-none flex justify-between items-center transition-all"
                                           [class]="context().isEditing() || !context().selectedServicioId() ? 'bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed' : 'bg-white border-slate-200 hover:border-slate-300 cursor-pointer'">
                                           <span class="truncate" [class.text-slate-600]="context().selectedServicioId() && !context().isEditing()" [class.text-slate-300]="!context().selectedServicioId() || context().isEditing()">{{ context().getVeterinarioLabel() }}</span>
-                                          <i class="pi pi-chevron-down text-[10px] text-slate-400 shrink-0"></i>
+                                          <app-vet-icon name="chevron-abajo" class="text-[10px] text-slate-400 shrink-0" />
                                         </button>
                                         @if (!context().selectedServicioId()) {
                                           <p class="text-[10px] text-slate-400 mt-0.5">Selecciona primero el servicio</p>
@@ -405,7 +405,7 @@
                                                 <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Horario del empleado</p>
                                                 <p class="text-xs font-bold text-slate-700 truncate">{{ context().getVeterinarioLabel() }}</p>
                                               </div>
-                                              <i class="pi pi-clock text-blue-500 text-sm"></i>
+                                              <app-vet-icon name="reloj" class="text-blue-500 text-sm" />
                                             </div>
                                             <p class="text-[9px] font-semibold text-slate-400 mb-2">Guia de dias y rangos para elegir fecha.</p>
                                             @if (context().horariosResumen().length > 0) {
@@ -421,7 +421,7 @@
                                                     </div>
                                                     <div class="mt-1 flex items-center justify-between gap-2">
                                                       <span class="flex items-center gap-1.5 text-[9px] font-semibold text-slate-400 min-w-0">
-                                                        <i class="pi pi-calendar text-[9px] shrink-0"></i>
+                                                        <app-vet-icon name="calendario" class="text-[9px] shrink-0" />
                                                         <span class="truncate">{{ horario.rangoFechas }}</span>
                                                       </span>
                                                       @if (horario.totalFechas > 1) {
@@ -455,25 +455,25 @@
                                           <label class="text-xs font-semibold text-slate-600 flex items-center gap-2">
                                             Horario disponible <span class="text-rose-500">*</span>
                                             @if (context().loadingSlots()) {
-                                              <i class="pi pi-spin pi-spinner text-xs text-blue-500"></i>
+                                              <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-xs text-blue-500" />
                                             }
                                           </label>
                                           @if (!context().citaForm.get('servicioId')?.value) {
                                             <div
                                               class="bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs text-slate-400 flex items-center gap-2">
-                                              <i class="pi pi-info-circle text-slate-300 shrink-0"></i> Selecciona servicio y empleado primero.
+                                              <app-vet-icon name="info" class="text-slate-300 shrink-0" /> Selecciona servicio y empleado primero.
                                             </div>
                                           }
                                           @if (context().citaForm.get('servicioId')?.value && !context().citaForm.get('veterinarioId')?.value) {
                                             <div
                                               class="bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs text-slate-400 flex items-center gap-2">
-                                              <i class="pi pi-user text-slate-300 shrink-0"></i> Selecciona el empleado responsable.
+                                              <app-vet-icon name="usuario" class="text-slate-300 shrink-0" /> Selecciona el empleado responsable.
                                             </div>
                                           }
                                           @if (context().citaForm.get('veterinarioId')?.value && context().citaForm.get('servicioId')?.value && !context().citaForm.get('fechaCita')?.value) {
                                             <div
                                               class="bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs text-slate-400 flex items-center gap-2">
-                                              <i class="pi pi-calendar text-slate-300 shrink-0"></i> Selecciona una fecha para ver disponibilidad.
+                                              <app-vet-icon name="calendario" class="text-slate-300 shrink-0" /> Selecciona una fecha para ver disponibilidad.
                                             </div>
                                           }
                                           @if (context().citaForm.get('veterinarioId')?.value && context().citaForm.get('servicioId')?.value && context().citaForm.get('fechaCita')?.value && !context().loadingSlots() && !context().citaForm.get('esEmergencia')?.value) {
@@ -493,12 +493,12 @@
                                                 <div
                                                   class="space-y-2">
                                                   <div class="bg-rose-50 border border-rose-200 p-3 rounded-xl text-rose-800 text-xs font-semibold flex items-start gap-2">
-                                                    <i class="pi pi-exclamation-triangle text-rose-500 mt-0.5 shrink-0"></i>
+                                                    <app-vet-icon name="alerta" class="text-rose-500 mt-0.5 shrink-0" />
                                                     <span>No hay horarios disponibles. Puedes agendar una cita de emergencia para este día.</span>
                                                   </div>
                                                   <button type="button" (click)="context().agendarEmergencia()"
                                                     class="w-full py-2.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer">
-                                                    <i class="pi pi-exclamation-triangle text-xs"></i>
+                                                    <app-vet-icon name="alerta" class="text-xs" />
                                                     Agendar como Emergencia
                                                   </button>
                                                 </div>
@@ -506,7 +506,7 @@
                                               @if (context().availableSlots().length === 0 && !context().canBookEmergency()) {
                                                 <div
                                                   class="bg-amber-50 border border-amber-200 p-3 rounded-xl text-amber-800 text-xs font-semibold flex items-start gap-2">
-                                                  <i class="pi pi-info-circle text-amber-500 mt-0.5 shrink-0"></i>
+                                                  <app-vet-icon name="info" class="text-amber-500 mt-0.5 shrink-0" />
                                                   <span>No hay horarios disponibles para este día. Si necesitas atención de emergencia, acude presencialmente a la clínica para solicitar una cita.</span>
                                                 </div>
                                               }
@@ -515,7 +515,7 @@
                                           @if (context().citaForm.get('veterinarioId')?.value && context().citaForm.get('servicioId')?.value && context().citaForm.get('fechaCita')?.value && context().citaForm.get('esEmergencia')?.value) {
                                             <div
                                               class="bg-amber-50 border border-amber-200 p-3 rounded-xl text-amber-800 text-xs font-semibold flex items-start gap-2">
-                                              <i class="pi pi-clock text-amber-500 mt-0.5 shrink-0"></i>
+                                              <app-vet-icon name="reloj" class="text-amber-500 mt-0.5 shrink-0" />
                                               <span>Atención de emergencia — inicio inmediato programado: <strong>{{ context().citaForm.get('horaCita')?.value }}</strong></span>
                                             </div>
                                           }
@@ -565,7 +565,7 @@
                                                 class="w-4 h-4 mt-0.5 accent-rose-600 shrink-0 cursor-pointer">
                                                 <div>
                                                   <p class="text-xs font-bold text-rose-800 flex items-center gap-2">
-                                                    <i class="pi pi-exclamation-triangle text-rose-500"></i> Emergencia Médica
+                                                    <app-vet-icon name="alerta" class="text-rose-500" /> Emergencia Médica
                                                   </p>
                                                   <p class="text-[10px] text-rose-500 mt-0.5 leading-relaxed">Omite las restricciones horarias del médico asignado.</p>
                                                 </div>
@@ -583,7 +583,7 @@
                                       <button type="submit" form="citaSidebarForm" [disabled]="context().loadingStore.isLoading()"
                                         class="flex-1 max-w-[260px] py-2.5 text-xs font-bold text-white bg-blue-500 hover:bg-blue-600 rounded-xl disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer">
                                         @if (context().loadingStore.isLoading()) {
-                                          <i class="pi pi-spin pi-spinner text-xs"></i>
+                                          <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-xs" />
                                         }
                                         {{ context().loadingStore.isLoading() ? 'Procesando...' : (context().isReprogramando() ? 'Confirmar Reprogramación' : (context().citaForm.get('id')?.value ? 'Guardar Cambios' : 'Confirmar Cita')) }}
                                       </button>

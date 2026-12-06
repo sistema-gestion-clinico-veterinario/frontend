@@ -5,12 +5,13 @@ import { CentroLegalPublico, DocumentoCentroLegal } from '../../../models/privac
 import { AudienciaAvisoPrivacidad } from '../../../types/privacy/audiencia-aviso-privacidad.type';
 import { CompanySlugContext } from '../../../core/services/company-slug-context.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-aviso-publico',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [DatePipe],
+  imports: [VetIconComponent, DatePipe],
   templateUrl: './aviso-publico.component.html',
   styleUrl: './aviso-publico.component.scss'
 })

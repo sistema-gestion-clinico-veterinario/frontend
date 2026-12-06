@@ -40,10 +40,11 @@ import { ClinicalTemplateField, ClinicalTemplateResponse } from '../../../models
 import { MotivoRecursoNoDisponible, RecursoNoDisponibleComponent, motivoDeError } from '../../../shared/components/recurso-no-disponible/recurso-no-disponible.component';
 
 import { memoPorObjeto } from '../../../core/utils/memo-por-objeto';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 @Component({
   selector: 'app-consulta-form',
   standalone: true,
-  imports: [
+  imports: [VetIconComponent, 
     RecursoNoDisponibleComponent,
     CommonModule,
     ReactiveFormsModule,

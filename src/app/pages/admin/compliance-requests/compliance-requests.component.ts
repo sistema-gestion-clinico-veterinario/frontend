@@ -7,11 +7,12 @@ import { CompanyComplianceService } from '../../../core/services/company-complia
 import { CompanyService } from '../../../core/services/company.service';
 import { PendientesPrivacidadService } from '../../../core/services/pendientes-privacidad.service';
 import { ConfiguracionCumplimiento, ControlCumplimiento, EstadoSolicitudCambioCumplimiento, SolicitudCambioCumplimiento } from '../../../models/privacy/company-compliance.model';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-compliance-requests',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ToastModule],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule, ToastModule],
   providers: [MessageService],
   templateUrl: './compliance-requests.component.html'
 })

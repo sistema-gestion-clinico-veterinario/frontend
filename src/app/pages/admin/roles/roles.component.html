@@ -60,14 +60,14 @@
     <div>
       <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div class="flex items-center gap-3">
-          <i class="pi pi-lock text-blue-500 text-3xl shrink-0"></i>
+          <app-vet-icon name="candado" class="text-blue-500 text-3xl shrink-0" />
           <div>
             <p class="text-[11px] font-bold uppercase tracking-[.14em] text-blue-500">Sistema</p>
             <h1 class="text-xl font-extrabold leading-tight tracking-tight text-slate-900">Gestión de Roles</h1>
             <p class="mt-1 text-sm text-slate-400 font-medium hidden sm:block">Administra los roles del sistema y de empresa</p>
             @if (!isSuperAdmin() || activeCompanyId) {
               <a [routerLink]="['/admin/roles/revision-accesos']" class="mt-1 inline-flex items-center gap-1 text-xs font-bold text-blue-500 hover:underline">
-                <i class="pi pi-verified text-[10px]"></i>Revisión de accesos privilegiados
+                <app-vet-icon name="escudo" class="text-[10px]" />Revisión de accesos privilegiados
               </a>
             }
           </div>
@@ -79,7 +79,7 @@
               [class.text-slate-800]="activeSection() === 'empresa'"
               [class.text-slate-500]="activeSection() !== 'empresa'"
               class="min-w-0 rounded-lg px-2 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm">
-              <i class="pi pi-building text-xs mr-1.5"></i>
+              <app-vet-icon name="clinica" class="text-xs mr-1.5" />
               Roles de Empresa
             </button>
             <button (click)="setSection('sistema')"
@@ -87,7 +87,7 @@
               [class.text-slate-800]="activeSection() === 'sistema'"
               [class.text-slate-500]="activeSection() !== 'sistema'"
               class="min-w-0 rounded-lg px-2 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm">
-              <i class="pi pi-server text-xs mr-1.5"></i>
+              <app-vet-icon name="pulso" class="text-xs mr-1.5" />
               Roles del Sistema
             </button>
           </div>
@@ -109,7 +109,7 @@
                   <button *appHasPermission="'VISTA_ROLES:escribir'" (click)="openCreateModal()"
                     title="Crear Nuevo Rol"
                     class="w-6 h-6 rounded bg-blue-50 text-blue-500 hover:bg-blue-100 transition-colors flex items-center justify-center shrink-0 active:scale-95">
-                    <i class="pi pi-plus text-xs"></i>
+                    <app-vet-icon name="mas" class="text-xs" />
                   </button>
                 }
               </div>
@@ -125,7 +125,7 @@
                     class="w-full text-left px-4 py-2.5 hover:bg-slate-50 transition-colors">
                     <div class="flex items-center gap-2">
                       <div class="w-6 h-6 rounded bg-blue-100 flex items-center justify-center shrink-0">
-                        <i class="pi pi-shield text-[10px] text-blue-500"></i>
+                        <app-vet-icon name="escudo" class="text-[10px] text-blue-500" />
                       </div>
                       <p [class.text-blue-500]="selectedRole()?.id === role.id"
                         [class.font-semibold]="selectedRole()?.id === role.id"
@@ -138,7 +138,7 @@
                 }
                 @if (companyRoles().length === 0) {
                   <div class="px-4 py-8 text-center">
-                    <i class="pi pi-heart text-3xl text-slate-200 block mb-3"></i>
+                    <app-vet-icon name="huella" class="text-3xl text-slate-200 block mb-3" />
                     <p class="text-xs text-slate-400">No hay roles configurados</p>
                   </div>
                 }
@@ -155,7 +155,7 @@
                     class="w-full text-left px-4 py-2.5 hover:bg-slate-50 transition-colors">
                     <div class="flex items-center gap-2">
                       <div class="w-6 h-6 rounded bg-purple-100 flex items-center justify-center shrink-0">
-                        <i class="pi pi-shield text-[10px] text-purple-600"></i>
+                        <app-vet-icon name="escudo" class="text-[10px] text-purple-600" />
                       </div>
                       <p [class.text-blue-500]="selectedRole()?.id === role.id"
                         [class.font-semibold]="selectedRole()?.id === role.id"
@@ -168,7 +168,7 @@
                 }
                 @if (systemRoles().length === 0) {
                   <div class="px-4 py-8 text-center">
-                    <i class="pi pi-heart text-3xl text-slate-200 block mb-3"></i>
+                    <app-vet-icon name="huella" class="text-3xl text-slate-200 block mb-3" />
                     <p class="text-xs text-slate-400">No hay roles del sistema</p>
                   </div>
                 }
@@ -190,14 +190,14 @@
                     <button *appHasPermission="'VISTA_ROLES:escribir'"
                       (click)="openDuplicateModal(selectedRole()!)"
                       class="min-w-0 flex-1 px-3 py-2 text-xs font-semibold rounded-lg border border-blue-200 text-blue-600 hover:bg-blue-50 transition-colors sm:flex-none sm:py-1.5">
-                      <i class="pi pi-copy mr-1"></i>Duplicar
+                      <app-vet-icon name="copiar" class="mr-1" />Duplicar
                     </button>
                   }
                   @if (canRenameRole(selectedRole()) && !isEditingName()) {
                     <button *appHasPermission="'VISTA_ROLES:modificar'"
                       (click)="startEditName()"
                       class="min-w-0 flex-1 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors sm:flex-none sm:py-1.5">
-                      <i class="pi pi-pencil mr-1"></i>Renombrar
+                      <app-vet-icon name="lapiz" class="mr-1" />Renombrar
                     </button>
                   }
                   @if (canToggleRole(selectedRole())) {
@@ -218,7 +218,7 @@
                     <button *appHasPermission="'VISTA_ROLES:eliminar'"
                       (click)="deleteRole(selectedRole()!)"
                       class="min-w-0 flex-1 px-3 py-2 text-xs font-semibold rounded-lg bg-rose-50 border border-rose-100 text-rose-600 hover:bg-rose-100 transition-colors sm:flex-none sm:py-1.5">
-                      <i class="pi pi-trash mr-1"></i>Eliminar
+                      <app-vet-icon name="papelera" class="mr-1" />Eliminar
                     </button>
                   }
                 </div>
@@ -274,7 +274,7 @@
                 }
                 <!-- Info del rol -->
                 <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
-                  <i class="pi pi-tag text-slate-400 text-sm"></i>
+                  <app-vet-icon name="etiqueta" class="text-slate-400 text-sm" />
                   <div>
                     <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Identificador interno</p>
                     <p class="mt-0.5 break-all font-mono text-sm text-slate-700">{{ selectedRole()!.name }}</p>
@@ -282,7 +282,7 @@
                 </div>
                 @if (selectedRole()!.descripcion) {
                   <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
-                    <i class="pi pi-info-circle text-slate-400 text-sm"></i>
+                    <app-vet-icon name="info" class="text-slate-400 text-sm" />
                     <div>
                       <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Descripción</p>
                       <p class="text-sm text-slate-700 mt-0.5">{{ selectedRole()!.descripcion }}</p>
@@ -312,7 +312,7 @@
                           <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Permisos por funcionalidad</p>
                           @if (isSuperAdmin()) {
                             <a [routerLink]="['/admin/ventanas']" class="text-xs text-blue-500 font-bold hover:underline flex items-center gap-1">
-                              <i class="pi pi-cog text-[10px]"></i>Administrar navegación global
+                              <app-vet-icon name="engranaje" class="text-[10px]" />Administrar navegación global
                             </a>
                           }
                         </div>
@@ -333,7 +333,7 @@
                           [title]="!canConfigureRole(selectedRole()) ? 'Este rol no admite cambios de permisos' : ''"
                           (click)="savePermisos()"
                           class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                          <i class="pi pi-save mr-1"></i>Guardar permisos
+                          <app-vet-icon name="guardar" class="mr-1" />Guardar permisos
                         </button>
                       </div>
                     }
@@ -341,14 +341,14 @@
                     @if (!selectedRole()?.activo) {
                       <div class="mt-2">
                         <p class="text-xs text-rose-600 font-semibold flex items-center gap-1">
-                          <i class="pi pi-exclamation-triangle"></i>Este rol está inactivo. Debes activarlo para asignar permisos.
+                          <app-vet-icon name="alerta" />Este rol está inactivo. Debes activarlo para asignar permisos.
                         </p>
                       </div>
                     }
                   </div>
                   @if (loadingPermisos()) {
                     <div class="flex items-center justify-center py-8">
-                      <i class="pi pi-spinner pi-spin text-slate-400 text-xl"></i>
+                      <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-slate-400 text-xl" />
                     </div>
                   }
                   @if (!loadingPermisos()) {
@@ -407,7 +407,7 @@
                                 <div class="pl-8 pb-2.5 pr-4 flex flex-wrap gap-1 bg-slate-50/50">
                                   @for (vis of grupo.vistas; track vis) {
                                     <span class="text-[9px] bg-white text-slate-500 font-mono px-1.5 py-0.5 rounded border border-slate-200/50">
-                                      <i class="pi pi-link text-[8px] mr-0.5 text-slate-400"></i>{{ vis.nombre }}: <span class="text-blue-500">{{ vis.ruta }}</span>
+                                      <app-vet-icon name="enlace" class="text-[8px] mr-0.5 text-slate-400" />{{ vis.nombre }}: <span class="text-blue-500">{{ vis.ruta }}</span>
                                     </span>
                                   }
                                 </div>
@@ -440,7 +440,7 @@
                                 <div class="pl-12 pb-2.5 pr-4 flex flex-wrap gap-1 bg-slate-50/30">
                                   @for (vis of v.vistas; track vis) {
                                     <span class="text-[9px] bg-white text-slate-500 font-mono px-1.5 py-0.5 rounded border border-slate-200/50">
-                                      <i class="pi pi-link text-[8px] mr-0.5 text-slate-400"></i>{{ vis.nombre }}: <span class="text-blue-500">{{ vis.ruta }}</span>
+                                      <app-vet-icon name="enlace" class="text-[8px] mr-0.5 text-slate-400" />{{ vis.nombre }}: <span class="text-blue-500">{{ vis.ruta }}</span>
                                     </span>
                                   }
                                 </div>
@@ -457,7 +457,7 @@
           } @else {
             <div class="bg-white border border-slate-200 rounded-xl p-10 flex flex-col items-center justify-center text-center h-full min-h-[300px]">
               <div class="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mb-4">
-                <i class="pi pi-shield text-2xl text-slate-300"></i>
+                <app-vet-icon name="escudo" class="text-2xl text-slate-300" />
               </div>
               <p class="text-sm font-semibold text-slate-400">Selecciona un rol</p>
               <p class="text-xs text-slate-300 mt-1">para ver su configuración</p>
@@ -554,7 +554,7 @@
       <header class="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
         <div class="flex min-w-0 items-start gap-3">
           <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-            <i class="pi pi-copy"></i>
+            <app-vet-icon name="copiar" />
           </span>
           <div class="min-w-0">
             <h3 id="duplicate-role-title" class="text-base font-bold text-slate-900">Duplicar rol</h3>
@@ -565,7 +565,7 @@
         </div>
         <button type="button" (click)="closeDuplicateModal()" [disabled]="duplicatingRole()"
           aria-label="Cerrar" class="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-50">
-          <i class="pi pi-times"></i>
+          <app-vet-icon name="cerrar" />
         </button>
       </header>
 
@@ -597,7 +597,7 @@
           <dt class="text-slate-400">Ámbito</dt>
           <dd class="font-semibold text-slate-700">{{ roleToDuplicate()!.scope === 'CLIENT' ? 'Clientes / apoderados' : 'Personal de la empresa' }}</dd>
           <dt class="text-slate-400">Personas asignadas</dt>
-          <dd class="flex items-center gap-1.5 font-semibold text-slate-700"><i class="pi pi-check text-emerald-500"></i>No se copiarán</dd>
+          <dd class="flex items-center gap-1.5 font-semibold text-slate-700"><app-vet-icon name="check" class="text-emerald-500" />No se copiarán</dd>
         </dl>
       </div>
 

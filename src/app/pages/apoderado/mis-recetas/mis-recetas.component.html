@@ -5,14 +5,14 @@
     <div class="bg-white border border-slate-200 rounded-xl mb-6 overflow-hidden">
       <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 px-4 sm:px-6 py-5 border-b border-slate-100">
         <div class="flex items-center gap-3">
-          <i class="pi pi-file-edit text-blue-500 text-xl"></i>
+          <app-vet-icon name="receta" class="text-blue-500 text-xl" />
           <div>
             <h1 class="text-[22px] font-bold text-[#0f172a] tracking-tight leading-tight mb-0.5">Mis Recetas</h1>
             <p class="text-[13px] text-slate-500 font-medium">Prescripciones emitidas en las atenciones de tus mascotas</p>
           </div>
         </div>
         <div class="relative w-full md:w-80">
-          <i class="pi pi-search text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none"></i>
+          <app-vet-icon name="buscar" class="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none" />
           <input
             type="text"
             placeholder="Buscar por mascota, medicamento o HC..."
@@ -45,7 +45,7 @@
             <div
               class="bg-white border border-slate-200 rounded-xl p-8 sm:p-16 flex flex-col items-center justify-center text-center">
               <div class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mb-5 border border-[#e2eaf2]">
-                <i class="pi pi-file-edit text-2xl text-blue-500 opacity-40"></i>
+                <app-vet-icon name="receta" class="text-2xl text-blue-500 opacity-40" />
               </div>
               <h3 class="text-base font-bold text-slate-700 mb-2">Sin recetas emitidas</h3>
               <p class="text-[13px] text-slate-500 max-w-xs font-medium">
@@ -91,7 +91,7 @@
                   <div class="flex md:justify-end">
                     <button type="button"
                       class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-200 bg-white text-slate-400 hover:border-blue-500/40 hover:text-blue-500 hover:bg-blue-50 transition-all">
-                      <i class="pi pi-eye text-sm"></i>
+                      <app-vet-icon name="ojo" class="text-sm" />
                     </button>
                   </div>
                 </div>
@@ -106,7 +106,7 @@
             <div class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex items-center justify-between">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-500 border border-blue-200 flex items-center justify-center">
-                  <i class="pi pi-file-edit text-sm"></i>
+                  <app-vet-icon name="receta" class="text-sm" />
                 </div>
                 <div>
                   <p class="text-sm font-bold text-slate-800 leading-tight">{{ selectedReceta()!.medicamento }}</p>

@@ -21,6 +21,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { LegalService } from '../../core/services/legal.service';
 import { LegalAcceptanceDTO } from '../../models/legal/legal.model';
 import { PendientesPrivacidadService } from '../../core/services/pendientes-privacidad.service';
+import { VetIlustracionComponent } from '../../shared/components/vet-ilustracion/vet-ilustracion.component';
 import { CloseAccountCardComponent } from './close-account/close-account-card.component';
 import { CancelarDatosCardComponent } from './cancelar-datos/cancelar-datos-card.component';
 import { DocumentoLegalComponent } from '../../shared/components/documento-legal/documento-legal.component';
@@ -33,6 +34,7 @@ import { AvisoPublico, ConsentimientoEstado } from '../../models/privacy/privaci
 import { CompanyComplianceService } from '../../core/services/company-compliance.service';
 import { ThemePreference, ThemeService } from '../../core/services/theme.service';
 import { ControlModoAhorroComponent } from '../../shared/components/control-modo-ahorro/control-modo-ahorro.component';
+import { VetIconComponent } from '../../shared/components/vet-icon/vet-icon.component';
 
 interface HorarioResumen {
   diaSemana: string;
@@ -53,7 +55,7 @@ const DIAS_SEMANA_ORDEN = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ToastModule, DialogModule, SkeletonModule, InputFilterDirective, CloseAccountCardComponent, CancelarDatosCardComponent, DocumentoLegalComponent, ControlModoAhorroComponent],
+  imports: [VetIconComponent, VetIlustracionComponent, CommonModule, ReactiveFormsModule, RouterLink, ToastModule, DialogModule, SkeletonModule, InputFilterDirective, CloseAccountCardComponent, CancelarDatosCardComponent, DocumentoLegalComponent, ControlModoAhorroComponent],
   providers: [MessageService],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
@@ -394,6 +396,14 @@ export class ProfileComponent implements OnInit, OnDestroy {
   get roleLabel(): string {
     const roles = this.profile()?.roles ?? [];
     return roles.map(role => role.replace(/^ROLE_/, '').replaceAll('_', ' ')).join(', ');
+  }
+
+  get roleIcon(): string {
+    const rol = this.roleLabel.toUpperCase();
+    if (rol.includes('VETERINARIO')) return 'estetoscopio';
+    if (rol.includes('ADMIN')) return 'escudo';
+    if (rol.includes('APODERADO') || rol.includes('PROPIETARIO')) return 'huella';
+    return 'usuario';
   }
 
   get userInitials(): string {

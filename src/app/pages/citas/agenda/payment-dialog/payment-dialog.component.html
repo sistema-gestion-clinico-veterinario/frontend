@@ -8,7 +8,7 @@
                                         </div>
                                         <button (click)="closed.emit()"
                                           class="w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
-                                          <i class="pi pi-times text-sm"></i>
+                                          <app-vet-icon name="cerrar" class="text-sm" />
                                         </button>
                                       </div>
                                       <div class="px-5 py-4 space-y-4 overflow-y-auto">
@@ -54,12 +54,12 @@
                                             <button (click)="methodChanged.emit('EFECTIVO')"
                                               [class]="method() === 'EFECTIVO' ? 'border-blue-500 bg-blue-50 text-blue-500' : 'border-slate-200 text-slate-600 hover:border-slate-300'"
                                               class="flex items-center justify-center gap-2 py-2.5 border rounded-lg text-sm font-semibold transition-colors">
-                                              <i class="pi pi-money-bill text-sm"></i> Efectivo
+                                              <app-vet-icon name="dinero" class="text-sm" /> Efectivo
                                             </button>
                                             <button (click)="methodChanged.emit('YAPE')"
                                               [class]="method() === 'YAPE' ? 'border-purple-500 bg-purple-50 text-purple-700' : 'border-slate-200 text-slate-600 hover:border-slate-300'"
                                               class="flex items-center justify-center gap-2 py-2.5 border rounded-lg text-sm font-semibold transition-colors">
-                                              <i class="pi pi-mobile text-sm"></i> Yape
+                                              <app-vet-icon name="movil" class="text-sm" /> Yape
                                             </button>
                                           </div>
                                         </div>
@@ -97,7 +97,7 @@
                                                 <div
                                                   class="flex items-center justify-between px-3 py-2.5 border border-slate-200 rounded-lg">
                                                   <div class="flex items-center gap-2 text-slate-600">
-                                                    <i class="pi pi-check-circle text-emerald-600"></i>
+                                                    <app-vet-icon name="check-circulo" class="text-emerald-600" />
                                                     <span class="text-sm font-semibold">Vuelto</span>
                                                   </div>
                                                   <span class="text-base font-bold text-slate-900">S/ {{ change() | number:'1.2-2' }}</span>
@@ -107,7 +107,7 @@
                                                 <div
                                                   class="flex items-center justify-between px-3 py-2.5 border border-slate-200 rounded-lg">
                                                   <div class="flex items-center gap-2 text-slate-600">
-                                                    <i class="pi pi-clock text-amber-600"></i>
+                                                    <app-vet-icon name="reloj" class="text-amber-600" />
                                                     <span class="text-sm font-semibold">Saldo pendiente</span>
                                                   </div>
                                                   <span class="text-base font-bold text-slate-900">S/ {{ outstandingBalance() | number:'1.2-2' }}</span>
@@ -116,7 +116,7 @@
                                               @if (!validPayment()) {
                                                 <div
                                                   class="flex items-start gap-2.5 px-4 py-3 bg-rose-50 border border-rose-200 rounded-xl">
-                                                  <i class="pi pi-exclamation-triangle text-rose-500 shrink-0 mt-0.5"></i>
+                                                  <app-vet-icon name="alerta" class="text-rose-500 shrink-0 mt-0.5" />
                                                   <p class="text-xs font-bold text-rose-600">
                                                     Ingrese el monto recibido.
                                                   </p>
@@ -173,7 +173,7 @@
           (method() === 'YAPE' && (phone().length !== 9 || otp().length !== 6 || !email().trim()))"
                                                   class="min-w-40 px-5 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors">
                                                   @if (processing()) {
-                                                    <i class="pi pi-spin pi-spinner"></i>
+                                                    <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none" />
                                                   }
                                                   @if (processing()) {
                                                     <span>Procesando...</span>

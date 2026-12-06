@@ -12,11 +12,12 @@ import { AuthStore } from '../../../store/auth.store';
 import { PrescripcionResponse } from '../../../models/response/prescripcion-response';
 import { normalizeText } from '../../../core/utils/normalize-text.util';
 import { hasMeaningfulText, isDateRangeValid } from '../../../core/utils/input-validation.util';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-lista-recetas',
   standalone: true,
-  imports: [
+  imports: [VetIconComponent, 
     CommonModule,
     TableModule,
     ButtonModule,

@@ -8,7 +8,7 @@
       <button type="button" (click)="closed.emit()" [disabled]="submitting()"
         class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
         title="Cerrar">
-        <i class="pi pi-times text-xs"></i>
+        <app-vet-icon name="cerrar" class="text-xs" />
       </button>
     </div>
 
@@ -30,7 +30,7 @@
 
       @if (errorMsg()) {
         <div class="flex items-center gap-2 bg-rose-50 text-rose-600 text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-rose-100">
-          <i class="pi pi-exclamation-circle text-sm shrink-0"></i>
+          <app-vet-icon name="alerta-circulo" class="text-sm shrink-0" />
           <span>{{ errorMsg() }}</span>
         </div>
       }
@@ -78,7 +78,7 @@
         <button type="submit" [disabled]="submitting() || form.invalid"
           class="flex-1 bg-blue-500 hover:bg-blue-600 disabled:opacity-60 text-white font-semibold py-2.5 rounded-lg text-sm transition-colors flex items-center justify-center gap-2">
           @if (submitting()) {
-            <i class="pi pi-spin pi-spinner text-xs"></i>
+            <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-xs" />
           }
           {{ submitting() ? 'Enviando...' : pending ? 'Corregir correo' : 'Enviar confirmación' }}
         </button>

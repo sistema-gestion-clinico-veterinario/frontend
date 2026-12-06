@@ -8,7 +8,7 @@
 
     <div class="flex flex-col min-w-0">
       <h1 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-        <i class="pi pi-calendar-plus text-blue-500 flex-shrink-0"></i>
+        <app-vet-icon name="calendario" class="text-blue-500 flex-shrink-0" />
         <span class="truncate">Mi Horario</span>
       </h1>
       <p class="text-xs text-slate-500 font-medium mt-0.5">Gestión de horarios y disponibilidad personal</p>
@@ -49,7 +49,7 @@
         <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Período</label>
         <div class="flex items-center bg-slate-50 rounded-lg border border-slate-200 h-9 overflow-hidden">
           <button (click)="prev()" class="px-2 h-full text-slate-500 hover:bg-white hover:text-blue-500 flex-shrink-0 transition-colors">
-            <i class="pi pi-chevron-left text-[10px]"></i>
+            <app-vet-icon name="chevron-izq" class="text-[10px]" />
           </button>
           @if (viewMode === 'month') {
             <span class="flex-1 px-1 text-[10px] font-bold text-slate-700 uppercase tracking-wider text-center truncate">
@@ -67,7 +67,7 @@
             </span>
           }
           <button (click)="next()" class="px-2 h-full text-slate-500 hover:bg-white hover:text-blue-500 flex-shrink-0 transition-colors">
-            <i class="pi pi-chevron-right text-[10px]"></i>
+            <app-vet-icon name="chevron-der" class="text-[10px]" />
           </button>
         </div>
       </div>
@@ -79,7 +79,7 @@
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
     <div class="bg-white border border-slate-200 p-3 rounded-2xl flex items-center gap-3">
       <div class="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center text-blue-500 flex-shrink-0">
-        <i class="pi pi-clock text-base"></i>
+        <app-vet-icon name="reloj" class="text-base" />
       </div>
       <div class="min-w-0">
         <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-tight truncate">Turnos Totales</p>
@@ -91,17 +91,17 @@
         <button (click)="exportPdf()"
           class="flex items-center gap-1.5 bg-white text-rose-600 text-[10px] font-bold px-3 h-8 rounded-lg border border-rose-100 hover:bg-rose-50 transition-all"
           title="Exportar horario en PDF">
-          <i class="pi pi-file-pdf text-[13px]"></i>
+          <app-vet-icon name="documento" class="text-[13px]" />
           <span class="hidden md:inline">PDF</span>
         </button>
         <button (click)="exportExcel()"
           class="flex items-center gap-1.5 bg-white text-emerald-600 text-[10px] font-bold px-3 h-8 rounded-lg border border-emerald-100 hover:bg-emerald-50 transition-all"
           title="Exportar horario en Excel">
-          <i class="pi pi-file-excel text-[13px]"></i>
+          <app-vet-icon name="tabla" class="text-[13px]" />
           <span class="hidden md:inline">EXCEL</span>
         </button>
         <button (click)="goToToday()" class="flex items-center gap-1.5 bg-slate-50 text-slate-700 text-[10px] font-bold px-3 h-8 rounded-lg border border-slate-200 hover:bg-white transition-all">
-          <i class="pi pi-calendar text-[10px]"></i>
+          <app-vet-icon name="calendario" class="text-[10px]" />
           Ir a Hoy
         </button>
       </div>
@@ -158,7 +158,7 @@
               <span
                 class="absolute bottom-2 left-1/2 hidden h-5 min-w-7 -translate-x-1/2 items-center justify-center gap-1 rounded border border-blue-200 bg-white px-1 text-[9px] font-extrabold text-blue-500 max-[640px]:inline-flex"
                 [attr.aria-label]="item.shifts.length + (item.shifts.length === 1 ? ' turno' : ' turnos')">
-                <i class="pi pi-clock text-[8px]" aria-hidden="true"></i>
+                <app-vet-icon name="reloj" class="text-[8px]" aria-hidden="true" />
                 {{ item.shifts.length }}
               </span>
             }
@@ -168,7 +168,7 @@
                 <div
                   class="flex items-center justify-between px-2 py-1.5 rounded-md border border-slate-200 bg-slate-50/50">
                   <div class="flex items-center gap-1.5 min-w-0">
-                    <i class="pi pi-clock text-[8px] text-blue-500"></i>
+                    <app-vet-icon name="reloj" class="text-[8px] text-blue-500" />
                     <span class="text-[9px] font-bold text-slate-700 truncate">
                       {{ shift.horaInicio | slice:0:5 }} – {{ shift.horaFin | slice:0:5 }}
                     </span>
@@ -178,7 +178,7 @@
               @if (!item.shifts?.length && !item.otherMonth && viewMode !== 'month') {
                 <div
                   class="flex flex-col items-center justify-center pt-8 opacity-20">
-                  <i class="pi pi-calendar-minus text-lg"></i>
+                  <app-vet-icon name="calendario" class="text-lg" />
                   <p class="text-[9px] font-bold mt-1 uppercase tracking-tighter">Libre</p>
                 </div>
               }
@@ -210,7 +210,7 @@
         @if (calendarDays[0]?.shifts.length === 0) {
           <div class="text-center py-10">
             <div class="w-16 h-16 bg-white border border-slate-200 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm">
-              <i class="pi pi-calendar-minus text-xl text-slate-400"></i>
+              <app-vet-icon name="calendario" class="text-xl text-slate-400" />
             </div>
             <p class="text-slate-500 font-bold text-sm">Libre</p>
             <p class="text-slate-400 text-xs">No tienes turnos asignados para este día.</p>
@@ -226,7 +226,7 @@
                 <div class="p-4 flex items-center justify-between">
                   <div class="flex items-center gap-4">
                     <div class="w-10 h-10 bg-indigo-50 border border-indigo-100 rounded-lg flex items-center justify-center text-blue-500">
-                      <i class="pi pi-clock text-base"></i>
+                      <app-vet-icon name="reloj" class="text-base" />
                     </div>
                     <div>
                       <p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mb-0.5">Horario</p>
@@ -268,7 +268,7 @@
           <button type="button" (click)="closeDayDetails()"
             class="flex h-8 w-8 flex-none items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600"
             aria-label="Cerrar detalle del horario">
-            <i class="pi pi-times"></i>
+            <app-vet-icon name="cerrar" />
           </button>
         </header>
         <div class="grid overflow-y-auto">
@@ -276,7 +276,7 @@
             <article
               class="grid grid-cols-2 gap-3 border-b border-slate-100 px-4 py-4 last:border-b-0 md:px-5">
               <div class="col-span-2 flex items-center gap-2 text-sm font-extrabold text-slate-800">
-                <i class="pi pi-clock text-xs text-blue-500" aria-hidden="true"></i>
+                <app-vet-icon name="reloj" class="text-xs text-blue-500" aria-hidden="true" />
                 <span>{{ shift.horaInicio | slice:0:5 }} – {{ shift.horaFin | slice:0:5 }}</span>
               </div>
               <div>

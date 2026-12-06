@@ -5,12 +5,13 @@ import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { ApoderadoService } from '../../../core/services/apoderado.service';
 import { PrescripcionResponse } from '../../../models/response/prescripcion-response';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-mis-recetas',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, FormsModule, ToastModule],
+  imports: [VetIconComponent, CommonModule, FormsModule, ToastModule],
   providers: [MessageService],
   templateUrl: './mis-recetas.component.html'
 })

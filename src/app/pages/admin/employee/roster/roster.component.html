@@ -8,7 +8,7 @@
 
     <div class="flex items-start justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <i class="pi pi-calendar-plus shrink-0 text-3xl text-blue-500"></i>
+        <app-vet-icon name="calendario" class="shrink-0 text-3xl text-blue-500" />
         <div class="min-w-0">
           <p class="text-[11px] font-bold uppercase tracking-[.14em] text-blue-500">Personal</p>
           <h1 class="truncate text-xl font-extrabold leading-tight tracking-tight text-slate-900">Cuadrante de Turnos</h1>
@@ -22,7 +22,7 @@
             <button (click)="copyLastWeek()"
               class="flex items-center gap-1.5 bg-slate-50 text-slate-700 text-xs font-semibold px-3 h-9 rounded-lg border border-slate-200 hover:bg-white"
               title="Clonar semana anterior">
-              <i class="pi pi-copy text-[11px]"></i>
+              <app-vet-icon name="copiar" class="text-[11px]" />
               <span class="roster-action-text">Clonar</span>
             </button>
           }
@@ -30,7 +30,7 @@
             <button (click)="openCloneDayDialog()"
               class="flex items-center gap-1.5 bg-slate-50 text-slate-700 text-xs font-semibold px-3 h-9 rounded-lg border border-slate-200 hover:bg-white"
               title="Clonar este día">
-              <i class="pi pi-copy text-[11px]"></i>
+              <app-vet-icon name="copiar" class="text-[11px]" />
               <span class="roster-action-text">Clonar día</span>
             </button>
           }
@@ -38,7 +38,7 @@
             <button (click)="openCleanDialog()"
               class="flex items-center gap-1.5 bg-rose-50 text-rose-700 text-xs font-semibold px-3 h-9 rounded-lg border border-rose-200 hover:bg-rose-100/50"
               title="Limpiar rango de turnos">
-              <i class="pi pi-trash text-[11px]"></i>
+              <app-vet-icon name="papelera" class="text-[11px]" />
               <span class="roster-action-text">Limpiar</span>
             </button>
           }
@@ -46,7 +46,7 @@
             <button (click)="openAddForm(viewMode() === 'day' ? currentDateIso() : undefined)"
               class="flex items-center gap-1.5 bg-blue-500 text-white text-xs font-semibold px-3 h-9 rounded-lg"
               title="Asignar turno">
-              <i class="pi pi-plus text-[11px]"></i>
+              <app-vet-icon name="mas" class="text-[11px]" />
               <span class="roster-action-text">Turno</span>
             </button>
           }
@@ -95,13 +95,13 @@
         <label class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Período</label>
         <div class="flex items-center bg-slate-50 rounded-lg border border-slate-200 h-9 overflow-hidden">
           <button (click)="prev()" class="px-2 h-full text-slate-500 hover:bg-white hover:text-blue-500 flex-shrink-0">
-            <i class="pi pi-chevron-left text-[11px]"></i>
+            <app-vet-icon name="chevron-izq" class="text-[11px]" />
           </button>
           <span class="flex-1 px-1 text-[11px] font-bold text-slate-700 uppercase tracking-wider text-center truncate">
             {{ currentLabel }}
           </span>
           <button (click)="next()" class="px-2 h-full text-slate-500 hover:bg-white hover:text-blue-500 flex-shrink-0">
-            <i class="pi pi-chevron-right text-[11px]"></i>
+            <app-vet-icon name="chevron-der" class="text-[11px]" />
           </button>
         </div>
       </div>
@@ -114,7 +114,7 @@
     <div class="roster-stats-grid">
       <div class="bg-white border border-slate-200 p-3 rounded-xl flex items-center gap-3">
         <div class="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center text-blue-500 flex-shrink-0">
-          <i class="pi pi-clock text-base"></i>
+          <app-vet-icon name="reloj" class="text-base" />
         </div>
         <div class="min-w-0">
           <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest leading-tight truncate">Horas Vista</p>
@@ -123,7 +123,7 @@
       </div>
       <div class="bg-white border border-slate-200 p-3 rounded-xl flex items-center gap-3">
         <div class="w-9 h-9 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-500 flex-shrink-0">
-          <i class="pi pi-calendar text-base"></i>
+          <app-vet-icon name="calendario" class="text-base" />
         </div>
         <div class="min-w-0">
           <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest leading-tight truncate">Horas Mes</p>
@@ -135,13 +135,13 @@
         <button (click)="exportPdf()"
           class="flex items-center gap-1.5 bg-white text-rose-600 text-xs font-semibold px-3 h-9 rounded-lg border border-rose-100 hover:bg-rose-50"
           title="Exportar horario en PDF">
-          <i class="pi pi-file-pdf text-[13px]"></i>
+          <app-vet-icon name="documento" class="text-[13px]" />
           <span class="roster-export-text">PDF</span>
         </button>
         <button (click)="exportExcel()"
           class="flex items-center gap-1.5 bg-white text-emerald-600 text-xs font-semibold px-3 h-9 rounded-lg border border-emerald-100 hover:bg-emerald-50"
           title="Exportar horario en Excel">
-          <i class="pi pi-file-excel text-[13px]"></i>
+          <app-vet-icon name="tabla" class="text-[13px]" />
           <span class="roster-export-text">EXCEL</span>
         </button>
       </div>
@@ -250,14 +250,14 @@
                           <button (click)="editShift(slot.shift); $event.stopPropagation()"
                             class="p-1.5 rounded-md text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all"
                             title="Editar turno">
-                            <i class="pi pi-pencil text-[10px]"></i>
+                            <app-vet-icon name="lapiz" class="text-[10px]" />
                           </button>
                         }
                         @if (canDelete()) {
                           <button (click)="deleteShift(slot.shift); $event.stopPropagation()"
                             class="p-1.5 rounded-md text-red-400 hover:text-red-600 hover:bg-red-50 transition-all"
                             title="Eliminar turno">
-                            <i class="pi pi-trash text-[10px]"></i>
+                            <app-vet-icon name="papelera" class="text-[10px]" />
                           </button>
                         }
                       </div>
@@ -341,7 +341,7 @@
                         <span
                           class="roster-calendar-shift-count"
                           [ngClass]="viewMode() === 'month' ? 'max-[760px]:!hidden' : ''">
-                          <i class="pi pi-briefcase roster-calendar-count-icon"></i>
+                          <app-vet-icon name="maletin" class="roster-calendar-count-icon" />
                           {{ item.shifts.length }} turno{{ item.shifts.length === 1 ? '' : 's' }}
                         </span>
                       }
@@ -349,7 +349,7 @@
                         <span
                           class="absolute bottom-1 right-1 hidden h-4 min-w-5 items-center justify-center gap-0.5 rounded px-0.5 text-[8px] font-extrabold leading-none text-white max-[760px]:inline-flex bg-blue-500"
                           [attr.aria-label]="item.shifts.length + (item.shifts.length === 1 ? ' turno' : ' turnos')">
-                          <i class="pi pi-clock text-[8px]" aria-hidden="true"></i>
+                          <app-vet-icon name="reloj" class="text-[8px]" aria-hidden="true" />
                           {{ item.shifts.length }}
                         </span>
                       }
@@ -361,7 +361,7 @@
                           class="roster-calendar-shift-chip"
                           [class.roster-calendar-shift-selected]="selectedShift()?.id === shift.id">
                           <div class="roster-calendar-shift-main">
-                            <i class="pi pi-clock roster-calendar-shift-icon"></i>
+                            <app-vet-icon name="reloj" class="roster-calendar-shift-icon" />
                             <span class="roster-calendar-shift-label">Turno</span>
                             <span class="roster-calendar-shift-time">{{ shift.horaInicio?.substring(0,5) }}</span>
                             <span class="roster-calendar-shift-separator">-</span>
@@ -372,14 +372,14 @@
                               <button (click)="editShift(shift); $event.stopPropagation()"
                                 class="roster-calendar-shift-action roster-calendar-shift-action-edit"
                                 title="Editar">
-                                <i class="pi pi-pencil text-[8px]"></i>
+                                <app-vet-icon name="lapiz" class="text-[8px]" />
                               </button>
                             }
                             @if (canDelete()) {
                               <button (click)="deleteShift(shift); $event.stopPropagation()"
                                 class="roster-calendar-shift-action roster-calendar-shift-action-delete"
                                 title="Eliminar">
-                                <i class="pi pi-trash text-[8px]"></i>
+                                <app-vet-icon name="papelera" class="text-[8px]" />
                               </button>
                             }
                           </div>
@@ -390,7 +390,7 @@
                           type="button"
                           (click)="onDayClick(item); $event.stopPropagation()"
                           class="roster-calendar-more-chip">
-                          <i class="pi pi-list roster-calendar-more-icon"></i>
+                          <app-vet-icon name="lista" class="roster-calendar-more-icon" />
                           +{{ item.shifts.length - 3 }} turno{{ item.shifts.length - 3 === 1 ? '' : 's' }}
                         </button>
                       }
@@ -398,7 +398,7 @@
                         <div
                           class="roster-calendar-free-state">
                           @if (canCreate()) {
-                            <i class="pi pi-plus roster-calendar-free-icon"></i>
+                            <app-vet-icon name="mas" class="roster-calendar-free-icon" />
                           }
                           <span>{{ canCreate() ? 'Agregar turno' : 'Libre' }}</span>
                         </div>
@@ -430,7 +430,7 @@
                     (click)="selectedCalendarDay.set(null)"
                     class="flex h-8 w-8 flex-none items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600"
                     aria-label="Cerrar detalle del día">
-                    <i class="pi pi-times"></i>
+                    <app-vet-icon name="cerrar" />
                   </button>
                 </div>
                 <div class="grid overflow-y-auto">
@@ -438,7 +438,7 @@
                     <article
                       class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-slate-100 px-3 py-3 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto_auto] md:px-4">
                       <div class="flex min-w-0 items-center gap-2 text-xs font-extrabold text-slate-800">
-                        <i class="pi pi-clock text-[11px] text-blue-500" aria-hidden="true"></i>
+                        <app-vet-icon name="reloj" class="text-[11px] text-blue-500" aria-hidden="true" />
                         <span>{{ shift.horaInicio?.substring(0,5) }} – {{ shift.horaFin?.substring(0,5) }}</span>
                       </div>
                       <div class="text-right text-[11px] font-bold text-slate-500">
@@ -448,7 +448,7 @@
                         (click)="selectedCalendarDay.set(null); verDetalle(shift)"
                         class="col-span-2 flex h-8 w-full items-center justify-center gap-2 rounded-lg border border-blue-500 bg-white px-3 text-[11px] font-extrabold text-blue-500 sm:col-span-1 sm:w-auto">
                         Ver detalle
-                        <i class="pi pi-chevron-right" aria-hidden="true"></i>
+                        <app-vet-icon name="chevron-der" aria-hidden="true" />
                       </button>
                     </article>
                   }
@@ -497,7 +497,7 @@
       </div>
       <button (click)="displayShiftDetail.set(false)"
         class="text-slate-400 hover:text-slate-600 p-2 transition-colors">
-        <i class="pi pi-times"></i>
+        <app-vet-icon name="cerrar" />
       </button>
     </div>
 
@@ -573,7 +573,7 @@
         <div class="flex gap-2">
           <button (click)="editShift(shiftForDetail()); displayShiftDetail.set(false)"
             class="flex-1 flex items-center justify-center gap-2 py-2.5 bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold rounded-lg transition-all">
-            <i class="pi pi-pencil text-xs"></i> Editar turno
+            <app-vet-icon name="lapiz" class="text-xs" /> Editar turno
           </button>
         </div>
       }
@@ -592,7 +592,7 @@
     <div class="relative bg-white w-full max-w-sm rounded-xl border border-slate-200 shadow-2xl overflow-hidden animate-fade-in p-6">
       <div class="flex items-center gap-3 mb-4">
         <div class="w-10 h-10 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-500 flex-shrink-0">
-          <i class="pi pi-copy text-sm"></i>
+          <app-vet-icon name="copiar" class="text-sm" />
         </div>
         <div>
           <h3 class="text-xs font-bold text-slate-800 leading-tight">Clonar Horario Diario</h3>
@@ -636,7 +636,7 @@
     <div class="relative bg-white w-full max-w-sm rounded-xl border border-slate-200 shadow-2xl overflow-hidden animate-fade-in p-6">
       <div class="flex items-center gap-3 mb-4">
         <div class="w-10 h-10 rounded-full bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 flex-shrink-0">
-          <i class="pi pi-trash text-sm"></i>
+          <app-vet-icon name="papelera" class="text-sm" />
         </div>
         <div>
           <h3 class="text-xs font-bold text-slate-800 leading-tight">Limpiar Rango de Horarios</h3>

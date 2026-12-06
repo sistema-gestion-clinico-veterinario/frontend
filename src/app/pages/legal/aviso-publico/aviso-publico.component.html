@@ -36,7 +36,7 @@
               <p>Versión {{ doc.version }} · Vigente desde el {{ doc.vigenteDesde | date: 'dd/MM/yyyy' }}</p>
             </div>
             <button type="button" (click)="imprimir()" class="legal-print">
-              <i class="pi pi-print" aria-hidden="true"></i>
+              <app-vet-icon name="imprimir" aria-hidden="true" />
               Imprimir
             </button>
           </header>

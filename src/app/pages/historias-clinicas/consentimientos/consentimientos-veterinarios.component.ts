@@ -11,6 +11,7 @@ import {
   CrearConsentimientoVeterinario,
   EstadoConsentimientoVeterinario
 } from '../../../models/privacy/consentimiento-veterinario.model';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 interface CampoDeTexto {
   control: keyof CrearConsentimientoVeterinario;
@@ -22,7 +23,7 @@ interface CampoDeTexto {
 @Component({
   selector: 'app-consentimientos-veterinarios',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
   providers: [MessageService],
   templateUrl: './consentimientos-veterinarios.component.html'
 })

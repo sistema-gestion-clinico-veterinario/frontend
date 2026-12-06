@@ -10,12 +10,13 @@ import { MessageService } from 'primeng/api';
 import { PagoService } from '../../../../core/services/pago.service';
 import { PagoListResponse } from '../../../../models/response/pago-response';
 import { AuthStore } from '../../../../store/auth.store';
+import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-historial-pagos',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, FormsModule, TableModule, ToastModule, PaginatorModule, SkeletonModule],
+  imports: [VetIconComponent, CommonModule, FormsModule, TableModule, ToastModule, PaginatorModule, SkeletonModule],
   providers: [MessageService],
   templateUrl: './historial-pagos.component.html',
   styleUrl: './historial-pagos.component.scss'

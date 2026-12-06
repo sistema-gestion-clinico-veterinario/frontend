@@ -3,7 +3,7 @@
 <div class="min-h-screen bg-blue-50 font-['Barlow']">
 
   <!-- HEADER -->
-  <div class="bg-white border-b border-slate-100">
+  <div class="patron-huellas bg-white border-b border-slate-100">
     <div class="px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <div class="flex items-center gap-2 mb-1.5">
@@ -26,6 +26,7 @@
           }
         </div>
       </div>
+      <app-vet-ilustracion tipo="estetoscopio" class="hidden md:block h-24 w-28 lg:h-28 lg:w-32 shrink-0 text-blue-500" />
     </div>
   </div>
 
@@ -33,7 +34,7 @@
   @if (!isCurrentlyOpen()) {
     <div
       class="mx-4 sm:mx-6 lg:mx-8 mt-4 sm:mt-6 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-start gap-3">
-      <i class="pi pi-exclamation-triangle text-amber-500 text-lg mt-0.5"></i>
+      <app-vet-icon name="alerta" class="text-amber-500 text-lg mt-0.5" />
       <div class="text-sm text-amber-800 leading-relaxed">
         <strong class="font-bold">En este momento no nos encontramos en horario de atención.</strong>
         Si tu mascota se encuentra en una emergencia, puedes comunicarte al
@@ -56,7 +57,7 @@
         @if (canViewMisMascotas()) {
           <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex items-center gap-4 hover:border-slate-300 transition-colors min-w-0">
             <div class="w-11 h-11 rounded-xl bg-pink-50 flex items-center justify-center shrink-0">
-              <i class="pi pi-heart-fill text-base text-pink-500"></i>
+              <app-vet-icon name="huella" class="text-xl text-pink-500" />
             </div>
             <div class="min-w-0">
               <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest leading-none mb-1">Mis Mascotas</p>
@@ -66,7 +67,7 @@
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex items-center gap-4 hover:border-slate-300 transition-colors min-w-0">
             <div class="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
-              <i class="pi pi-check-circle text-base text-emerald-600"></i>
+              <app-vet-icon name="pulso" class="text-xl text-emerald-600" />
             </div>
             <div class="min-w-0">
               <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest leading-none mb-1">Activas</p>
@@ -79,7 +80,7 @@
         @if (canViewMisCitas()) {
           <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex items-center gap-4 hover:border-slate-300 transition-colors min-w-0">
             <div class="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
-              <i class="pi pi-calendar text-base text-blue-500"></i>
+              <app-vet-icon name="calendario" class="text-xl text-blue-500" />
             </div>
             <div class="min-w-0">
               <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest leading-none mb-1">Próximas Citas</p>
@@ -87,9 +88,9 @@
               <p class="text-[11px] text-slate-400 font-medium mt-1">pendientes de atención</p>
             </div>
           </div>
-          <div class="bg-blue-500 rounded-2xl border border-blue-700/50 p-4 sm:p-5 flex items-center gap-4 hover:bg-blue-600 transition-colors min-w-0">
+          <div class="patron-huellas patron-huellas-claro bg-blue-500 rounded-2xl border border-blue-700/50 p-4 sm:p-5 flex items-center gap-4 hover:bg-blue-600 transition-colors min-w-0">
             <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-              <i class="pi pi-calendar-clock text-base text-white"></i>
+              <app-vet-icon name="reloj" class="text-xl text-white" />
             </div>
             <div class="min-w-0">
               <p class="text-[10px] font-extrabold text-blue-200 uppercase tracking-widest leading-none mb-1">Citas Hoy</p>
@@ -123,7 +124,7 @@
                   </span>
                   <a routerLink="/apoderado/mis-citas"
                     class="text-[10px] font-extrabold text-blue-500 hover:underline flex items-center gap-1">
-                    Ver todas <i class="pi pi-arrow-right text-[8px]"></i>
+                    Ver todas <app-vet-icon name="flecha-der" class="text-[8px]" />
                   </a>
                 </div>
               </div>
@@ -153,7 +154,7 @@
                             <td class="py-3.5">
                               <div class="flex items-center gap-2">
                                 <div class="w-7 h-7 rounded-lg bg-pink-50 text-pink-500 flex items-center justify-center shrink-0">
-                                  <i class="pi pi-heart-fill text-[9px]"></i>
+                                  <app-vet-icon name="huella" class="text-xs" />
                                 </div>
                                 <span class="text-xs font-bold text-slate-800 truncate max-w-[100px]">{{ cita.mascotaNombre }}</span>
                               </div>
@@ -173,11 +174,11 @@
                   </div>
                 } @else {
                   <div class="py-12 text-center">
-                    <i class="pi pi-calendar text-3xl text-slate-200 block mb-3"></i>
+                    <app-vet-ilustracion tipo="gato" class="mb-3 h-20 w-24 text-blue-300" />
                     <p class="text-sm text-slate-400 font-medium">No tienes citas próximas</p>
                     <a routerLink="/apoderado/mis-citas"
                       class="inline-flex items-center gap-1.5 mt-4 px-4 py-2 rounded-xl bg-blue-500 text-white text-xs font-bold hover:bg-blue-600 transition-all">
-                      <i class="pi pi-plus text-[10px]"></i> Agendar una cita
+                      <app-vet-icon name="mas" class="text-[10px]" /> Agendar una cita
                     </a>
                   </div>
                 }
@@ -225,7 +226,7 @@
                 </div>
                 <a routerLink="/apoderado/mis-mascotas"
                   class="text-[10px] font-extrabold text-blue-500 hover:underline flex items-center gap-1">
-                  Ver todas <i class="pi pi-arrow-right text-[8px]"></i>
+                  Ver todas <app-vet-icon name="flecha-der" class="text-[8px]" />
                 </a>
               </div>
               <div class="p-4 sm:p-6">
@@ -236,7 +237,7 @@
                       <div
                         class="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:border-slate-200 hover:bg-slate-50/50 transition-all">
                         <div class="w-10 h-10 rounded-xl bg-pink-50 flex items-center justify-center shrink-0">
-                          <i class="pi pi-heart-fill text-sm text-pink-500"></i>
+                          <app-vet-icon [name]="iconoEspecie(mascota.especie)" class="text-2xl text-pink-500" />
                         </div>
                         <div class="min-w-0 flex-1">
                           <p class="text-xs font-extrabold text-slate-800 truncate">{{ mascota.nombreCompleto }}</p>
@@ -252,7 +253,7 @@
                   </div>
                 } @else {
                   <div class="py-10 text-center">
-                    <i class="pi pi-heart text-3xl text-slate-200 block mb-3"></i>
+                    <app-vet-ilustracion tipo="perro" class="mb-3 h-20 w-24 text-blue-300" />
                     <p class="text-sm text-slate-400 font-medium">Aún no tienes mascotas registradas</p>
                   </div>
                 }
@@ -284,7 +285,7 @@
               @if (companyName) {
                 <div class="flex items-center gap-2.5">
                   <div class="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
-                    <i class="pi pi-building text-[10px] text-slate-400"></i>
+                    <app-vet-icon name="clinica" class="text-sm text-slate-400" />
                   </div>
                   <span class="text-xs text-slate-600 font-semibold truncate">{{ companyName }}</span>
                 </div>
@@ -302,7 +303,7 @@
           <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
             <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-200 bg-slate-50/50">
               <h2 class="text-xs font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
-                <i class="pi pi-th-large text-blue-500"></i>
+                <app-vet-icon name="estetoscopio" class="text-base text-blue-500" />
                 Accesos Rápidos
               </h2>
             </div>
@@ -310,27 +311,27 @@
               @if (canViewMisMascotas()) {
                 <a routerLink="/apoderado/mis-mascotas"
                   class="flex flex-col items-center gap-2 p-4 rounded-xl border border-slate-100 hover:border-pink-200 hover:bg-pink-50/50 transition-all cursor-pointer">
-                  <i class="pi pi-heart-fill text-xl text-pink-500"></i>
+                  <app-vet-icon name="huella" class="text-2xl text-pink-500" />
                   <span class="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider text-center leading-tight">Mis Mascotas</span>
                 </a>
               }
               @if (canViewMisCitas()) {
                 <a routerLink="/apoderado/mis-citas"
                   class="flex flex-col items-center gap-2 p-4 rounded-xl border border-slate-100 hover:border-blue-200 hover:bg-blue-50/50 transition-all cursor-pointer">
-                  <i class="pi pi-calendar text-xl text-blue-500"></i>
+                  <app-vet-icon name="calendario" class="text-2xl text-blue-500" />
                   <span class="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider text-center leading-tight">Mis Citas</span>
                 </a>
               }
               @if (canViewMiHistorial()) {
                 <a routerLink="/apoderado/mi-historial"
                   class="flex flex-col items-center gap-2 p-4 rounded-xl border border-slate-100 hover:border-blue-200 hover:bg-blue-50/50 transition-all cursor-pointer">
-                  <i class="pi pi-book text-xl text-indigo-600"></i>
+                  <app-vet-icon name="libro" class="text-2xl text-indigo-600" />
                   <span class="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider text-center leading-tight">Mi Historial</span>
                 </a>
                 @if (consentimientoVetDisponible()) {
                 <a routerLink="/apoderado/consentimientos"
                   class="flex flex-col items-center gap-2 p-4 rounded-xl border border-slate-100 hover:border-indigo-200 hover:bg-indigo-50/50 transition-all cursor-pointer">
-                  <i class="pi pi-file-edit text-xl text-indigo-600"></i>
+                  <app-vet-icon name="receta" class="text-2xl text-indigo-600" />
                   <span class="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider text-center leading-tight">Consentimientos</span>
                 </a>
                 }
@@ -338,7 +339,7 @@
               @if (canViewMisPagos()) {
                 <a routerLink="/apoderado/mis-pagos"
                   class="flex flex-col items-center gap-2 p-4 rounded-xl border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/50 transition-all cursor-pointer">
-                  <i class="pi pi-wallet text-xl text-emerald-600"></i>
+                  <app-vet-icon name="cartera" class="text-2xl text-emerald-600" />
                   <span class="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider text-center leading-tight">Mis Pagos</span>
                 </a>
               }
@@ -354,14 +355,14 @@
           <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/50">
             <div>
               <h2 class="text-xs font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
-                <i class="pi pi-wallet text-emerald-600"></i>
+                <app-vet-icon name="cartera" class="text-base text-emerald-600" />
                 Mis Pagos
               </h2>
               <p class="text-[10px] text-slate-400 font-medium mt-0.5">Historial de transacciones</p>
             </div>
             <a routerLink="/apoderado/mis-pagos"
               class="text-[10px] font-extrabold text-blue-500 hover:underline flex items-center gap-1">
-              Ver todos <i class="pi pi-arrow-right text-[8px]"></i>
+              Ver todos <app-vet-icon name="flecha-der" class="text-[8px]" />
             </a>
           </div>
           <div class="p-4 sm:p-6">
@@ -401,7 +402,7 @@
                             @if (p.metodoPago) {
                               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold"
                                 [class]="p.metodoPago === 'YAPE' || p.metodoPago === 'PLIN' ? 'bg-purple-50 text-purple-700' : 'bg-slate-100 text-slate-600'">
-                                <i [class]="p.metodoPago === 'YAPE' || p.metodoPago === 'PLIN' ? 'pi pi-mobile' : 'pi pi-wallet'" class="text-[9px]"></i>
+                                <app-vet-icon [pi]="p.metodoPago === 'YAPE' || p.metodoPago === 'PLIN' ? 'pi pi-mobile' : 'pi pi-wallet'" class="text-[9px]" />
                                 {{ metodoPagoLabel(p.metodoPago) }}
                               </span>
                             }
@@ -423,7 +424,7 @@
                 </div>
               } @else {
                 <div class="py-8 text-center">
-                  <i class="pi pi-wallet text-2xl text-slate-200 block mb-2"></i>
+                  <app-vet-ilustracion tipo="gato" class="mb-2 h-16 w-20 text-blue-300" />
                   <p class="text-sm text-slate-400 font-medium">No tienes pagos registrados</p>
                 </div>
               }
@@ -463,7 +464,7 @@
               }
             } @else {
               <div class="flex justify-center py-6">
-                <i class="pi pi-spin pi-spinner text-slate-300 text-lg"></i>
+                <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-slate-300 text-lg" />
               </div>
             }
           </div>

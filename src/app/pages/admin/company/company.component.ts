@@ -22,11 +22,12 @@ import { lowercaseEmailValidator } from '../../../core/validators/lowercase-emai
 import { textContentValidator } from '../../../core/validators/text-content.validator';
 import { normalizeText } from '../../../core/utils/normalize-text.util';
 import { SOFTVET_BRAND_COLOR } from '../../../core/constants/branding.constants';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-company',
   standalone: true,
-  imports: [
+  imports: [VetIconComponent, 
     CommonModule,
     RouterModule,
     ReactiveFormsModule,

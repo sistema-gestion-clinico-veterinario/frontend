@@ -7,6 +7,7 @@ import { ToastModule } from 'primeng/toast';
 import { ESTADO_DE_CONSENTIMIENTO } from '../../../core/constants/consentimiento-veterinario.constants';
 import { ConsentimientoVeterinarioService } from '../../../core/services/consentimiento-veterinario.service';
 import { ConsentimientoVeterinario, EstadoConsentimientoVeterinario } from '../../../models/privacy/consentimiento-veterinario.model';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 const MINIMO_DEL_MOTIVO = 10;
 
@@ -24,7 +25,7 @@ function sinSoloEspacios(control: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-mis-consentimientos',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
   providers: [MessageService],
   templateUrl: './consentimientos.component.html'
 })

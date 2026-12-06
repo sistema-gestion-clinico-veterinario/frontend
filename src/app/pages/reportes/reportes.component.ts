@@ -41,11 +41,12 @@ import { ProductoResponse } from '../../models/response/producto-response';
 import { CategoriaProductoResponse } from '../../models/response/categoria-producto-response';
 import { MarcaProductoResponse } from '../../models/response/marca-producto-response';
 import { TAMANO_MAXIMO_PAGINA } from '../../core/constants/paginacion.constants';
+import { VetIconComponent } from '../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-reportes',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReportesTopListComponent, ReportesMeterComponent, ReportesEmphasisComponent],
+  imports: [VetIconComponent, CommonModule, FormsModule, ReportesTopListComponent, ReportesMeterComponent, ReportesEmphasisComponent],
   providers: [ReportesChartService],
   templateUrl: './reportes.component.html',
   styleUrls: ['./reportes.component.scss'],

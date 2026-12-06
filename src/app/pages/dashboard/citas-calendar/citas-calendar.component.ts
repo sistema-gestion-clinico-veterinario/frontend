@@ -10,6 +10,7 @@ import { CitaService } from '../../../core/services/cita.service';
 import { CitaResponse } from '../../../models/response/cita-response';
 import { TAMANO_MAXIMO_PAGINA } from '../../../core/constants/paginacion.constants';
 import { leerTodasLasPaginas } from '../../../core/utils/leer-todas-las-paginas';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 
 const ACCENT: Record<string, string> = {
@@ -30,7 +31,7 @@ export interface CitaDelDiaPopover {
 @Component({
   selector: 'app-dashboard-citas-calendar',
   standalone: true,
-  imports: [FullCalendarModule],
+  imports: [VetIconComponent, FullCalendarModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './citas-calendar.component.html',
   styleUrl: './citas-calendar.component.scss'

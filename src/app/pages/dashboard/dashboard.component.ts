@@ -21,16 +21,20 @@ import { FormsModule } from '@angular/forms';
 import { LoadingStore } from '../../store/loading.store';
 import { DashboardCitasCalendarComponent } from './citas-calendar/citas-calendar.component';
 import { EstadoPlataformaComponent } from './estado-plataforma/estado-plataforma.component';
+import { VetIconComponent } from '../../shared/components/vet-icon/vet-icon.component';
+import { iconoEspecie } from '../../shared/components/vet-icon/vet-icon.registry';
+import { VetIlustracionComponent } from '../../shared/components/vet-ilustracion/vet-ilustracion.component';
 
 @Component({
   selector: 'app-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, SkeletonModule, FormsModule, RouterModule, DashboardCitasCalendarComponent, EstadoPlataformaComponent],
+  imports: [CommonModule, SkeletonModule, FormsModule, RouterModule, DashboardCitasCalendarComponent, EstadoPlataformaComponent, VetIconComponent, VetIlustracionComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
 export class DashboardComponent implements OnInit {
+  protected readonly iconoEspecie = iconoEspecie;
   private authStore      = inject(AuthStore);
   private dashboardService = inject(DashboardService);
   private loadingStore   = inject(LoadingStore);

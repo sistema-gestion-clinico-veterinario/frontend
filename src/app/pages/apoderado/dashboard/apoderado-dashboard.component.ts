@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal, computed } from '@angular/core';
 
 import { RouterModule } from '@angular/router';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
+import { iconoEspecie } from '../../../shared/components/vet-icon/vet-icon.registry';
+import { VetIlustracionComponent } from '../../../shared/components/vet-ilustracion/vet-ilustracion.component';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { AuthStore } from '../../../store/auth.store';
@@ -14,11 +17,13 @@ import { CompanyComplianceService } from '../../../core/services/company-complia
   selector: 'app-apoderado-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterModule, ToastModule],
+  imports: [RouterModule, ToastModule, VetIconComponent, VetIlustracionComponent],
   providers: [MessageService],
   templateUrl: './apoderado-dashboard.component.html'
 })
 export class ApoderadoDashboardComponent implements OnInit {
+  protected readonly iconoEspecie = iconoEspecie;
+
   private readonly authStore        = inject(AuthStore);
   private readonly apoderadoService = inject(ApoderadoService);
   private readonly loadingStore     = inject(LoadingStore);

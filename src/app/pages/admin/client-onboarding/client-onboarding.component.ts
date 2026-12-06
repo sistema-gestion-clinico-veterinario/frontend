@@ -16,11 +16,12 @@ import { AvisoPublico } from '../../../models/privacy/privacidad.model';
 import { AuthStore } from '../../../store/auth.store';
 import { CompanyService } from '../../../core/services/company.service';
 import { OwnerPortalMode } from '../../../models/request/company-dto';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-client-onboarding',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './client-onboarding.component.html',
   styleUrl: './client-onboarding.component.scss'
 })

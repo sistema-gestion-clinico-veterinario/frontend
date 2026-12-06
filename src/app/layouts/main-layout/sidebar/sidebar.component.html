@@ -11,7 +11,7 @@
       }
       @if (!companyLogoUrl()) {
         <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white/10 text-white">
-          <i class="pi pi-heart-fill text-base"></i>
+          <app-vet-icon name="huella" class="text-xl" />
         </div>
       }
       @if (!collapsed()) {
@@ -60,7 +60,7 @@
                 type="button"
                 class="group flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-slate-700 transition-colors duration-150 hover:bg-blue-100/70 hover:text-blue-600"
                 >
-                <span class="flex h-5 w-5 shrink-0 items-center justify-center"><i [class]="sectionIcon(structure) + ' text-[13px]'"></i></span>
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center"><app-vet-icon [name]="sectionVetIcon(structure)" [pi]="sectionIcon(structure)" class="text-[17px]" /></span>
                 <span class="flex-1 text-left text-[11px] font-semibold uppercase tracking-[0.07em]">{{ structure.ventanaNombre }}</span>
                 <i
                   class="pi flex-shrink-0 text-[10px] text-slate-400 transition-transform duration-150"
@@ -71,7 +71,7 @@
             }
             @if (collapsed() && structure.ventanaNombre) {
               <div class="flex h-10 items-center justify-center text-slate-500" [title]="structure.ventanaNombre">
-                <i [class]="sectionIcon(structure) + ' text-sm'"></i>
+                <app-vet-icon [name]="sectionVetIcon(structure)" [pi]="sectionIcon(structure)" class="text-lg" />
               </div>
             }
             @if (isSectionExpanded(structure)) {
@@ -90,7 +90,7 @@
                     >
                     <div class="flex w-full items-center" [class.gap-2.5]="!collapsed()" [class.justify-center]="collapsed()">
                       <span class="flex h-5 w-5 flex-shrink-0 items-center justify-center">
-                        <i [class]="getIcon(vista) + ' text-[13px]'"></i>
+                        <app-vet-icon [name]="getVetIcon(vista)" [pi]="getIcon(vista)" class="text-[17px]" />
                       </span>
                       @if (!collapsed()) {
                         <span class="flex-1 truncate text-left text-[13px] font-medium">
@@ -123,7 +123,7 @@
             >
             <div class="flex w-full items-center" [class.gap-2.5]="!collapsed()" [class.justify-center]="collapsed()">
               <span class="flex h-5 w-5 flex-shrink-0 items-center justify-center">
-                <i [class]="getIcon(structure.vistas[0]) + ' text-[13px]'"></i>
+                <app-vet-icon [name]="getVetIcon(structure.vistas[0])" [pi]="getIcon(structure.vistas[0])" class="text-[17px]" />
               </span>
               @if (!collapsed()) {
                 <span class="flex-1 truncate text-left text-[13px] font-medium">
@@ -147,7 +147,7 @@
       <div class="relative rounded-lg border border-blue-100 bg-blue-50 p-3">
         <button type="button" (click)="guidedTour.postpone()" aria-label="Cerrar sugerencia de guía"
           class="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-white hover:text-slate-700">
-          <i class="pi pi-times text-[10px]"></i>
+          <app-vet-icon name="cerrar" class="text-[10px]" />
         </button>
         <div class="pr-7">
           <p class="text-xs font-extrabold text-slate-800">Conoce SoftVet</p>
@@ -164,7 +164,7 @@
         [class.w-full]="!collapsed()" [class.justify-start]="!collapsed()" [class.gap-2.5]="!collapsed()"
         [class.px-3]="!collapsed()" [class.w-10]="collapsed()" [class.justify-center]="collapsed()"
         [title]="collapsed() ? 'Guía de inicio' : ''">
-        <i class="pi pi-question-circle text-[13px]"></i>
+        <app-vet-icon name="ayuda" class="text-[17px]" />
         @if (!collapsed()) { <span class="text-[13px] font-semibold">Guía de inicio</span> }
       </button>
     }
@@ -179,7 +179,7 @@
       [class.w-10]="collapsed()"
       [title]="collapsed() ? 'Cerrar sesión' : ''"
       >
-      <i class="pi pi-sign-out text-[13px]"></i>
+      <app-vet-icon name="salir" class="text-[17px]" />
       @if (!collapsed()) {
         <span class="whitespace-nowrap text-[13px] font-medium">Cerrar sesión</span>
       }
