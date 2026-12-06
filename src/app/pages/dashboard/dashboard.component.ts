@@ -20,12 +20,13 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { FormsModule } from '@angular/forms';
 import { LoadingStore } from '../../store/loading.store';
 import { DashboardCitasCalendarComponent } from './citas-calendar/citas-calendar.component';
+import { EstadoPlataformaComponent } from './estado-plataforma/estado-plataforma.component';
 
 @Component({
   selector: 'app-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, SkeletonModule, FormsModule, RouterModule, DashboardCitasCalendarComponent],
+  imports: [CommonModule, SkeletonModule, FormsModule, RouterModule, DashboardCitasCalendarComponent, EstadoPlataformaComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
