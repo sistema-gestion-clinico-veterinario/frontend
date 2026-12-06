@@ -1,3 +1,4 @@
+import { ConfirmationService } from 'primeng/api';
 import { ApplicationConfig, ErrorHandler, inject, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter, withInMemoryScrolling, withNavigationErrorHandler, UrlSerializer } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
@@ -17,6 +18,7 @@ export const appConfig: ApplicationConfig = {
     }), withNavigationErrorHandler(({ error }) => {
       inject(VersionNuevaService).registrarError(error);
     })),
+    ConfirmationService,
     { provide: ErrorHandler, useClass: ManejadorErroresGlobal },
     { provide: UrlSerializer, useClass: SlugUrlSerializer },
     provideHttpClient(withInterceptors([reconexionInterceptor, apiInterceptor]))

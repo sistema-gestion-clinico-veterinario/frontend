@@ -4,6 +4,7 @@ import { ProcessLoadingPanelComponent } from './shared/components/process-loadin
 import { AccessibilityWidgetComponent } from './shared/components/accessibility-widget/accessibility-widget.component';
 import { AvisoVersionNuevaComponent } from './shared/components/aviso-version-nueva/aviso-version-nueva.component';
 import { ConnectionBannerComponent } from './shared/components/connection-banner/connection-banner.component';
+import { ConfirmDialogComponent } from './shared/components/confirm-dialog/confirm-dialog.component';
 import { AuthStore } from './store/auth.store';
 import { effect } from '@angular/core';
 import { Title } from '@angular/platform-browser';
@@ -17,7 +18,7 @@ import { ThemeService } from './core/services/theme.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, ProcessLoadingPanelComponent, AccessibilityWidgetComponent, AvisoVersionNuevaComponent, ConnectionBannerComponent],
+  imports: [RouterOutlet, ProcessLoadingPanelComponent, AccessibilityWidgetComponent, AvisoVersionNuevaComponent, ConnectionBannerComponent, ConfirmDialogComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })

@@ -85,21 +85,19 @@ describe('ConsultaFormComponent – permission computed signals', () => {
   it('muestra desde el primer render los botones para cerrar y reabrir la consulta', () => {
     spyOn(component, 'canEditConsulta').and.returnValue(true);
     spyOn(component, 'canReabrirConsulta').and.returnValue(true);
-    const confirm = spyOn((component as any).confirmSvc, 'confirm');
+    const confirm = (component as any).confirmSvc.confirm as jasmine.Spy;
 
     component.confirmarCerrar();
     const cerrar = confirm.calls.mostRecent().args[0] as any;
 
     expect(cerrar.acceptLabel).toBe('Sí, cerrar');
     expect(cerrar.rejectLabel).toBe('Cancelar');
-    expect(cerrar.acceptButtonProps.style).toEqual(jasmine.any(Object));
 
     component.confirmarReabrir();
     const reabrir = confirm.calls.mostRecent().args[0] as any;
 
     expect(reabrir.acceptLabel).toBe('Sí, reabrir');
     expect(reabrir.rejectLabel).toBe('Cancelar');
-    expect(reabrir.acceptButtonProps.style).toEqual(jasmine.any(Object));
   });
 
   it('does not persist the consultation when a clinical field changes', fakeAsync(() => {

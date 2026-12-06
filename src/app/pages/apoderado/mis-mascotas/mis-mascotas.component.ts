@@ -1,3 +1,4 @@
+import { normalizarCambioPagina } from '../../../shared/utils/paginacion.util';
 import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApoderadoService } from '../../../core/services/apoderado.service';
@@ -86,8 +87,9 @@ export class MisMascotasComponent implements OnInit {
 
   cargarMascotas(event?: any) {
     if (event) {
-      this.page.set(event.first / event.rows);
-      this.size.set(event.rows);
+      const cambio = normalizarCambioPagina(event, this.size());
+      this.page.set(cambio.page);
+      this.size.set(cambio.rows);
     } else {
       this.isLoading.set(true);
     }

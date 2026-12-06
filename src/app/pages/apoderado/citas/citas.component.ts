@@ -1,3 +1,4 @@
+import { normalizarCambioPagina } from '../../../shared/utils/paginacion.util';
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -275,8 +276,9 @@ export class CitasComponent implements OnInit {
   }
 
   onPageChange(event: any) {
-    this.currentPage.set(event.page ?? 0);
-    this.pageSize.set(event.rows ?? 10);
+    const cambio = normalizarCambioPagina(event, this.pageSize());
+    this.currentPage.set(cambio.page);
+    this.pageSize.set(cambio.rows);
     this.loadCitas();
   }
 

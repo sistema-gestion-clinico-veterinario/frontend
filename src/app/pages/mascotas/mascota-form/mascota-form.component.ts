@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { DialogModule } from 'primeng/dialog';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 
 import { MascotaService } from '../../../core/services/mascota.service';
 import { ApoderadoService } from '../../../core/services/apoderado.service';
@@ -60,6 +60,7 @@ export class MascotaFormComponent implements OnInit, OnDestroy {
   private readonly historiaClinicaService = inject(HistoriaClinicaService);
   readonly mediaService     = inject(MediaService);
   private readonly messageService   = inject(MessageService);
+  private readonly confirmationService = inject(ConfirmationService);
   private readonly router           = inject(Router);
   private readonly route            = inject(ActivatedRoute);
   readonly authStore                = inject(AuthStore);
@@ -373,17 +374,25 @@ export class MascotaFormComponent implements OnInit, OnDestroy {
   revocarRelacion(relacion: MascotaRelacionResponse) {
     const uuid = this.mascotaUuid();
     if (!uuid || relacion.tipoRelacion === 'PROPIETARIO_PRINCIPAL') return;
-    if (!window.confirm(`¿Revocar la autorización de ${relacion.personaNombre}?`)) return;
-    this.mascotaService.revocarRelacion(uuid, relacion.uuid).subscribe({
-      next: res => {
-        this.loadRelaciones();
-        this.messageService.add({ severity: 'success', summary: 'Autorización revocada', detail: 'La persona ya no podrá actuar por esta mascota.' });
-        const aviso = (res.message ?? '').replace(/^Autorización revocada\.?\s*/, '');
-        if (aviso) {
-          this.messageService.add({ severity: 'warn', summary: 'Estado de la mascota', detail: aviso, life: 9000 });
-        }
-      },
-      error: err => this.messageService.add({ severity: 'error', summary: 'No se pudo revocar', detail: err.error?.message || 'Inténtalo nuevamente.' })
+    this.confirmationService.confirm({
+      header: 'Revocar autorización',
+      message: `¿Revocar la autorización de ${relacion.personaNombre}?`,
+      icon: 'pi pi-user-minus',
+      acceptLabel: 'Sí, revocar',
+      rejectLabel: 'Cancelar',
+      accept: () => {
+        this.mascotaService.revocarRelacion(uuid, relacion.uuid).subscribe({
+          next: res => {
+            this.loadRelaciones();
+            this.messageService.add({ severity: 'success', summary: 'Autorización revocada', detail: 'La persona ya no podrá actuar por esta mascota.' });
+            const aviso = (res.message ?? '').replace(/^Autorización revocada\.?\s*/, '');
+            if (aviso) {
+              this.messageService.add({ severity: 'warn', summary: 'Estado de la mascota', detail: aviso, life: 9000 });
+            }
+          },
+          error: err => this.messageService.add({ severity: 'error', summary: 'No se pudo revocar', detail: err.error?.message || 'Inténtalo nuevamente.' })
+        });
+      }
     });
   }
 

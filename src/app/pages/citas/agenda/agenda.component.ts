@@ -1,3 +1,4 @@
+import { normalizarCambioPagina } from '../../../shared/utils/paginacion.util';
 import { Component, OnInit, OnDestroy, ViewChild, inject, signal, computed, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
@@ -36,7 +37,6 @@ import type { CalendarOptions, EventContentArg, EventInput } from '@fullcalendar
 
 import { TooltipModule } from 'primeng/tooltip';
 import { MenuModule } from 'primeng/menu';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { PaginatorModule } from 'primeng/paginator';
 import { SkeletonModule } from 'primeng/skeleton';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
@@ -92,7 +92,6 @@ interface HorarioResumen {
     TooltipModule,
     MenuModule,
 
-    ConfirmDialogModule,
     ToastModule,
     PaginatorModule,
     SkeletonModule,
@@ -103,7 +102,7 @@ interface HorarioResumen {
     PaymentDialogComponent,
     AppointmentFormPanelComponent
   ],
-  providers: [MessageService, ConfirmationService],
+  providers: [MessageService],
   templateUrl: './agenda.component.html',
   styleUrl: './agenda.component.scss'
 })
@@ -1924,8 +1923,9 @@ export class AgendaComponent implements OnInit, OnDestroy {
   }
 
   onAgendaPageChange(event: any) {
-    this.agendaPageSize = Number(event.rows) || 10;
-    this.loadCitas(event);
+    const cambio = normalizarCambioPagina(event, this.agendaPageSize);
+    this.agendaPageSize = cambio.rows;
+    this.loadCitas({ ...event, first: cambio.first, rows: cambio.rows, page: cambio.page });
   }
 
   private parseDateStr(value: string): Date {

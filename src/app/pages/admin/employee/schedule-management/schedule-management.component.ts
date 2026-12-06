@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 import { DatePicker } from 'primeng/datepicker';
 import { Toast } from 'primeng/toast';
-import { ConfirmDialog } from 'primeng/confirmdialog';
 import { Checkbox } from 'primeng/checkbox';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ActivatedRoute } from '@angular/router';
@@ -20,11 +19,10 @@ import { toDateInputKey } from '../../../../core/utils/input-validation.util';
     ReactiveFormsModule,
     DatePicker,
     Toast,
-    ConfirmDialog,
     Checkbox,
     HasPermissionDirective
   ],
-  providers: [MessageService, ConfirmationService],
+  providers: [MessageService],
   templateUrl: './schedule-management.component.html',
   styleUrls: ['./schedule-management.component.scss']
 })

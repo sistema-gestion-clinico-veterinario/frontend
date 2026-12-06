@@ -58,24 +58,24 @@
           <table class="w-full text-sm">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-100">
-                <th class="text-left px-5 py-2.5 text-xs font-medium text-slate-400 uppercase tracking-wider">Producto</th>
-                <th class="text-left px-5 py-2.5 text-xs font-medium text-slate-400 uppercase tracking-wider">Lote</th>
-                <th class="text-left px-5 py-2.5 text-xs font-medium text-slate-400 uppercase tracking-wider">Vencimiento</th>
-                <th class="text-right px-5 py-2.5 text-xs font-medium text-slate-400 uppercase tracking-wider">Cantidad</th>
-                <th class="text-right px-5 py-2.5 text-xs font-medium text-slate-400 uppercase tracking-wider">Costo unit.</th>
-                <th class="text-left px-5 py-2.5 text-xs font-medium text-slate-400 uppercase tracking-wider">Estado</th>
-                <th class="px-5 py-2.5 w-20"></th>
+                <th class="text-left px-5 py-2 text-xs font-medium text-slate-400 uppercase tracking-wider">Producto</th>
+                <th class="text-left px-5 py-2 text-xs font-medium text-slate-400 uppercase tracking-wider">Lote</th>
+                <th class="text-left px-5 py-2 text-xs font-medium text-slate-400 uppercase tracking-wider">Vencimiento</th>
+                <th class="text-right px-5 py-2 text-xs font-medium text-slate-400 uppercase tracking-wider">Cantidad</th>
+                <th class="text-right px-5 py-2 text-xs font-medium text-slate-400 uppercase tracking-wider">Costo unit.</th>
+                <th class="text-left px-5 py-2 text-xs font-medium text-slate-400 uppercase tracking-wider">Estado</th>
+                <th class="px-5 py-2 w-20"></th>
               </tr>
             </thead>
             <tbody>
               @for (lote of lotes(); track lote.id) {
                 <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50 transition-colors" [class.opacity-60]="!lote.activo">
-                  <td class="px-5 py-2.5">
+                  <td class="px-5 py-2">
                     <p class="font-medium text-slate-800">{{ lote.productoNombre }}</p>
                     <p class="text-xs text-slate-400 font-mono">{{ lote.productoSku }}</p>
                   </td>
-                  <td class="px-5 py-2.5 text-slate-700">{{ lote.numeroLote }}</td>
-                  <td class="px-5 py-2.5">
+                  <td class="px-5 py-2 text-slate-700">{{ lote.numeroLote }}</td>
+                  <td class="px-5 py-2">
                     <div class="flex items-center gap-1.5">
                       <span class="text-slate-700">{{ lote.fechaVencimiento | date:'dd/MM/yyyy' }}</span>
                       @if (loteVencido(lote.fechaVencimiento)) {
@@ -85,9 +85,9 @@
                       }
                     </div>
                   </td>
-                  <td class="px-5 py-2.5 text-right text-slate-700">{{ lote.cantidad }} / {{ lote.cantidadInicial }}</td>
-                  <td class="px-5 py-2.5 text-right text-slate-700">{{ lote.costoUnitario ? ('S/ ' + (lote.costoUnitario | number:'1.2-2')) : '—' }}</td>
-                  <td class="px-5 py-2.5">
+                  <td class="px-5 py-2 text-right text-slate-700">{{ lote.cantidad }} / {{ lote.cantidadInicial }}</td>
+                  <td class="px-5 py-2 text-right text-slate-700">{{ lote.costoUnitario ? ('S/ ' + (lote.costoUnitario | number:'1.2-2')) : '—' }}</td>
+                  <td class="px-5 py-2">
                     <button *appHasPermission="'VISTA_LOTES:modificar'"
                       (click)="openConfirm(lote.activo ? 'Desactivar lote' : 'Activar lote', '¿Está seguro de ' + (lote.activo ? 'desactivar' : 'activar') + ' el lote «' + lote.numeroLote + '»?', 'toggle', lote, 'warning', 'Confirmar')"
                       [class]="lote.activo ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-600 border-rose-200'"
@@ -95,7 +95,7 @@
                       {{ lote.activo ? 'Activo' : 'Inactivo' }}
                     </button>
                   </td>
-                  <td class="px-5 py-2.5 text-right">
+                  <td class="px-5 py-2 text-right">
                     <div class="flex items-center justify-end gap-1">
                       <button *appHasPermission="'VISTA_LOTES:modificar'" (click)="openModal(lote)" aria-label="Editar lote"
                         class="p-2 rounded-lg text-slate-500 hover:text-blue-500 hover:bg-blue-50 transition-colors">

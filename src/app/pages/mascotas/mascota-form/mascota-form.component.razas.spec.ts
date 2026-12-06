@@ -1,3 +1,4 @@
+import { ConfirmationService } from 'primeng/api';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -18,6 +19,7 @@ describe('MascotaFormComponent — búsqueda de raza', () => {
     await TestBed.configureTestingModule({
       imports: [MascotaFormComponent, HttpClientTestingModule],
       providers: [
+        ConfirmationService,
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate', 'navigateByUrl', 'getCurrentNavigation']) },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null }, queryParamMap: { get: () => null } }, params: of({}), queryParams: of({}) } }
       ]

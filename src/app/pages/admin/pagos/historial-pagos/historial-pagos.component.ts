@@ -1,3 +1,4 @@
+import { normalizarCambioPagina } from '../../../../shared/utils/paginacion.util';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -46,8 +47,9 @@ export class HistorialPagosComponent implements OnInit {
 
   cargar(event?: any) {
     if (event) {
-      this.currentPage.set(event.first / event.rows);
-      this.pageSize.set(event.rows);
+      const cambio = normalizarCambioPagina(event, this.pageSize());
+      this.currentPage.set(cambio.page);
+      this.pageSize.set(cambio.rows);
     }
     this.cargando.set(true);
     this.pagoService.listarHistorialPorEmpresa(
