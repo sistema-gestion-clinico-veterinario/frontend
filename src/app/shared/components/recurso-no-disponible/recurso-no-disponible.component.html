@@ -30,12 +30,12 @@
   <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
     <button type="button" (click)="volver.emit()"
       class="inline-flex h-11 items-center justify-center gap-2 border border-slate-300 bg-white px-6 text-sm font-bold text-slate-600 hover:bg-slate-50">
-      <i class="pi pi-arrow-left text-xs"></i> {{ etiquetaVolver() }}
+      <app-vet-icon name="flecha-izq" class="text-xs" /> {{ etiquetaVolver() }}
     </button>
     @if (motivo() === 'FALLO') {
       <button type="button" (click)="reintentar.emit()"
         class="inline-flex h-11 items-center justify-center gap-2 bg-blue-500 px-6 text-sm font-bold text-white hover:bg-blue-600">
-        <i class="pi pi-refresh text-xs"></i> Reintentar
+        <app-vet-icon name="actualizar" class="text-xs" /> Reintentar
       </button>
     }
   </div>

@@ -11,11 +11,11 @@
       <div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-center lg:justify-start">
         <button type="button" (click)="volver()"
           class="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-6 text-sm font-bold text-slate-600 hover:bg-slate-50">
-          <i class="pi pi-arrow-left text-xs"></i> Volver atrás
+          <app-vet-icon name="flecha-izq" class="text-xs" /> Volver atrás
         </button>
         <button type="button" (click)="irAlInicio()"
           class="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary)] px-7 text-sm font-bold text-white hover:brightness-95">
-          <i [class]="haySesion ? 'pi pi-home text-xs' : 'pi pi-sign-in text-xs'"></i>
+          <app-vet-icon [pi]="haySesion ? 'pi pi-home text-xs' : 'pi pi-sign-in text-xs'" />
           {{ haySesion ? 'Ir al inicio' : 'Ir al inicio de sesión' }}
         </button>
       </div>

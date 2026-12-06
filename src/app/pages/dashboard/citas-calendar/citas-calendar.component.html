@@ -1,11 +1,11 @@
 <div class="dashboard-calendar-shell">
   <div class="calendar-month-nav">
     <button type="button" (click)="irAnterior()" title="Mes anterior" aria-label="Mes anterior" class="calendar-nav-button">
-      <i class="pi pi-chevron-left"></i>
+      <app-vet-icon name="chevron-izq" />
     </button>
     <button type="button" (click)="irHoy()" title="Volver al mes actual" class="calendar-month-title">{{ titulo() }}</button>
     <button type="button" (click)="irSiguiente()" title="Mes siguiente" aria-label="Mes siguiente" class="calendar-nav-button">
-      <i class="pi pi-chevron-right"></i>
+      <app-vet-icon name="chevron-der" />
     </button>
   </div>
 

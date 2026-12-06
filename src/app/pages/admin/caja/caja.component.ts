@@ -29,11 +29,12 @@ import { ApoderadoListResponse } from '../../../models/response/apoderado-list-r
 import { VentaLibreService } from '../../../core/services/venta-libre.service';
 import { VentaLibreItemRequest } from '../../../models/request/venta-libre-request';
 import { etiquetaAplicacionEspecie, EtiquetaAplicacionEspecie, productoCompatibleConEspecie } from '../../../shared/utils/especie-producto.util';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-caja',
   standalone: true,
-  imports: [FormsModule, ToastModule, PaginatorModule],
+  imports: [VetIconComponent, FormsModule, ToastModule, PaginatorModule],
   providers: [MessageService],
   templateUrl: './caja.component.html',
   styleUrl: './caja.component.scss'

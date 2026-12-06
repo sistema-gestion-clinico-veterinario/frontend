@@ -4,6 +4,7 @@ import { CancelacionDatosService } from '../../../core/services/cancelacion-dato
 import { CancelacionDatosElegibilidad } from '../../../models/privacy/cancelacion-datos.model';
 import { CodigoVerificacionComponent } from '../../../shared/components/codigo-verificacion/codigo-verificacion.component';
 import { AuthStore } from '../../../store/auth.store';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 const ESPERA_REENVIO_SEGUNDOS = 60;
 
@@ -11,7 +12,7 @@ const ESPERA_REENVIO_SEGUNDOS = 60;
   selector: 'app-cancelar-datos-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, CodigoVerificacionComponent],
+  imports: [VetIconComponent, CommonModule, CodigoVerificacionComponent],
   templateUrl: './cancelar-datos-card.component.html'
 })
 export class CancelarDatosCardComponent implements OnInit {

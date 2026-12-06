@@ -9,11 +9,12 @@ import { AvisoVersion, CamposAvisoPrivacidad, VistaPreviaAviso } from '../../../
 import { AudienciaAvisoPrivacidad } from '../../../types/privacy/audiencia-aviso-privacidad.type';
 import { AuthStore } from '../../../store/auth.store';
 import { CompanyComplianceService } from '../../../core/services/company-compliance.service';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-privacidad',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
   providers: [MessageService],
   templateUrl: './privacidad.component.html',
   styleUrl: './privacidad.component.scss'

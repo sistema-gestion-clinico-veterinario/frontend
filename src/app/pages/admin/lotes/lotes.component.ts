@@ -14,12 +14,13 @@ import { ProductoResponse } from '../../../models/response/producto-response';
 import { LoadingStore } from '../../../store/loading.store';
 import { AuthStore } from '../../../store/auth.store';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-lotes',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, PaginatorModule, SkeletonModule, ToastModule, HasPermissionDirective],
+  imports: [VetIconComponent, CommonModule, FormsModule, ReactiveFormsModule, PaginatorModule, SkeletonModule, ToastModule, HasPermissionDirective],
   providers: [MessageService],
   templateUrl: './lotes.component.html'
 })

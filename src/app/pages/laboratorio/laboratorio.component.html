@@ -3,7 +3,7 @@
 } @else if (!iaDisponible()) {
   <div class="min-h-screen bg-blue-50 p-6 sm:p-8">
     <div class="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-8 text-center">
-      <i class="pi pi-lock mb-3 text-3xl text-slate-300"></i>
+      <app-vet-icon name="candado" class="mb-3 text-3xl text-slate-300" />
       <h1 class="text-xl font-extrabold text-slate-800">Funcionalidad no contratada</h1>
       <p class="mt-2 text-sm text-slate-500">El análisis de laboratorio con inteligencia artificial no está habilitado para esta clínica.</p>
     </div>
@@ -39,7 +39,7 @@
 
           <div [class]="arrastrar() ? 'bg-blue-100 text-blue-500' : 'bg-slate-100 text-slate-400'"
             class="w-14 h-14 rounded-xl flex items-center justify-center transition-all">
-            <i class="pi pi-upload text-2xl"></i>
+            <app-vet-icon name="subir" class="text-2xl" />
           </div>
 
           @if (!archivo()) {
@@ -58,7 +58,7 @@
           @if (archivo()) {
             <button (click)="limpiar()"
               class="mt-3 w-full text-xs text-slate-400 hover:text-rose-500 hover:bg-rose-50 py-2 rounded-lg transition-all font-medium">
-              <i class="pi pi-times text-xs mr-1"></i> Quitar archivo
+              <app-vet-icon name="cerrar" class="text-xs mr-1" /> Quitar archivo
             </button>
           }
         </div>
@@ -138,10 +138,10 @@
         <button (click)="analizar()" [disabled]="!puedeAnalizar()"
           class="w-full h-12 bg-blue-500 hover:bg-blue-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2">
           @if (!cargando()) {
-            <i class="pi pi-search-plus"></i>
+            <app-vet-icon name="lupa-mas" />
           }
           @if (cargando()) {
-            <i  class="pi pi-spin pi-spinner"></i>
+            <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none" />
           }
           {{ cargando() ? 'Analizando...' : 'Analizar laboratorio' }}
         </button>
@@ -154,7 +154,7 @@
         @if (!resultado() && !cargando()) {
           <div class="bg-white border border-slate-200 rounded-xl flex flex-col items-center justify-center py-14 sm:py-24 px-4 text-center">
             <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mb-4">
-              <i class="pi pi-chart-bar text-3xl text-slate-300"></i>
+              <app-vet-icon name="grafico" class="text-3xl text-slate-300" />
             </div>
             <p class="text-sm font-semibold text-slate-400">Sube un PDF o imagen para ver los resultados</p>
           </div>
@@ -196,7 +196,7 @@
           @if (res.alertas.length) {
             <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
               <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-2">
-                <i class="pi pi-exclamation-triangle text-amber-500"></i>
+                <app-vet-icon name="alerta" class="text-amber-500" />
                 <h2 class="text-sm font-bold text-slate-800">Alertas ({{ res.alertas.length }})</h2>
               </div>
               <ul class="divide-y divide-slate-50">
@@ -339,7 +339,7 @@
           @if (res.comentarios_clinicos.length) {
             <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
               <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-2">
-                <i class="pi pi-comment text-slate-400"></i>
+                <app-vet-icon name="comentario" class="text-slate-400" />
                 <h2 class="text-sm font-bold text-slate-800">Comentarios clínicos IDEXX</h2>
               </div>
               <ul class="divide-y divide-slate-50">

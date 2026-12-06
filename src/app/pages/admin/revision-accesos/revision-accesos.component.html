@@ -3,7 +3,7 @@
 <div class="min-h-screen bg-blue-50 p-3 font-['Barlow'] sm:p-4 lg:p-8">
   <div class="mb-6 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
     <div class="flex items-center gap-3">
-      <i class="pi pi-verified text-blue-500 text-3xl shrink-0"></i>
+      <app-vet-icon name="escudo" class="text-blue-500 text-3xl shrink-0" />
       <div>
         <p class="text-[11px] font-bold uppercase tracking-[.14em] text-blue-500">Seguridad</p>
         <h1 class="text-xl font-extrabold leading-tight tracking-tight text-slate-900">Revisión de accesos privilegiados</h1>
@@ -12,7 +12,7 @@
     </div>
     <a routerLink="/admin/roles"
       class="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 text-sm font-medium text-slate-600 hover:border-blue-500 hover:text-blue-500 sm:w-auto">
-      <i class="pi pi-arrow-left text-xs"></i>
+      <app-vet-icon name="flecha-izq" class="text-xs" />
       Volver a roles
     </a>
   </div>
@@ -33,7 +33,7 @@
     </div>
   } @else if (error()) {
     <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600" role="alert">
-      <i class="pi pi-exclamation-triangle text-red-500"></i>
+      <app-vet-icon name="alerta" class="text-red-500" />
       <span>{{ error() }}</span>
       <button type="button" class="ml-auto text-sm font-medium text-blue-500 hover:underline" (click)="cargar()">Reintentar</button>
     </div>
@@ -55,17 +55,17 @@
       </div>
 
       <div class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-none">
-        <i class="pi pi-clock shrink-0 text-2xl text-blue-500"></i>
+        <app-vet-icon name="reloj" class="shrink-0 text-2xl text-blue-500" />
         <div><p class="text-xs font-semibold text-slate-400">Por decidir</p><p class="text-2xl font-extrabold text-slate-800" data-testid="contador-pendientes">{{ pendientes() }}</p><p class="text-xs text-slate-400">de {{ items().length }} accesos</p></div>
       </div>
 
       <div class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-none">
-        <i class="pi pi-check-circle shrink-0 text-2xl text-green-600"></i>
+        <app-vet-icon name="check-circulo" class="shrink-0 text-2xl text-green-600" />
         <div><p class="text-xs font-semibold text-slate-400">Se mantienen</p><p class="text-2xl font-extrabold text-green-700" data-testid="contador-mantenidos">{{ mantenidos() }}</p><p class="text-xs text-slate-400">accesos</p></div>
       </div>
 
       <div class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-none">
-        <i class="pi pi-times-circle shrink-0 text-2xl text-red-500"></i>
+        <app-vet-icon name="cerrar-circulo" class="shrink-0 text-2xl text-red-500" />
         <div><p class="text-xs font-semibold text-slate-400">Se retiran</p><p class="text-2xl font-extrabold text-red-500" data-testid="contador-retiros">{{ retiros() }}</p><p class="text-xs text-slate-400">accesos</p></div>
       </div>
     </div>
@@ -76,13 +76,13 @@
           class="flex h-9 items-center justify-center gap-1.5 rounded-lg border px-3 text-sm font-medium"
           [class.border-green-600]="estadoDeLaDecision(item) === 'KEEP'" [class.bg-green-600]="estadoDeLaDecision(item) === 'KEEP'" [class.text-white]="estadoDeLaDecision(item) === 'KEEP'"
           [class.border-slate-200]="estadoDeLaDecision(item) !== 'KEEP'" [class.bg-white]="estadoDeLaDecision(item) !== 'KEEP'" [class.text-slate-600]="estadoDeLaDecision(item) !== 'KEEP'">
-          <i class="pi pi-check text-xs"></i>Mantener
+          <app-vet-icon name="check" class="text-xs" />Mantener
         </button>
         <button type="button" (click)="decidir(item, 'REVOKE')" [attr.aria-pressed]="estadoDeLaDecision(item) === 'REVOKE'"
           class="flex h-9 items-center justify-center gap-1.5 rounded-lg border px-3 text-sm font-medium"
           [class.border-red-500]="estadoDeLaDecision(item) === 'REVOKE'" [class.bg-red-500]="estadoDeLaDecision(item) === 'REVOKE'" [class.text-white]="estadoDeLaDecision(item) === 'REVOKE'"
           [class.border-slate-200]="estadoDeLaDecision(item) !== 'REVOKE'" [class.bg-white]="estadoDeLaDecision(item) !== 'REVOKE'" [class.text-slate-600]="estadoDeLaDecision(item) !== 'REVOKE'">
-          <i class="pi pi-times text-xs"></i>Retirar
+          <app-vet-icon name="cerrar" class="text-xs" />Retirar
         </button>
       </div>
     </ng-template>
@@ -133,7 +133,7 @@
           @if (puedeRegistrar() && pendientes() > 0) {
             <button type="button" (click)="mantenerPendientes()"
               class="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 text-sm font-medium text-slate-600 hover:border-blue-500 hover:text-blue-500 sm:w-auto">
-              <i class="pi pi-check text-xs"></i>
+              <app-vet-icon name="check" class="text-xs" />
               Mantener los {{ pendientes() }} pendientes
             </button>
           }
@@ -142,12 +142,12 @@
 
       @if (items().length === 0) {
         <div class="px-6 py-16 text-center">
-          <i class="pi pi-users mb-3 block text-3xl text-slate-200"></i>
+          <app-vet-icon name="usuarios" class="mb-3 block text-3xl text-slate-200" />
           <p class="text-sm font-medium text-slate-400">No hay accesos privilegiados vigentes en esta empresa</p>
         </div>
       } @else if (gruposVisibles().length === 0) {
         <div class="px-6 py-16 text-center">
-          <i class="pi pi-check-circle mb-3 block text-3xl text-slate-200"></i>
+          <app-vet-icon name="check-circulo" class="mb-3 block text-3xl text-slate-200" />
           <p class="text-sm font-medium text-slate-400">No quedan accesos por decidir. Revisa las observaciones y registra la revisión.</p>
         </div>
       } @else {
@@ -249,7 +249,7 @@
       <div class="mb-6 flex justify-end">
         <button type="button" (click)="abrirCierre()"
           class="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-blue-500 px-5 text-sm font-medium text-white hover:bg-blue-600 sm:w-auto">
-          <i class="pi pi-check-circle text-xs"></i>Finalizar revisión
+          <app-vet-icon name="check-circulo" class="text-xs" />Finalizar revisión
         </button>
       </div>
     }
@@ -263,7 +263,7 @@
           @for (revision of historial(); track revision.id) {
             <li class="flex flex-col gap-4 px-4 py-4 transition hover:bg-slate-50 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
               <div class="flex min-w-0 items-start gap-3">
-                <i class="pi pi-history mt-0.5 shrink-0 text-lg text-blue-500"></i>
+                <app-vet-icon name="historial" class="mt-0.5 shrink-0 text-lg text-blue-500" />
                 <div class="min-w-0">
                   <p class="font-extrabold text-slate-800">{{ revision.performedAt | date: 'dd/MM/yyyy, HH:mm' }}</p>
                   <p class="mt-0.5 truncate text-xs text-slate-400">{{ revision.performedByEmail || 'Cuenta eliminada' }}</p>
@@ -276,7 +276,7 @@
               </div>
               <button type="button" (click)="verDetalle(revision)"
                 class="flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-600 hover:border-blue-500 hover:text-blue-500 lg:w-auto">
-                Ver detalle <i class="pi pi-chevron-right text-[10px]"></i>
+                Ver detalle <app-vet-icon name="chevron-der" class="text-[10px]" />
               </button>
             </li>
           }
@@ -290,7 +290,7 @@
       <div class="w-full max-w-xl rounded-t-2xl border border-slate-200 bg-white shadow-none sm:rounded-xl" (click)="$event.stopPropagation()">
         <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <div><h2 id="titulo-cierre" class="font-extrabold text-slate-900">Finalizar revisión</h2><p class="mt-0.5 text-xs text-slate-400">{{ mantenidos() }} conservados · {{ retiros() }} retirados</p></div>
-          <button type="button" (click)="cerrarCierre()" class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Cerrar"><i class="pi pi-times"></i></button>
+          <button type="button" (click)="cerrarCierre()" class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Cerrar"><app-vet-icon name="cerrar" /></button>
         </div>
         <div class="px-5 py-4">
           <div class="flex items-center justify-between gap-3">
@@ -312,7 +312,7 @@
               class="flex h-10 items-center justify-center rounded-lg bg-red-500 px-5 text-sm font-medium text-white hover:bg-red-600 disabled:opacity-50">{{ enviando() ? 'Registrando…' : 'Confirmar retiros' }}</button>
           } @else {
             <button type="button" (click)="solicitarRegistro()" [disabled]="enviando()"
-              class="flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-500 px-5 text-sm font-medium text-white hover:bg-blue-600 disabled:opacity-50"><i class="pi pi-save text-xs"></i>{{ enviando() ? 'Registrando…' : 'Registrar revisión' }}</button>
+              class="flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-500 px-5 text-sm font-medium text-white hover:bg-blue-600 disabled:opacity-50"><app-vet-icon name="guardar" class="text-xs" />{{ enviando() ? 'Registrando…' : 'Registrar revisión' }}</button>
           }
         </div>
       </div>

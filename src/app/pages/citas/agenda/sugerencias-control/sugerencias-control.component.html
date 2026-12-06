@@ -3,7 +3,7 @@
     <button type="button" (click)="colapsado.set(!colapsado())"
       class="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-50 transition-all">
       <div class="flex items-center gap-2.5">
-        <i class="pi pi-bell text-amber-500 text-sm"></i>
+        <app-vet-icon name="campana" class="text-amber-500 text-sm" />
         <span class="text-sm font-extrabold text-slate-800">Sugerencias de control</span>
         <span class="grid min-w-5 place-items-center rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">{{ sugerencias().length }}</span>
       </div>

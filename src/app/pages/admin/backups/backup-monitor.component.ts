@@ -4,6 +4,7 @@ import { PaginatorModule } from 'primeng/paginator';
 import { SkeletonModule } from 'primeng/skeleton';
 import { BackupMonitorService } from '../../../core/services/backup-monitor.service';
 import { BackupComponentStatus, BackupExecution, BackupRunStatus, BackupSummary } from '../../../models/backup/backup-execution.model';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 interface PasoDeConfiguracion {
   titulo: string;
@@ -14,7 +15,7 @@ interface PasoDeConfiguracion {
 @Component({
   selector: 'app-backup-monitor',
   standalone: true,
-  imports: [CommonModule, PaginatorModule, SkeletonModule],
+  imports: [VetIconComponent, CommonModule, PaginatorModule, SkeletonModule],
   templateUrl: './backup-monitor.component.html'
 })
 export class BackupMonitorComponent implements OnInit {

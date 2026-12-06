@@ -15,12 +15,13 @@ import { MediaService } from '../../../core/services/media.service';
 import { PendientesPrivacidadService } from '../../../core/services/pendientes-privacidad.service';
 import { PendientePrivacidad } from '../../../models/ui/pendiente-privacidad.model';
 import { IndicadorModoAhorroComponent } from '../../../shared/components/indicador-modo-ahorro/indicador-modo-ahorro.component';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-navbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ToastModule, IndicadorModoAhorroComponent],
+  imports: [VetIconComponent, CommonModule, FormsModule, RouterModule, ToastModule, IndicadorModoAhorroComponent],
   providers: [MessageService],
   templateUrl: './navbar.component.html'
 })

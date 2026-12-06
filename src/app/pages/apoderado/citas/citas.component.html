@@ -7,7 +7,7 @@
     <div>
       <h1 class="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-3">
         <span class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
-          <i class="pi pi-calendar text-xl text-blue-500"></i>
+          <app-vet-icon name="calendario" class="text-xl text-blue-500" />
         </span>
         Mis Citas
       </h1>
@@ -15,7 +15,7 @@
     </div>
     <button *appHasPermission="'VISTA_MIS_CITAS:escribir'" (click)="openNuevaCita()"
       class="h-10 flex items-center gap-2 bg-blue-500 text-white font-semibold rounded-xl px-5 text-sm shadow-blue-500/20 hover:shadow-md hover:shadow-blue-500/30 hover:brightness-110 transition-all active:scale-[0.97] cursor-pointer">
-      <i class="pi pi-plus text-xs"></i>
+      <app-vet-icon name="mas" class="text-xs" />
       Nueva Cita
     </button>
   </div>
@@ -24,7 +24,7 @@
   @if (!isCurrentlyOpen()) {
     <div
       class="mb-6 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-start gap-3">
-      <i class="pi pi-exclamation-triangle text-amber-500 text-lg mt-0.5"></i>
+      <app-vet-icon name="alerta" class="text-amber-500 text-lg mt-0.5" />
       <div class="text-sm text-amber-800 leading-relaxed">
         <strong class="font-bold">En este momento no nos encontramos en horario de atención.</strong>
         Si tu mascota se encuentra en una emergencia, puedes comunicarte al
@@ -74,7 +74,7 @@
     <!-- Toolbar -->
     <div class="bg-white rounded-xl border border-slate-200/70 px-4 py-3 mb-6 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2">
-        <i class="pi pi-filter text-xs text-slate-400"></i>
+        <app-vet-icon name="filtro" class="text-xs text-slate-400" />
         <p-select
           [options]="petFilterOptions()"
           [(ngModel)]="selectedPetFilter"
@@ -105,12 +105,12 @@
         <button (click)="citasViewMode.set('list')"
           [class]="citasViewMode() === 'list' ? 'bg-blue-500 text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-700'"
           class="w-8 h-8 flex items-center justify-center rounded-lg text-xs transition-all cursor-pointer">
-          <i class="pi pi-list"></i>
+          <app-vet-icon name="lista" />
         </button>
         <button (click)="citasViewMode.set('grid')"
           [class]="citasViewMode() === 'grid' ? 'bg-blue-500 text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-700'"
           class="w-8 h-8 flex items-center justify-center rounded-lg text-xs transition-all cursor-pointer">
-          <i class="pi pi-th-large"></i>
+          <app-vet-icon name="cuadricula" />
         </button>
       </div>
     </div>
@@ -155,26 +155,26 @@
                   @if (canUpdateDetails(cita)) {
                     <button (click)="editCitaDetails(cita)" title="Editar"
                       class="w-7 h-7 flex items-center justify-center rounded-lg text-blue-600 hover:bg-blue-50 hover:text-blue-700 transition-all cursor-pointer">
-                      <i class="pi pi-pencil text-[11px]"></i>
+                      <app-vet-icon name="lapiz" class="text-[11px]" />
                     </button>
                   }
                   @if (canReschedule(cita)) {
                     <button (click)="rescheduleCita(cita)" title="Reprogramar"
                       class="w-7 h-7 flex items-center justify-center rounded-lg text-blue-600 hover:bg-blue-50 hover:text-blue-700 transition-all cursor-pointer">
-                      <i class="pi pi-calendar-plus text-[11px]"></i>
+                      <app-vet-icon name="calendario" class="text-[11px]" />
                     </button>
                   }
                   @if (canPagar(cita)) {
                     <button (click)="openPagoModal(cita)" title="Pagar con Yape"
                       class="h-7 px-2 flex items-center gap-1 rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 transition-all cursor-pointer text-[9px] font-black uppercase tracking-wide">
-                      <i class="pi pi-mobile text-[9px]"></i>
+                      <app-vet-icon name="movil" class="text-[9px]" />
                       Pagar
                     </button>
                   }
                   @if (canCancel(cita)) {
                     <button (click)="cancelCita(cita)" title="Cancelar cita"
                       class="w-7 h-7 flex items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition-all cursor-pointer">
-                      <i class="pi pi-times-circle text-[11px]"></i>
+                      <app-vet-icon name="cerrar-circulo" class="text-[11px]" />
                     </button>
                   }
                   @if (!canUpdateDetails(cita) && !canReschedule(cita) && !canPagar(cita) && !canCancel(cita)) {
@@ -188,7 +188,7 @@
             <tr>
               <td colspan="6" class="py-16 text-center">
                 <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-4">
-                  <i class="pi pi-calendar text-2xl text-slate-300"></i>
+                  <app-vet-icon name="calendario" class="text-2xl text-slate-300" />
                 </div>
                 <p class="text-sm font-semibold text-slate-500">No hay citas registradas</p>
                 <p class="text-xs text-slate-400 mt-1">Programa una nueva cita para verla aquí.</p>
@@ -235,14 +235,14 @@
             <!-- Card body -->
             <div class="p-4 flex-1 space-y-3">
               <div class="flex items-start gap-2.5">
-                <i class="pi pi-tag text-[11px] text-slate-400 mt-0.5"></i>
+                <app-vet-icon name="etiqueta" class="text-[11px] text-slate-400 mt-0.5" />
                 <div>
                   <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Servicio</p>
                   <p class="text-sm font-semibold text-slate-700">{{ cita.servicioNombre }}</p>
                 </div>
               </div>
               <div class="flex items-start gap-2.5">
-                <i class="pi pi-user text-[11px] text-slate-400 mt-0.5"></i>
+                <app-vet-icon name="usuario" class="text-[11px] text-slate-400 mt-0.5" />
                 <div>
                   <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Profesional</p>
                   <p class="text-sm font-medium text-slate-600">{{ cita.veterinarioNombre || '—' }}</p>
@@ -250,11 +250,11 @@
               </div>
               <div class="flex items-center gap-3 bg-slate-50 rounded-lg px-3 py-2.5 border border-slate-100/60">
                 <div class="flex items-center gap-2 flex-1">
-                  <i class="pi pi-calendar text-[11px] text-slate-400"></i>
+                  <app-vet-icon name="calendario" class="text-[11px] text-slate-400" />
                   <span class="text-xs font-semibold text-slate-700">{{ cita.fechaHoraInicio | date:'d MMM' }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <i class="pi pi-clock text-[11px] text-slate-400"></i>
+                  <app-vet-icon name="reloj" class="text-[11px] text-slate-400" />
                   <span class="text-xs font-semibold text-slate-700">{{ cita.fechaHoraInicio | date:'h:mm a' }}</span>
                 </div>
               </div>
@@ -270,28 +270,28 @@
               @if (canUpdateDetails(cita)) {
                 <button (click)="editCitaDetails(cita)"
                   class="flex-1 h-8 flex items-center justify-center gap-1.5 bg-white hover:bg-blue-50 text-blue-600 border border-slate-200 rounded-lg text-[11px] font-semibold transition-all cursor-pointer">
-                  <i class="pi pi-pencil text-[10px]"></i>
+                  <app-vet-icon name="lapiz" class="text-[10px]" />
                   Editar
                 </button>
               }
               @if (canReschedule(cita)) {
                 <button (click)="rescheduleCita(cita)"
                   class="flex-1 h-8 flex items-center justify-center gap-1.5 bg-white hover:bg-blue-50 text-blue-600 border border-slate-200 rounded-lg text-[11px] font-semibold transition-all cursor-pointer">
-                  <i class="pi pi-calendar-plus text-[10px]"></i>
+                  <app-vet-icon name="calendario" class="text-[10px]" />
                   Reprogramar
                 </button>
               }
               @if (canPagar(cita)) {
                 <button (click)="openPagoModal(cita)"
                   class="flex-1 h-8 flex items-center justify-center gap-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-[11px] font-bold transition-all cursor-pointer">
-                  <i class="pi pi-mobile text-[10px]"></i>
+                  <app-vet-icon name="movil" class="text-[10px]" />
                   Pagar
                 </button>
               }
               @if (canCancel(cita)) {
                 <button (click)="cancelCita(cita)"
                   class="flex-1 h-8 flex items-center justify-center gap-1.5 bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 rounded-lg text-[11px] font-semibold transition-all cursor-pointer">
-                  <i class="pi pi-times-circle text-[10px]"></i>
+                  <app-vet-icon name="cerrar-circulo" class="text-[10px]" />
                   Cancelar
                 </button>
               }
@@ -302,7 +302,7 @@
         @if (citas().length === 0) {
           <div class="col-span-full py-16 text-center">
             <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-4">
-              <i class="pi pi-calendar text-2xl text-slate-300"></i>
+              <app-vet-icon name="calendario" class="text-2xl text-slate-300" />
             </div>
             <p class="text-sm font-semibold text-slate-500">No hay citas registradas</p>
             <p class="text-xs text-slate-400 mt-1">Programa una nueva cita para verla aquí.</p>
@@ -334,7 +334,7 @@
           </h2>
           <button (click)="displayCitaModal.set(false)"
             class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all cursor-pointer">
-            <i class="pi pi-times text-sm"></i>
+            <app-vet-icon name="cerrar" class="text-sm" />
           </button>
         </div>
         <div class="flex-1 overflow-y-auto p-6">
@@ -451,7 +451,7 @@
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Horario disponible</p>
                         <p class="text-xs font-bold text-slate-700">{{ selectedVetName }}</p>
                       </div>
-                      <i class="pi pi-clock text-blue-500"></i>
+                      <app-vet-icon name="reloj" class="text-blue-500" />
                     </div>
                     @if (horariosPorDia().length > 0) {
                       <div class="flex flex-col divide-y divide-slate-100 max-h-44 overflow-y-auto bg-white rounded-lg border border-slate-100">
@@ -480,7 +480,7 @@
                     <label class="text-xs font-semibold text-slate-600 mb-2 flex items-center gap-2">
                       Horario <span class="text-rose-400">*</span>
                       @if (loadingSlots()) {
-                        <i class="pi pi-spin pi-spinner text-[10px] text-blue-500"></i>
+                        <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-[10px] text-blue-500" />
                       }
                     </label>
                     @if (availableSlots().length > 0) {
@@ -488,7 +488,7 @@
                         @if (slotsManana().length > 0) {
                           <div>
                             <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                              <i class="pi pi-sun text-[10px]"></i> Mañana
+                              <app-vet-icon name="sol" class="text-[10px]" /> Mañana
                             </p>
                             <div class="grid grid-cols-5 gap-1.5">
                               @for (slot of slotsManana(); track slot) {
@@ -504,7 +504,7 @@
                         @if (slotsTarde().length > 0) {
                           <div>
                             <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                              <i class="pi pi-moon text-[10px]"></i> Tarde
+                              <app-vet-icon name="luna" class="text-[10px]" /> Tarde
                             </p>
                             <div class="grid grid-cols-5 gap-1.5">
                               @for (slot of slotsTarde(); track slot) {
@@ -521,7 +521,7 @@
                     } @else {
                       @if (!loadingSlots()) {
                         <div class="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 flex items-start gap-2">
-                          <i class="pi pi-info-circle text-amber-500 text-xs mt-0.5"></i>
+                          <app-vet-icon name="info" class="text-amber-500 text-xs mt-0.5" />
                           <span class="text-xs font-medium text-amber-800">No hay disponibilidad para esta fecha. Elige otra fecha o profesional.</span>
                         </div>
                       }
@@ -534,7 +534,7 @@
             @if (!isCurrentlyOpen()) {
               <div
                 class="mt-6 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 flex items-start gap-2">
-                <i class="pi pi-exclamation-triangle text-amber-500 text-xs mt-0.5"></i>
+                <app-vet-icon name="alerta" class="text-amber-500 text-xs mt-0.5" />
                 <p class="text-xs text-amber-800 leading-relaxed">
                   <strong>Atención:</strong> Actualmente no estamos en horario de atención.
                   Si es una emergencia, llama al
@@ -556,7 +556,7 @@
                 <button type="submit" [disabled]="loadingStore.isLoading()"
                   class="h-10 px-6 text-sm font-semibold text-white bg-blue-500 hover:bg-blue-600 rounded-xl disabled:opacity-50 transition-all flex items-center justify-center gap-2 min-w-[140px] cursor-pointer shadow-blue-500/20">
                   @if (loadingStore.isLoading()) {
-                    <i class="pi pi-spin pi-spinner text-xs"></i>
+                    <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-xs" />
                   }
                   {{ loadingStore.isLoading() ? 'Procesando...' : (isEditing() ? 'Guardar' : (isRescheduling() ? 'Reprogramar' : 'Agendar')) }}
                 </button>
@@ -573,7 +573,7 @@
         <div class="bg-white w-full max-w-sm rounded-2xl border border-slate-100 overflow-hidden animate-fade-in">
           <div class="p-5">
             <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center mb-4 mx-auto">
-              <i class="pi pi-check-circle text-2xl text-white"></i>
+              <app-vet-icon name="check-circulo" class="text-2xl text-white" />
             </div>
             <h2 class="text-lg font-bold text-slate-800 text-center mb-1">{{ confirmHeader() }}</h2>
             <p class="text-sm text-slate-500 text-center leading-relaxed">{{ confirmMsg() }}</p>
@@ -600,7 +600,7 @@
           <div class="px-5 py-4 bg-gradient-to-r from-purple-600 to-purple-700 flex items-center justify-between">
             <div class="flex items-center gap-3">
               <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
-                <i class="pi pi-mobile text-white"></i>
+                <app-vet-icon name="movil" class="text-white" />
               </div>
               <div>
                 <h2 class="text-sm font-bold text-white">Pago con Yape</h2>
@@ -608,7 +608,7 @@
               </div>
             </div>
             <button (click)="closePagoModal()" class="w-8 h-8 flex items-center justify-center rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-all cursor-pointer">
-              <i class="pi pi-times text-sm"></i>
+              <app-vet-icon name="cerrar" class="text-sm" />
             </button>
           </div>
           <div class="p-5 space-y-4">
@@ -622,7 +622,7 @@
               </div>
             </div>
             <div class="bg-purple-50 border border-purple-200 rounded-xl px-3.5 py-2.5 flex items-start gap-2">
-              <i class="pi pi-info-circle text-purple-500 text-xs mt-0.5"></i>
+              <app-vet-icon name="info" class="text-purple-500 text-xs mt-0.5" />
               <p class="text-[11px] text-purple-700 font-medium leading-relaxed">Abre <strong>Yape</strong>, ve a <em>"Cobrar"</em> → <em>"Pagar con OTP"</em>, genera el código e ingrésalo.</p>
             </div>
             <div class="space-y-3.5">
@@ -635,20 +635,20 @@
                     placeholder="987 654 321" maxlength="9"
                     class="flex-1 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none bg-white placeholder:text-slate-300" />
                   <span [class]="yapePhone().length === 9 ? 'text-emerald-500' : 'text-slate-300'" class="pr-3">
-                    <i class="pi pi-check-circle text-sm"></i>
+                    <app-vet-icon name="check-circulo" class="text-sm" />
                   </span>
                 </div>
               </div>
               <div>
                 <label class="text-xs font-bold text-slate-600 mb-1.5 block">Código OTP <span class="text-rose-400">*</span></label>
                 <div class="flex items-center border border-slate-200 rounded-xl overflow-hidden focus-within:border-purple-400 focus-within:ring-2 focus-within:ring-purple-100 transition-all">
-                  <i class="pi pi-lock pl-3 text-slate-400 text-sm"></i>
+                  <app-vet-icon name="candado" class="pl-3 text-slate-400 text-sm" />
                   <input type="text" inputmode="numeric"
                     [ngModel]="yapeOtp()" (ngModelChange)="onYapeOtpChange($event)"
                     placeholder="_ _ _ _ _ _" maxlength="6"
                     class="flex-1 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none bg-white placeholder:text-slate-300 tracking-widest" />
                   <span [class]="yapeOtp().length === 6 ? 'text-emerald-500' : 'text-slate-300'" class="pr-3">
-                    <i class="pi pi-check-circle text-sm"></i>
+                    <app-vet-icon name="check-circulo" class="text-sm" />
                   </span>
                 </div>
                 <p class="text-[10px] text-slate-400 mt-1 font-medium">El OTP expira en 60 segundos.</p>
@@ -671,10 +671,10 @@
               [disabled]="pagoProcessing() || yapePhone().length !== 9 || yapeOtp().length !== 6 || !yapeEmail().trim()"
               class="flex-1 h-10 flex items-center justify-center gap-2 text-sm font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-purple-600/20">
               @if (pagoProcessing()) {
-                <i class="pi pi-spin pi-spinner text-xs"></i>
+                <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-xs" />
               }
               @if (!pagoProcessing()) {
-                <i class="pi pi-mobile text-xs"></i>
+                <app-vet-icon name="movil" class="text-xs" />
               }
               {{ pagoProcessing() ? 'Procesando...' : 'Pagar S/ ' + (((citaPendientePago()?.totalServicio ?? 0) - (citaPendientePago()?.montoPagado ?? 0)) | number:'1.2-2') }}
             </button>

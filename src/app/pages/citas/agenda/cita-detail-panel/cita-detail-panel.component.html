@@ -18,21 +18,21 @@
     </div>
     <button (click)="closed.emit()"
       class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
-      <i class="pi pi-times text-sm"></i>
+      <app-vet-icon name="cerrar" class="text-sm" />
     </button>
   </div>
 
   <div class="flex-1 overflow-y-auto p-5 space-y-5 bg-slate-50">
     @if (cita().esEmergencia) {
       <div class="flex items-center gap-2 px-3 py-2.5 bg-rose-50 border border-rose-200 rounded-xl">
-        <i class="pi pi-exclamation-triangle text-rose-500 shrink-0 text-sm"></i>
+        <app-vet-icon name="alerta" class="text-rose-500 shrink-0 text-sm" />
         <span class="text-xs font-bold text-rose-600 uppercase tracking-wide">Cita de Emergencia</span>
       </div>
     }
 
     <div class="space-y-3">
       <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-        <i class="pi pi-calendar text-[10px]"></i> Fecha y Horario
+        <app-vet-icon name="calendario" class="text-[10px]" /> Fecha y Horario
       </p>
       <div class="grid grid-cols-2 gap-3">
         <div class="bg-white border border-slate-200 rounded-xl px-3 py-2.5">
@@ -50,7 +50,7 @@
 
     <div class="space-y-3">
       <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-        <i class="pi pi-heart text-[10px]"></i> Paciente y Médico
+        <app-vet-icon name="huella" class="text-[10px]" /> Paciente y Médico
       </p>
       <div class="space-y-2">
         <div class="flex items-center justify-between py-2 border-b border-slate-100">
@@ -70,7 +70,7 @@
 
     <div class="space-y-3">
       <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-        <i class="pi pi-file text-[10px]"></i> Motivo y Notas
+        <app-vet-icon name="historia" class="text-[10px]" /> Motivo y Notas
       </p>
       <div class="bg-white border border-slate-200 rounded-xl px-3 py-2.5">
         <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wide block mb-1">Motivo</span>
@@ -87,7 +87,7 @@
     @if (cita().servicioNombre) {
       <div class="space-y-3">
         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-          <i class="pi pi-wallet text-[10px]"></i> Servicio y Pago
+          <app-vet-icon name="cartera" class="text-[10px]" /> Servicio y Pago
         </p>
         <div class="space-y-1.5">
           <div class="flex items-center justify-between py-2 border-b border-slate-100">
@@ -120,19 +120,19 @@
       @if (canCreateHistory() && (cita().estado === 'PROGRAMADA' || cita().estado === 'CONFIRMADA' || cita().estado === 'SALA_DE_ESPERA' || cita().estado === 'REPROGRAMADA')) {
         <button (click)="consultationStarted.emit(cita())"
           class="flex-1 flex items-center justify-center gap-2 py-2.5 text-xs font-bold rounded-xl transition-all bg-emerald-500 hover:bg-emerald-600 text-white">
-          <i class="pi pi-play text-xs"></i> Iniciar atención
+          <app-vet-icon name="reproducir" class="text-xs" /> Iniciar atención
         </button>
       }
       @if (canReadHistory() && cita().estado === 'EN_PROCESO') {
         <button (click)="consultationContinued.emit(cita())"
           class="flex-1 flex items-center justify-center gap-2 py-2.5 bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold rounded-xl transition-all">
-          <i class="pi pi-pencil text-xs"></i> {{ canModifyHistory() ? 'Continuar consulta' : 'Ver consulta' }}
+          <app-vet-icon name="lapiz" class="text-xs" /> {{ canModifyHistory() ? 'Continuar consulta' : 'Ver consulta' }}
         </button>
       }
       @if (canReadHistory() && (cita().estado === 'COMPLETADA' || cita().consultaId) && cita().estado !== 'EN_PROCESO') {
         <button (click)="consultationViewed.emit(cita())"
           class="flex-1 flex items-center justify-center gap-2 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-xl transition-all">
-          <i class="pi pi-file text-xs"></i> Ver consulta
+          <app-vet-icon name="historia" class="text-xs" /> Ver consulta
         </button>
       }
     </div>
@@ -140,7 +140,7 @@
       @if (cancellationAllowed()) {
         <button *appHasPermission="'VISTA_CITAS_AGENDA:modificar'" (click)="appointmentCancelled.emit(cita())"
           class="flex-1 flex items-center justify-center gap-2 py-2 border border-slate-200 text-rose-500 hover:bg-rose-50 hover:border-rose-200 text-xs font-semibold rounded-xl transition-all">
-          <i class="pi pi-times text-xs"></i> Cancelar
+          <app-vet-icon name="cerrar" class="text-xs" /> Cancelar
         </button>
       }
       <button (click)="closed.emit()"

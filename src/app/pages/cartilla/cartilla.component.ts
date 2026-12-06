@@ -23,11 +23,12 @@ import { ControlPreventivoResponse, TipoControlPreventivo } from '../../models/r
 import { AplicacionPreventiva, TipoVacuna, TipoDesparasitante, CartillaAplicacionResponse, IntervaloUnidad } from '../../models/cartilla.model';
 import { AuthStore } from '../../store/auth.store';
 import { ActivatedRoute, Router } from '@angular/router';
+import { VetIconComponent } from '../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-cartilla',
   standalone: true,
-  imports: [
+  imports: [VetIconComponent, 
     CommonModule,
     FormsModule,
     ToastModule,

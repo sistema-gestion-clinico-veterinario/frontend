@@ -11,6 +11,8 @@ import { SessionService } from '../../../core/services/session.service';
 import { CompanyComplianceService } from '../../../core/services/company-compliance.service';
 import { GuidedTourService } from '../../../core/services/guided-tour.service';
 import { SkeletonModule } from 'primeng/skeleton';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
+import { VetIconNombre } from '../../../shared/components/vet-icon/vet-icon.registry';
 import { EMPTY, catchError, switchMap } from 'rxjs';
 import { sondeoVisible } from '../../../core/utils/sondeo-visible';
 import {
@@ -31,7 +33,7 @@ interface MenuSection extends MenuStructureDTO {
   selector: 'app-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, SkeletonModule],
+  imports: [RouterLink, RouterLinkActive, SkeletonModule, VetIconComponent],
   templateUrl: './sidebar.component.html'
 })
 export class SidebarComponent implements OnInit {
@@ -201,6 +203,16 @@ export class SidebarComponent implements OnInit {
 
   getIcon(vista: MenuItemWithRuta): string {
     return this.routeMapper.getIcon(vista.codigo);
+  }
+
+  getVetIcon(vista: MenuItemWithRuta): VetIconNombre | null {
+    return this.routeMapper.getVetIcon(vista.codigo);
+  }
+
+  sectionVetIcon(structure: MenuSection): VetIconNombre | null {
+    if (structure.ventanaIcono) return null;
+    const first = structure.vistas[0];
+    return first ? this.getVetIcon(first) : null;
   }
 
   sectionIcon(structure: MenuSection): string {

@@ -9,12 +9,13 @@ import { MediaService } from '../../../core/services/media.service';
 import { HistoriaClinicaDetalle } from '../../../models/response/historia-clinica-response';
 import { MascotaResponse } from '../../../models/response/mascota-response';
 import { AuthStore } from '../../../store/auth.store';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-detalle-mascota',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule],
+  imports: [VetIconComponent, CommonModule],
   templateUrl: './detalle-mascota.component.html',
   styleUrl: './detalle-mascota.component.scss'
 })

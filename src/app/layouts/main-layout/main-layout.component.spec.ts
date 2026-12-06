@@ -1,3 +1,4 @@
+import { VetIconComponent } from '../../shared/components/vet-icon/vet-icon.component';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -32,7 +33,7 @@ describe('MainLayoutComponent — aviso para cambiar la contraseña', () => {
       imports: [MainLayoutComponent, HttpClientTestingModule],
       providers: [provideRouter([])]
     }).overrideComponent(MainLayoutComponent, {
-      set: { imports: [RouterOutlet, SidebarStub, NavbarStub, ChangePasswordModalComponent, GuidedTourOverlayStub] }
+      set: { imports: [VetIconComponent, RouterOutlet, SidebarStub, NavbarStub, ChangePasswordModalComponent, GuidedTourOverlayStub] }
     });
     store = TestBed.inject(AuthStore);
     store.logout();
@@ -102,7 +103,7 @@ describe('MainLayoutComponent — menú lateral', () => {
       imports: [MainLayoutComponent, HttpClientTestingModule],
       providers: [provideRouter([])]
     }).overrideComponent(MainLayoutComponent, {
-      set: { imports: [RouterOutlet, SidebarStub, NavbarStub, ChangePasswordModalComponent, GuidedTourOverlayStub] }
+      set: { imports: [VetIconComponent, RouterOutlet, SidebarStub, NavbarStub, ChangePasswordModalComponent, GuidedTourOverlayStub] }
     });
     fixture = TestBed.createComponent(MainLayoutComponent);
     component = fixture.componentInstance;

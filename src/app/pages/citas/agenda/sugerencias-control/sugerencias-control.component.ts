@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, EventEmitter, OnInit, Output, injec
 import { CommonModule } from '@angular/common';
 import { HistoriaClinicaService } from '../../../../core/services/historia-clinica.service';
 import { SugerenciaControlResponse } from '../../../../models/response/sugerencia-control-response';
+import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
 
 
 @Component({
   selector: 'app-sugerencias-control',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule],
+  imports: [VetIconComponent, CommonModule],
   templateUrl: './sugerencias-control.component.html'
 })
 export class SugerenciasControlComponent implements OnInit {

@@ -1,7 +1,7 @@
 <section aria-label="Estado de la plataforma" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
   <div class="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 flex items-center gap-4">
     <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
-      <i class="pi pi-server text-sm sm:text-base text-blue-500"></i>
+      <app-vet-icon name="pulso" class="text-xl text-blue-500" />
     </div>
     <div class="min-w-0">
       <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest leading-none mb-1">Servicio</p>
@@ -21,7 +21,7 @@
   @if (puedeVerRespaldos()) {
     <a routerLink="/admin/respaldos" class="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 flex items-center gap-4 hover:bg-slate-50">
       <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
-        <i class="pi pi-database text-sm sm:text-base text-blue-500"></i>
+        <app-vet-icon name="respaldo" class="text-xl text-blue-500" />
       </div>
       <div class="min-w-0">
         <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest leading-none mb-1">Respaldos</p>
@@ -43,7 +43,7 @@
   @if (puedeVerSolicitudes()) {
     <a routerLink="/admin/solicitudes-cumplimiento" class="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 flex items-center gap-4 hover:bg-slate-50">
       <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
-        <i class="pi pi-shield text-sm sm:text-base text-blue-500"></i>
+        <app-vet-icon name="escudo" class="text-xl text-blue-500" />
       </div>
       <div class="min-w-0">
         <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest leading-none mb-1">Solicitudes de cumplimiento</p>

@@ -12,11 +12,12 @@ import { AuthStore } from '../../../store/auth.store';
 import { FormsModule } from '@angular/forms';
 import { HistoriaClinicaResumen } from '../../../models/response/historia-clinica-response';
 import { CompanyComplianceService } from '../../../core/services/company-compliance.service';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-lista-hc',
   standalone: true,
-  imports: [CommonModule, TableModule, ButtonModule, TagModule, FormsModule, PaginatorModule, SkeletonModule],
+  imports: [VetIconComponent, CommonModule, TableModule, ButtonModule, TagModule, FormsModule, PaginatorModule, SkeletonModule],
   templateUrl: './lista-hc.component.html'
 })
 export class ListaHcComponent implements OnInit {

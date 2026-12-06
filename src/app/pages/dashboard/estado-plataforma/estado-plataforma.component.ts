@@ -1,3 +1,4 @@
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -32,7 +33,7 @@ const TONO_RESPALDO: Record<BackupHealth, Tono> = {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
-  imports: [RouterLink],
+  imports: [RouterLink, VetIconComponent],
   templateUrl: './estado-plataforma.component.html'
 })
 export class EstadoPlataformaComponent implements OnInit {

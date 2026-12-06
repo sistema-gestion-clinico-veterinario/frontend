@@ -3,7 +3,7 @@
     <section class="mx-auto mt-4 max-w-3xl rounded-xl border border-slate-200 bg-white px-5 py-5 sm:mt-8 sm:px-6">
       <div class="flex items-start gap-3">
         <div class="grid size-10 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-500">
-          <i class="pi pi-building text-sm"></i>
+          <app-vet-icon name="clinica" class="text-sm" />
         </div>
         <div>
           <h1 class="text-base font-extrabold text-slate-900">Selecciona una empresa</h1>
@@ -22,10 +22,10 @@
           @if (mascotaSel()) {
             <button type="button" (click)="volver()"
               class="w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 hover:text-blue-500 hover:border-blue-500 shrink-0">
-              <i class="pi pi-arrow-left text-sm"></i>
+              <app-vet-icon name="flecha-izq" class="text-sm" />
             </button>
           }
-          <i class="pi pi-plus-circle text-blue-500 text-3xl shrink-0"></i>
+          <app-vet-icon name="mas-circulo" class="text-blue-500 text-3xl shrink-0" />
           <div>
             <p class="text-[11px] font-bold uppercase tracking-[.14em] text-blue-500">Salud preventiva</p>
             <h1 class="text-xl font-extrabold leading-tight tracking-tight text-slate-900">{{ mascotaSel() ? (modo() === 'VACUNACION' ? 'Cartilla de vacunación' : 'Control de desparasitación') : 'Cartilla de vacunación' }}</h1>
@@ -58,7 +58,7 @@
           <label class="min-w-0 flex-1">
             <span class="mb-1.5 block text-xs font-bold text-slate-700">Nombre de la mascota</span>
             <div class="relative">
-              <i class="pi pi-search absolute left-4 top-1/2 z-10 -translate-y-1/2 text-sm text-slate-400"></i>
+              <app-vet-icon name="buscar" class="absolute left-4 top-1/2 z-10 -translate-y-1/2 text-sm text-slate-400" />
               <input type="text"
                 [(ngModel)]="searchQuery"
                 (input)="onFilterMascota(searchQuery)"
@@ -96,7 +96,7 @@
           </label>
           @if (!mascotaSel()) {
             <button type="button" (click)="registrarNuevaMascota()" class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800 sm:w-auto">
-              <i class="pi pi-heart text-xs"></i> Nueva mascota
+              <app-vet-icon name="huella" class="text-xs" /> Nueva mascota
             </button>
           }
         </div>
@@ -122,7 +122,7 @@
           </div>
           @if (mascotasLista().length === 0) {
             <div class="py-16 text-center">
-              <i class="pi pi-inbox text-3xl text-slate-200 block mb-3"></i>
+              <app-vet-icon name="bandeja" class="text-3xl text-slate-200 block mb-3" />
               <p class="text-sm text-slate-400 font-medium">No se encontraron mascotas para esta especie.</p>
               <p class="text-xs text-slate-300 mt-1">Intenta con otro filtro o registra una nueva mascota.</p>
             </div>
@@ -152,7 +152,7 @@
                       <div class="min-w-0"><p class="truncate text-xs font-bold text-slate-800">{{ m.controlPendienteNombre }}</p><p class="text-[10px] text-slate-500">{{ m.controlPendienteResumen }}</p></div>
                     </div>
                   }
-                  <button type="button" (click)="seleccionarMascota(m)" class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-blue-500 px-3 text-xs font-bold text-white"><i class="pi pi-eye"></i> Ver cartilla</button>
+                  <button type="button" (click)="seleccionarMascota(m)" class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-blue-500 px-3 text-xs font-bold text-white"><app-vet-icon name="ojo" /> Ver cartilla</button>
                 </article>
               }
             </div>
@@ -212,7 +212,7 @@
                           }
                           <button type="button" (click)="seleccionarMascota(m)"
                             class="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-500 transition-colors hover:bg-blue-100">
-                            <i class="pi pi-eye"></i> Ver cartilla
+                            <app-vet-icon name="ojo" /> Ver cartilla
                           </button>
                         </div>
                       </td>
@@ -248,7 +248,7 @@
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2"><h2 class="min-w-0 break-words text-lg font-extrabold text-slate-900 sm:text-xl">{{ mascota.nombreCompleto }}</h2><span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600">{{ mascota.especie }}</span></div>
               <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500"><span>Raza <b class="text-slate-700">{{ mascota.razaNombre || '—' }}</b></span><span>Sexo <b class="text-slate-700">{{ mascota.sexo }}</b></span><span>Peso <b class="text-slate-700">{{ mascota.peso ? mascota.peso + ' kg' : '—' }}</b></span></p>
-              <p class="mt-3 break-words text-xs text-slate-500"><i class="pi pi-user mr-2 text-blue-500"></i>Propietario: <b class="text-slate-700">{{ mascota.apoderadoNombreCompleto }}</b></p>
+              <p class="mt-3 break-words text-xs text-slate-500"><app-vet-icon name="usuario" class="mr-2 text-blue-500" />Propietario: <b class="text-slate-700">{{ mascota.apoderadoNombreCompleto }}</b></p>
             </div>
           </div>
           <div class="grid overflow-hidden rounded-xl border border-slate-200 sm:grid-cols-3">
@@ -262,11 +262,11 @@
             <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <header class="flex flex-col items-stretch justify-between gap-3 border-b border-slate-200 bg-[#f8fafc] px-4 py-3.5 sm:flex-row sm:items-center sm:px-5">
                 <div><h3 class="text-sm font-extrabold text-slate-900">Próximos controles</h3><p class="mt-0.5 text-xs text-slate-500">{{ controlesOrdenados().length }} registros</p></div>
-                <button type="button" (click)="abrirProgramar()" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-blue-500 px-4 text-xs font-bold text-blue-500 transition-colors hover:bg-blue-50"><i class="pi pi-calendar-plus"></i> Programar control</button>
+                <button type="button" (click)="abrirProgramar()" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-blue-500 px-4 text-xs font-bold text-blue-500 transition-colors hover:bg-blue-50"><app-vet-icon name="calendario" /> Programar control</button>
               </header>
               @if (!cargandoCtrl() && !controlesOrdenados().length) {
                 <div class="flex flex-col items-center gap-2 px-5 py-8 text-center">
-                  <i class="pi pi-check-circle text-2xl text-blue-500"></i>
+                  <app-vet-icon name="check-circulo" class="text-2xl text-blue-500" />
                   <p class="text-xs text-slate-500">No hay controles registrados.</p>
                 </div>
               }
@@ -291,9 +291,9 @@
                         </div>
                         @if (control.estado !== 'CANCELADO') {
                           <div class="mt-2 flex w-full gap-2 md:mt-0 md:w-auto">
-                            <button type="button" (click)="prepararAplicacion(control)" class="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-blue-500 px-3 text-xs font-bold text-white transition-colors hover:bg-blue-600 md:flex-none md:px-4"><i class="pi pi-check-circle"></i> Aplicar ahora</button>
-                            <button type="button" (click)="iniciarReprogramacion(control)" pTooltip="Reprogramar" class="grid size-10 place-items-center rounded-xl border border-slate-200 text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700"><i class="pi pi-calendar"></i></button>
-                            <button type="button" (click)="solicitarCancelarControl(control)" pTooltip="Cancelar control" class="grid size-10 place-items-center rounded-xl border border-slate-200 text-slate-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"><i class="pi pi-times"></i></button>
+                            <button type="button" (click)="prepararAplicacion(control)" class="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-blue-500 px-3 text-xs font-bold text-white transition-colors hover:bg-blue-600 md:flex-none md:px-4"><app-vet-icon name="check-circulo" /> Aplicar ahora</button>
+                            <button type="button" (click)="iniciarReprogramacion(control)" pTooltip="Reprogramar" class="grid size-10 place-items-center rounded-xl border border-slate-200 text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700"><app-vet-icon name="calendario" /></button>
+                            <button type="button" (click)="solicitarCancelarControl(control)" pTooltip="Cancelar control" class="grid size-10 place-items-center rounded-xl border border-slate-200 text-slate-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"><app-vet-icon name="cerrar" /></button>
                           </div>
                         }
                       </div>
@@ -307,7 +307,7 @@
               <div class="divide-y divide-slate-100 lg:hidden">
                 @for (aplicacion of aplicacionesModo(); track aplicacion) {
                   <article class="space-y-3 p-4" [class.opacity-50]="aplicacion.activo === false">
-                    <div class="flex items-start justify-between gap-3"><div><p class="text-xs font-bold text-blue-500">{{ formatoFechaCorta(aplicacion.fechaAplicacion) }}</p><h4 class="mt-1 text-sm font-bold text-slate-900">{{ aplicacion.nombreControl }}</h4><p class="text-[10px] text-slate-500">{{ tipoLabel(aplicacion.tipo) }}</p></div><div class="flex gap-1"><button type="button" (click)="editarAplicacion(aplicacion)" aria-label="Editar aplicación" class="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-500"><i class="pi pi-pencil text-xs"></i></button><button type="button" (click)="confirmarToggleEstado(aplicacion)" [attr.aria-label]="aplicacion.activo === false ? 'Activar aplicación' : 'Desactivar aplicación'" class="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-500"><i class="text-xs" [ngClass]="aplicacion.activo === false ? 'pi pi-check-circle' : 'pi pi-times-circle'"></i></button></div></div>
+                    <div class="flex items-start justify-between gap-3"><div><p class="text-xs font-bold text-blue-500">{{ formatoFechaCorta(aplicacion.fechaAplicacion) }}</p><h4 class="mt-1 text-sm font-bold text-slate-900">{{ aplicacion.nombreControl }}</h4><p class="text-[10px] text-slate-500">{{ tipoLabel(aplicacion.tipo) }}</p></div><div class="flex gap-1"><button type="button" (click)="editarAplicacion(aplicacion)" aria-label="Editar aplicación" class="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-500"><app-vet-icon name="lapiz" class="text-xs" /></button><button type="button" (click)="confirmarToggleEstado(aplicacion)" [attr.aria-label]="aplicacion.activo === false ? 'Activar aplicación' : 'Desactivar aplicación'" class="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-500"><i class="text-xs" [ngClass]="aplicacion.activo === false ? 'pi pi-check-circle' : 'pi pi-times-circle'"></i></button></div></div>
                     <dl class="grid grid-cols-2 gap-3 text-xs"><div><dt class="text-[10px] font-bold uppercase text-slate-400">Responsable</dt><dd class="mt-1 break-words text-slate-700">{{ aplicacion.veterinarioNombre || '—' }}</dd></div><div><dt class="text-[10px] font-bold uppercase text-slate-400">Lote / dosis</dt><dd class="mt-1 text-slate-700">{{ aplicacion.lote || '—' }}@if (aplicacion.dosis) {
                     <span> · {{ aplicacion.dosis }} {{ aplicacion.unidadDosis }}</span>
                   }</dd></div></dl>
@@ -342,7 +342,7 @@
                         <div class="flex items-center justify-end gap-1">
                           <button type="button" (click)="editarAplicacion(aplicacion)" pTooltip="Editar"
                             class="grid size-8 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-500">
-                            <i class="pi pi-pencil text-xs"></i>
+                            <app-vet-icon name="lapiz" class="text-xs" />
                           </button>
                           <button type="button" (click)="confirmarToggleEstado(aplicacion)" [pTooltip]="aplicacion.activo === false ? 'Activar' : 'Desactivar'"
                             class="grid size-8 place-items-center rounded-lg transition-colors"
@@ -368,7 +368,7 @@
           </header>
           <div class="space-y-4 p-4">
             @if (controlActivo()) {
-              <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5"><div><small class="block text-[9px] font-bold uppercase text-slate-500">Control seleccionado</small><strong class="text-xs text-slate-800">{{ controlActivo()!.nombreControl }}</strong></div><button (click)="controlActivo.set(null)" class="text-slate-400 hover:text-slate-600"><i class="pi pi-times"></i></button></div>
+              <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5"><div><small class="block text-[9px] font-bold uppercase text-slate-500">Control seleccionado</small><strong class="text-xs text-slate-800">{{ controlActivo()!.nombreControl }}</strong></div><button (click)="controlActivo.set(null)" class="text-slate-400 hover:text-slate-600"><app-vet-icon name="cerrar" /></button></div>
             }
             <label class="block"><span class="mb-1.5 block text-xs font-bold text-slate-700">{{ modo() === 'VACUNACION' ? 'Vacuna' : 'Desparasitante' }} *</span>
             @if (modo() === 'VACUNACION') {
@@ -380,7 +380,7 @@
           </label>
           @if (sinCatalogo()) {
             <div role="status" class="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-600">
-              <i class="pi pi-info-circle mt-0.5 text-blue-500"></i>
+              <app-vet-icon name="info" class="mt-0.5 text-blue-500" />
               <span>{{ mensajeSinCatalogo() }}</span>
             </div>
           }
@@ -392,7 +392,7 @@
           }
           @if (modo() === 'VACUNACION' && tipoVacunaId) {
             <div class="overflow-hidden rounded-xl border border-slate-200">
-              <div class="flex items-center gap-1.5 border-b border-slate-200 bg-slate-50/70 px-3 py-2 text-[10px] font-bold uppercase tracking-wide text-slate-500"><i class="pi pi-info-circle text-blue-500"></i> Datos tomados de la vacuna</div>
+              <div class="flex items-center gap-1.5 border-b border-slate-200 bg-slate-50/70 px-3 py-2 text-[10px] font-bold uppercase tracking-wide text-slate-500"><app-vet-icon name="info" class="text-blue-500" /> Datos tomados de la vacuna</div>
               <dl class="grid grid-cols-2 gap-x-3 gap-y-2.5 p-3 text-xs"><div><dt class="text-slate-400">Lote</dt><dd class="font-semibold text-slate-700">{{ lote || 'No registrado' }}</dd></div><div><dt class="text-slate-400">Vencimiento</dt><dd class="font-semibold text-slate-700">{{ fechaVencimientoProducto || 'No registrado' }}</dd></div><div><dt class="text-slate-400">Dosis</dt><dd class="font-semibold text-slate-700">{{ dosis ? dosis + ' ' + unidadDosis : 'No registrada' }}</dd></div><div><dt class="text-slate-400">Vía</dt><dd class="font-semibold text-slate-700">{{ viaAdministracion || 'No registrada' }}</dd></div></dl>
             </div>
           }
@@ -416,7 +416,7 @@
           }
         </div>
         <footer class="border-t border-slate-200 p-4">
-          <button type="button" (click)="guardar()" [disabled]="guardando() || sinCatalogo()" class="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-500 text-sm font-bold text-white transition-colors hover:bg-blue-600 disabled:opacity-50"><i [class]="guardando() ? 'pi pi-spin pi-spinner' : 'pi pi-check-circle'"></i>{{ guardando() ? 'Registrando...' : 'Confirmar aplicación' }}</button>
+          <button type="button" (click)="guardar()" [disabled]="guardando() || sinCatalogo()" class="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-500 text-sm font-bold text-white transition-colors hover:bg-blue-600 disabled:opacity-50"><app-vet-icon [pi]="guardando() ? 'pi pi-spin pi-spinner' : 'pi pi-check-circle'" />{{ guardando() ? 'Registrando...' : 'Confirmar aplicación' }}</button>
           <p class="mt-2 text-center text-[10px] text-slate-500">Al confirmar, la cuenta aparecerá automáticamente en Caja.</p>
         </footer>
       </aside>
@@ -500,7 +500,7 @@
 <p-dialog [(visible)]="mostrarProgramar" [modal]="true" [draggable]="false" [resizable]="false" [style]="{width:'440px', maxWidth:'calc(100vw - 24px)'}" header="Programar nuevo control">
   <div class="space-y-4 pt-2">
     <div class="rounded-lg bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-600">
-      <i class="pi pi-tag mr-1.5 text-blue-500"></i>{{ modo() === 'VACUNACION' ? 'Vacunación' : 'Desparasitación' }}
+      <app-vet-icon name="etiqueta" class="mr-1.5 text-blue-500" />{{ modo() === 'VACUNACION' ? 'Vacunación' : 'Desparasitación' }}
     </div>
     @if (progTipo === 'VACUNACION') {
       <label class="block"><span class="mb-1.5 block text-xs font-bold text-slate-700">Vacuna</span><p-select [(ngModel)]="progTipoVacunaId" [options]="tiposVacuna()" optionLabel="nombre" optionValue="id" placeholder="Seleccionar vacuna" styleClass="control-select" /></label>
@@ -535,7 +535,7 @@
 </p-dialog>
 
 <p-dialog [visible]="!!controlCancelar()" (visibleChange)="!$event && controlCancelar.set(null)" [modal]="true" [draggable]="false" [resizable]="false" [style]="{width:'400px', maxWidth:'calc(100vw - 24px)'}" header="Cancelar control">
-  <div class="flex gap-3 py-2"><span class="grid size-10 shrink-0 place-items-center rounded-xl bg-red-50 text-red-700"><i class="pi pi-exclamation-triangle"></i></span><div><p class="text-sm font-bold text-slate-800">¿Confirmas esta cancelación?</p><p class="mt-1 text-xs leading-5 text-slate-500">{{ controlCancelar()?.nombreControl }} quedará visible en la cartilla con estado Cancelado.</p></div></div>
+  <div class="flex gap-3 py-2"><span class="grid size-10 shrink-0 place-items-center rounded-xl bg-red-50 text-red-700"><app-vet-icon name="alerta" /></span><div><p class="text-sm font-bold text-slate-800">¿Confirmas esta cancelación?</p><p class="mt-1 text-xs leading-5 text-slate-500">{{ controlCancelar()?.nombreControl }} quedará visible en la cartilla con estado Cancelado.</p></div></div>
   <ng-template pTemplate="footer">
     <button class="h-10 rounded-lg px-4 text-xs font-bold text-slate-600 transition-colors hover:bg-slate-50" (click)="controlCancelar.set(null)">Volver</button>
     <button class="h-10 rounded-xl bg-red-600 px-4 text-xs font-bold text-white transition-colors hover:bg-red-700" (click)="cancelarControl()">Sí, cancelar control</button>

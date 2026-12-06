@@ -20,12 +20,13 @@ import {
 } from '../../../../models/response/historia-clinica-response';
 import { MarkdownPipe } from './markdown.pipe';
 import { formatearFechaClinica } from '../../../../shared/utils/fecha-clinica.util';
+import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-diagnostico-ia',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, MarkdownPipe],
+  imports: [VetIconComponent, CommonModule, MarkdownPipe],
   templateUrl: './diagnostico-ia.component.html',
   encapsulation: ViewEncapsulation.None,
   styles: [`

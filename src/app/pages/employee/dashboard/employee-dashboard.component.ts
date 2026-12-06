@@ -10,12 +10,14 @@ import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { DashboardCitasCalendarComponent } from '../../dashboard/citas-calendar/citas-calendar.component';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
+import { VetIlustracionComponent } from '../../../shared/components/vet-ilustracion/vet-ilustracion.component';
 
 @Component({
   selector: 'app-employee-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterModule, ToastModule, DashboardCitasCalendarComponent],
+  imports: [RouterModule, ToastModule, DashboardCitasCalendarComponent, VetIconComponent, VetIlustracionComponent],
   providers: [MessageService],
   templateUrl: './employee-dashboard.component.html',
   styleUrls: ['./employee-dashboard.component.scss']

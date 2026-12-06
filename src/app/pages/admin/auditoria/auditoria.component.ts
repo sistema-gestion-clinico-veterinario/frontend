@@ -15,11 +15,12 @@ import { normalizeText } from '../../../core/utils/normalize-text.util';
 import { isDateRangeValid, isLowercaseEmail } from '../../../core/utils/input-validation.util';
 import { RealtimeStompService } from '../../../core/services/realtime-stomp.service';
 import { RealtimeStompConnection } from '../../../models/realtime/realtime-stomp.model';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-auditoria',
   standalone: true,
-  imports: [
+  imports: [VetIconComponent, 
     CommonModule,
     FormsModule,
     Toast,

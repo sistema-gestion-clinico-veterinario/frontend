@@ -39,13 +39,14 @@ import {
   ClinicalTemplateSummary,
   ClinicalValueType
 } from '../../../models/clinical-template';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 
 @Component({
   selector: 'app-complementario',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [
+  imports: [VetIconComponent, 
     CommonModule,
     ReactiveFormsModule,
     FormsModule,

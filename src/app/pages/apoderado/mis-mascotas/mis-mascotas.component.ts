@@ -12,11 +12,12 @@ import { normalizeText } from '../../../core/utils/normalize-text.util';
 import { hasMeaningfulText } from '../../../core/utils/input-validation.util';
 import { MediaService } from '../../../core/services/media.service';
 import { AuthStore } from '../../../store/auth.store';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-mis-mascotas',
   standalone: true,
-  imports: [CommonModule, ToastModule, PaginatorModule, FormsModule],
+  imports: [VetIconComponent, CommonModule, ToastModule, PaginatorModule, FormsModule],
   providers: [MessageService],
   templateUrl: './mis-mascotas.component.html'
 })

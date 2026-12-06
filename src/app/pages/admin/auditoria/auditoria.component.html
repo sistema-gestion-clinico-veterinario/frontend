@@ -4,7 +4,7 @@
   <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-100 pb-5">
     <div>
       <h1 class="text-2xl font-bold text-slate-800 tracking-tight flex items-center gap-2.5">
-        <i class="pi pi-shield text-blue-600 bg-blue-50 p-2 rounded-lg"></i>
+        <app-vet-icon name="escudo" class="text-blue-600 bg-blue-50 p-2 rounded-lg" />
         Historial de Auditoría
       </h1>
       <p class="text-slate-500 text-sm mt-1">Supervisión y control en tiempo real de operaciones críticas y seguridad del sistema.</p>
@@ -102,12 +102,12 @@
         <button
           (click)="clearFilters()"
           class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-all flex items-center justify-center gap-1.5">
-          <i class="pi pi-filter-slash text-xs"></i> Limpiar Filtros
+          <app-vet-icon name="filtro-quitar" class="text-xs" /> Limpiar Filtros
         </button>
         <button
           (click)="applyFilters()"
           class="rounded-lg bg-blue-500 hover:bg-blue-600 px-5 py-2 text-sm font-medium text-white transition-all flex items-center justify-center gap-1.5">
-          <i class="pi pi-search text-xs"></i> Buscar
+          <app-vet-icon name="buscar" class="text-xs" /> Buscar
         </button>
       </div>
     </div>
@@ -117,7 +117,7 @@
     <div class="lg:hidden divide-y divide-slate-100">
       @if (logs().length === 0) {
         <div class="px-4 py-12 text-center text-slate-400">
-          <i class="pi pi-inbox text-3xl block mb-3"></i>
+          <app-vet-icon name="bandeja" class="text-3xl block mb-3" />
           <p class="font-medium text-slate-600 text-sm">No se encontraron registros de auditoría</p>
           <p class="text-xs mt-1">Intenta modificando los filtros de búsqueda.</p>
         </div>
@@ -174,7 +174,7 @@
             <tr>
               <td [attr.colspan]="isSuperAdmin() ? 8 : 7" class="text-center py-16">
                 <div class="flex flex-col items-center justify-center gap-2 text-slate-400">
-                  <i class="pi pi-inbox text-4xl"></i>
+                  <app-vet-icon name="bandeja" class="text-4xl" />
                   <p class="font-medium text-slate-600 text-sm">No se encontraron registros de auditoría</p>
                   <p class="text-xs">Intenta modificando los filtros de búsqueda.</p>
                 </div>

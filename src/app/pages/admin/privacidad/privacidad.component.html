@@ -2,7 +2,7 @@
   <div class="privacy-shell">
     <header class="privacy-header">
       <div>
-        <a routerLink="/admin/company" class="privacy-back"><i class="pi pi-arrow-left"></i> Volver a empresa</a>
+        <a routerLink="/admin/company" class="privacy-back"><app-vet-icon name="flecha-izq" /> Volver a empresa</a>
         <h1>Privacidad y protección de datos</h1>
         <p>Administra los avisos, derechos y solicitudes de la clínica desde un solo lugar.</p>
       </div>
@@ -15,22 +15,22 @@
           <button type="button" (click)="seleccionarAudiencia(audienciaPropietarios)"
             [class.is-active]="audiencia() === audienciaPropietarios"
             [attr.aria-current]="audiencia() === audienciaPropietarios ? 'page' : null">
-            <i class="pi pi-users"></i>
+            <app-vet-icon name="usuarios" />
             <span><strong>Propietarios y autorizados</strong><small>Clientes y cuidadores</small></span>
           </button>
           <button type="button" (click)="seleccionarAudiencia(audienciaTrabajadores)"
             [class.is-active]="audiencia() === audienciaTrabajadores"
             [attr.aria-current]="audiencia() === audienciaTrabajadores ? 'page' : null">
-            <i class="pi pi-id-card"></i>
+            <app-vet-icon name="credencial" />
             <span><strong>Trabajadores y usuarios</strong><small>Personal y usuarios internos</small></span>
           </button>
 
           @if (puedePublicar()) {
             <div class="privacy-sidebar__separator"></div>
             <p>Gestión de datos</p>
-            <a routerLink="/admin/privacidad/configuracion"><i class="pi pi-shield"></i> Cumplimiento y privacidad</a>
-            <a routerLink="/admin/privacidad/derechos"><i class="pi pi-id-card"></i> Derechos de datos</a>
-            <a routerLink="/admin/privacidad/solicitudes"><i class="pi pi-eraser"></i> Solicitudes de cancelación</a>
+            <a routerLink="/admin/privacidad/configuracion"><app-vet-icon name="escudo" /> Cumplimiento y privacidad</a>
+            <a routerLink="/admin/privacidad/derechos"><app-vet-icon name="credencial" /> Derechos de datos</a>
+            <a routerLink="/admin/privacidad/solicitudes"><app-vet-icon name="cerrar" /> Solicitudes de cancelación</a>
           }
         </nav>
       </aside>
@@ -55,7 +55,7 @@
       }
 
       @if (cargando()) {
-        <p class="privacy-loading"><i class="pi pi-spin pi-spinner"></i> Cargando configuración…</p>
+        <p class="privacy-loading"><app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none" /> Cargando configuración…</p>
       } @else {
         @if (puedePublicar()) {
           <form [formGroup]="form" (ngSubmit)="solicitarPublicacion()" class="privacy-form">
@@ -94,7 +94,7 @@
             <footer class="privacy-form__actions">
               <p>Antes de publicar podrás revisar el documento final y regresar a editarlo.</p>
               <button type="submit" [disabled]="cargandoVistaPrevia() || publicando()">
-                <i [class]="cargandoVistaPrevia() ? 'pi pi-spin pi-spinner' : 'pi pi-arrow-right'"></i>
+                <app-vet-icon [pi]="cargandoVistaPrevia() ? 'pi pi-spin pi-spinner' : 'pi pi-arrow-right'" />
                 {{ cargandoVistaPrevia() ? 'Preparando revisión…' : 'Revisar y publicar' }}
               </button>
             </footer>
@@ -122,7 +122,7 @@
                       <td><span [class.is-current]="version.activo">{{ version.activo ? 'Vigente' : 'Reemplazada' }}</span></td>
                       <td>{{ version.vigenteDesde | date:'dd/MM/yyyy HH:mm' }}</td>
                       <td>{{ responsableVisible(version) }}</td>
-                      <td><button type="button" (click)="abrirVersion(version)"><i class="pi pi-eye"></i> Ver</button></td>
+                      <td><button type="button" (click)="abrirVersion(version)"><app-vet-icon name="ojo" /> Ver</button></td>
                     </tr>
                   }
                 </tbody>
@@ -143,7 +143,7 @@
     <div role="dialog" aria-modal="true" aria-labelledby="vista-previa-titulo" class="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-2xl bg-white p-5 sm:p-6" (click)="$event.stopPropagation()">
       <div class="flex items-start justify-between gap-4">
         <div><p class="text-xs font-bold uppercase tracking-wide text-[var(--brand-primary)]">Último paso</p><h2 id="vista-previa-titulo" class="mt-1 text-lg font-extrabold text-slate-900">Revisa antes de publicar</h2><p class="mt-1 text-xs leading-5 text-slate-500">Este documento será visible para {{ nombreAudiencia() }} como la versión {{ previa.version }}.</p></div>
-        <button type="button" (click)="cerrarVistaPrevia()" [disabled]="publicando()" aria-label="Cerrar revisión" class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-50"><i class="pi pi-times"></i></button>
+        <button type="button" (click)="cerrarVistaPrevia()" [disabled]="publicando()" aria-label="Cerrar revisión" class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-50"><app-vet-icon name="cerrar" /></button>
       </div>
       @if (previa.observaciones.length) {
         <div class="mt-3 text-xs leading-5 text-rose-700"><p class="font-bold">Antes de publicar, completa lo siguiente:</p><ul class="mt-1 list-disc pl-4">@for (observacion of previa.observaciones; track observacion) {<li>{{ observacion }}</li>}</ul></div>
@@ -153,7 +153,7 @@
       <p class="mt-4 text-xs leading-5 text-slate-600"><strong class="text-slate-800">Al confirmar:</strong> declaras que el contenido fue revisado por la clínica. La versión no podrá editarse ni eliminarse y se registrará quién la publicó, cuándo y desde qué dispositivo.</p>
       <div class="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <button type="button" (click)="cerrarVistaPrevia()" [disabled]="publicando()" class="rounded-lg bg-slate-100 px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-50">Volver a editar</button>
-        <button type="button" (click)="confirmarPublicacion()" [disabled]="publicando() || previa.observaciones.length > 0 || previa.sinCambios" class="rounded-lg bg-[var(--brand-primary)] px-5 py-2.5 text-sm font-bold text-white hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50"><i [class]="publicando() ? 'pi pi-spin pi-spinner mr-2' : 'pi pi-check mr-2'"></i>{{ publicando() ? 'Publicando…' : 'Confirmar y publicar' }}</button>
+        <button type="button" (click)="confirmarPublicacion()" [disabled]="publicando() || previa.observaciones.length > 0 || previa.sinCambios" class="rounded-lg bg-[var(--brand-primary)] px-5 py-2.5 text-sm font-bold text-white hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50"><app-vet-icon [pi]="publicando() ? 'pi pi-spin pi-spinner mr-2' : 'pi pi-check mr-2'" />{{ publicando() ? 'Publicando…' : 'Confirmar y publicar' }}</button>
       </div>
     </div>
   </div>
@@ -164,7 +164,7 @@
     <div role="dialog" aria-modal="true" aria-labelledby="version-titulo" class="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-2xl bg-white p-5 sm:p-6" (click)="$event.stopPropagation()">
       <div class="flex items-start justify-between gap-4">
         <div><div class="flex flex-wrap items-center gap-2"><h2 id="version-titulo" class="text-lg font-extrabold text-slate-900">Versión {{ version.version }}</h2>@if (version.activo) {<span class="text-xs font-bold text-emerald-700">Vigente</span>}</div><p class="mt-1 text-xs text-slate-500">Publicada el {{ version.vigenteDesde | date:'dd/MM/yyyy HH:mm' }} · {{ responsableVisible(version) }}</p></div>
-        <button type="button" (click)="cerrarVersion()" aria-label="Cerrar versión" class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"><i class="pi pi-times"></i></button>
+        <button type="button" (click)="cerrarVersion()" aria-label="Cerrar versión" class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"><app-vet-icon name="cerrar" /></button>
       </div>
       <pre class="mt-4 min-h-0 flex-1 overflow-auto whitespace-pre-wrap bg-slate-50 p-4 font-sans text-xs leading-5 text-slate-700">{{ version.contenido }}</pre>
       <div class="mt-4 flex justify-end"><button type="button" (click)="cerrarVersion()" class="rounded-lg bg-slate-100 px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-200">Cerrar</button></div>

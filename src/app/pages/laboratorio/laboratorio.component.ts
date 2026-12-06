@@ -12,12 +12,13 @@ import { MessageService } from 'primeng/api';
 import { LaboratorioIaService } from '../../core/services/laboratorio-ia.service';
 import { LaboratorioIAResponse, ParametroClinico } from '../../models/response/laboratorio-ia-response';
 import { CompanyComplianceService } from '../../core/services/company-compliance.service';
+import { VetIconComponent } from '../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-laboratorio',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, FormsModule, ToastModule],
+  imports: [VetIconComponent, CommonModule, FormsModule, ToastModule],
   providers: [MessageService],
   templateUrl: './laboratorio.component.html',
 })

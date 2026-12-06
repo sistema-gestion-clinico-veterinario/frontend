@@ -18,12 +18,13 @@ import { CategoriaConteoResponse } from '../../../models/response/categoria-cont
 import { LoadingStore } from '../../../store/loading.store';
 import { AuthStore } from '../../../store/auth.store';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-productos',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, FormsModule, PaginatorModule, SkeletonModule, ToastModule, TooltipModule, HasPermissionDirective],
+  imports: [VetIconComponent, CommonModule, FormsModule, PaginatorModule, SkeletonModule, ToastModule, TooltipModule, HasPermissionDirective],
   providers: [MessageService],
   templateUrl: './productos.component.html'
 })

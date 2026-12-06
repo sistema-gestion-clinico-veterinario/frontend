@@ -1,10 +1,12 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Confirmation, ConfirmationService } from 'primeng/api';
+import { VetIconComponent } from '../vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-confirm-dialog',
   standalone: true,
+  imports: [VetIconComponent],
   templateUrl: './confirm-dialog.component.html'
 })
 export class ConfirmDialogComponent {

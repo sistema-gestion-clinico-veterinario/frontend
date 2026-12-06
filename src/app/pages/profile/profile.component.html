@@ -5,88 +5,22 @@
 
     <!-- Skeleton loading -->
     @if (cargando()) {
-      <div class="bg-white rounded-2xl border border-slate-100 p-6">
-        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5">
-          <p-skeleton shape="circle" size="6rem" styleClass="rounded-xl" />
-          <div class="flex-1 space-y-3">
-            <p-skeleton width="16rem" height="1.75rem" borderRadius="rounded-xl" />
-            <p-skeleton width="12rem" height="1rem" borderRadius="rounded-xl" />
-            <div class="flex gap-2 mt-2">
-              <p-skeleton width="6rem" height="1.5rem" borderRadius="rounded-xl" />
-              <p-skeleton width="8rem" height="1.5rem" borderRadius="rounded-xl" />
-            </div>
+      <div class="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-[21rem_minmax(0,1fr)]">
+        <div class="flex flex-col items-center space-y-3 rounded-2xl border border-slate-100 bg-white p-6">
+          <p-skeleton shape="circle" size="8rem" />
+          <p-skeleton width="12rem" height="1.5rem" borderRadius="rounded-xl" />
+          <p-skeleton width="10rem" height="1rem" borderRadius="rounded-xl" />
+          <div class="flex gap-2">
+            <p-skeleton width="6rem" height="1.5rem" borderRadius="rounded-xl" />
+            <p-skeleton width="6rem" height="1.5rem" borderRadius="rounded-xl" />
           </div>
         </div>
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-100 p-6 space-y-4">
+        <div class="space-y-4 rounded-2xl border border-slate-100 bg-white p-6">
           <p-skeleton width="10rem" height="1.1rem" borderRadius="rounded-xl" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="space-y-1.5">
-              <p-skeleton width="5rem" height="0.75rem" borderRadius="rounded-xl" />
-              <p-skeleton width="100%" height="1rem" borderRadius="rounded-xl" />
-            </div>
-            <div class="space-y-1.5">
-              <p-skeleton width="5rem" height="0.75rem" borderRadius="rounded-xl" />
-              <p-skeleton width="100%" height="1rem" borderRadius="rounded-xl" />
-            </div>
-            <div class="space-y-1.5">
-              <p-skeleton width="5rem" height="0.75rem" borderRadius="rounded-xl" />
-              <p-skeleton width="100%" height="1rem" borderRadius="rounded-xl" />
-            </div>
-            <div class="space-y-1.5">
-              <p-skeleton width="5rem" height="0.75rem" borderRadius="rounded-xl" />
-              <p-skeleton width="100%" height="1rem" borderRadius="rounded-xl" />
-            </div>
-            <div class="space-y-1.5">
-              <p-skeleton width="5rem" height="0.75rem" borderRadius="rounded-xl" />
-              <p-skeleton width="100%" height="1rem" borderRadius="rounded-xl" />
-            </div>
-            <div class="space-y-1.5">
-              <p-skeleton width="5rem" height="0.75rem" borderRadius="rounded-xl" />
-              <p-skeleton width="100%" height="1rem" borderRadius="rounded-xl" />
-            </div>
-            <div class="sm:col-span-2 space-y-1.5">
-              <p-skeleton width="5rem" height="0.75rem" borderRadius="rounded-xl" />
-              <p-skeleton width="100%" height="1rem" borderRadius="rounded-xl" />
-            </div>
-            <div class="sm:col-span-2 space-y-1.5">
-              <p-skeleton width="5rem" height="0.75rem" borderRadius="rounded-xl" />
-              <p-skeleton width="100%" height="1rem" borderRadius="rounded-xl" />
-            </div>
-          </div>
-        </div>
-        <div class="space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-100 p-5 space-y-3">
-            <p-skeleton width="8rem" height="1rem" borderRadius="rounded-xl" />
-            <div class="flex flex-wrap gap-2">
-              <p-skeleton width="5rem" height="1.5rem" borderRadius="rounded-xl" />
-              <p-skeleton width="6rem" height="1.5rem" borderRadius="rounded-xl" />
-              <p-skeleton width="4rem" height="1.5rem" borderRadius="rounded-xl" />
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-100 p-5 space-y-3">
-            <p-skeleton width="10rem" height="1rem" borderRadius="rounded-xl" />
-            <div class="flex flex-wrap gap-2">
-              <p-skeleton width="6rem" height="1.5rem" borderRadius="rounded-xl" />
-              <p-skeleton width="5rem" height="1.5rem" borderRadius="rounded-xl" />
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-100 p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <p-skeleton width="8rem" height="1rem" borderRadius="rounded-xl" />
-              <p-skeleton width="6rem" height="1.5rem" borderRadius="rounded-xl" />
-            </div>
-            <div class="space-y-2">
-              <div class="flex items-center gap-3">
-                <p-skeleton shape="circle" size="2rem" />
-                <p-skeleton width="10rem" height="1rem" borderRadius="rounded-xl" />
-              </div>
-              <div class="flex items-center gap-3">
-                <p-skeleton shape="circle" size="2rem" />
-                <p-skeleton width="8rem" height="1rem" borderRadius="rounded-xl" />
-              </div>
-            </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+              <p-skeleton width="100%" height="4rem" borderRadius="0.75rem" />
+            }
           </div>
         </div>
       </div>
@@ -94,13 +28,14 @@
 
     <!-- Profile content -->
     @if (!cargando()) {
-      <section class="profile-hero overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-        <div class="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
-          <div class="relative shrink-0 group">
+      <div class="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-[21rem_minmax(0,1fr)]">
+      <aside class="min-w-0 space-y-4 sm:space-y-5 lg:sticky lg:top-4 lg:self-start">
+        <section class="patron-huellas overflow-hidden rounded-2xl border border-slate-200 bg-white px-5 pb-5 pt-8 text-center">
+          <div class="group relative mx-auto h-32 w-32">
             <input #fileInput type="file" accept="image/*" class="hidden" (change)="onFileSelected($event)" />
             @if (!previewUrl()) {
               <div
-                class="flex h-20 w-20 items-center justify-center rounded-full bg-blue-500 text-2xl font-bold text-white sm:h-24 sm:w-24 sm:text-3xl"
+                class="flex h-32 w-32 items-center justify-center rounded-full bg-blue-500 text-4xl font-bold text-white ring-4 ring-blue-500/15"
                 [class.cursor-pointer]="editMode()"
                 (click)="editMode() && triggerFileInput()">
                 {{ userInitials }}
@@ -108,25 +43,25 @@
             }
             @if (previewUrl()) {
               <img [src]="safePreviewUrl()" (error)="previewUrl.set(null)"
-                class="h-20 w-20 rounded-full border border-slate-200 object-cover sm:h-24 sm:w-24"
+                class="h-32 w-32 rounded-full bg-white object-cover ring-4 ring-blue-500/15"
                 alt="Foto de perfil" />
             }
             @if (editMode() && !uploadingPhoto()) {
               <div
                 (click)="triggerFileInput()"
                 class="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer">
-                <i class="pi pi-camera text-white text-xl"></i>
+                <app-vet-icon name="camara" class="text-white text-xl" />
               </div>
             }
             @if (uploadingPhoto()) {
               <div
                 class="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center">
-                <i class="pi pi-spin pi-spinner text-white text-xl"></i>
+                <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-white text-xl" />
               </div>
             }
             @if (!editMode() && profile()?.activo) {
               <span
-                class="absolute bottom-1 right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"
+                class="absolute bottom-2 right-2 w-5 h-5 bg-green-500 rounded-full border-2 border-white"
               title="Activo"></span>
             }
             @if (editMode()) {
@@ -135,88 +70,144 @@
               </p>
             }
           </div>
-          <div class="min-w-0 flex-1 text-center sm:text-left">
-            <h1 class="text-xl font-bold text-slate-800 sm:text-2xl">
-              {{ profile()?.nombre }} {{ profile()?.apellido }}
-            </h1>
-            <p class="mt-0.5 truncate text-sm text-slate-500" [title]="profile()?.email ?? ''">{{ profile()?.email }}</p>
-            <div class="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-[var(--brand-primary)]">
-                {{ roleLabel }}
+          <h1 class="mt-8 text-xl font-bold text-slate-900">{{ profile()?.nombre }} {{ profile()?.apellido }}</h1>
+          <p class="mt-0.5 truncate text-sm text-slate-500" [title]="profile()?.email ?? ''">{{ profile()?.email }}</p>
+          <div class="mt-4 flex flex-wrap justify-center gap-2">
+            <span class="inline-flex items-center rounded-full bg-blue-500/10 px-3 py-1 text-xs font-semibold text-[var(--brand-primary)]">
+              <app-vet-icon [name]="roleIcon" class="mr-1.5 text-xs" />{{ roleLabel }}
+            </span>
+            @if (profile()?.companyName) {
+              <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                <app-vet-icon name="clinica" class="mr-1.5 text-xs" />{{ profile()?.companyName }}
               </span>
-              @if (profile()?.companyName) {
-                <span
-                  class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
-                  <i class="pi pi-building mr-1.5 text-[10px]"></i>{{ profile()?.companyName }}
-                </span>
-              }
-              @if (profile()?.numeroColegiatura) {
-                <span
-                  class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-700">
-                  <i class="pi pi-id-card mr-1.5 text-[10px]"></i>Colegiatura: {{ profile()?.numeroColegiatura }}
-                </span>
-              }
-            </div>
+            }
+            @if (profile()?.numeroColegiatura) {
+              <span class="inline-flex items-center rounded-full bg-teal-100 px-3 py-1 text-xs font-semibold text-teal-700">
+                <app-vet-icon name="credencial" class="mr-1.5 text-xs" />Colegiatura: {{ profile()?.numeroColegiatura }}
+              </span>
+            }
           </div>
           @if (canModifyProfile) {
-            <div class="w-full shrink-0 sm:w-auto">
-              <button (click)="toggleEdit()"
-                [class]="editMode() ? 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50' : 'border border-blue-500 bg-blue-500 text-white hover:bg-blue-600'"
-                class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold sm:w-auto">
-                <i [class]="editMode() ? 'pi pi-times' : 'pi pi-pencil'"></i>
-                {{ editMode() ? 'Cancelar' : 'Editar perfil' }}
-              </button>
-            </div>
+            <button (click)="toggleEdit()"
+              [class]="editMode() ? 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50' : 'border border-blue-500 bg-blue-500 text-white hover:bg-blue-600'"
+              class="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold">
+              <app-vet-icon [pi]="editMode() ? 'pi pi-times' : 'pi pi-pencil'" />
+              {{ editMode() ? 'Cancelar' : 'Editar perfil' }}
+            </button>
           }
-        </div>
-      </section>
-      <div class="grid grid-cols-1 items-start gap-4 sm:gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(20rem,1fr)]">
-        <div class="min-w-0 space-y-4 sm:space-y-5">
+        </section>
+                  <!-- Cuenta -->
+                  <section class="rounded-2xl border border-slate-200 bg-white p-5">
+                    <h3 class="mb-3 flex items-center gap-2.5 text-sm font-extrabold text-slate-900">
+                      <span class="grid size-7 place-items-center rounded-lg bg-blue-50 text-blue-500"><app-vet-icon name="escudo" class="text-xs" /></span> Cuenta
+                    </h3>
+                    <dl class="divide-y divide-slate-100 text-xs">
+                      <div class="flex items-center justify-between gap-3 py-2.5">
+                        <dt class="text-slate-400">Estado</dt>
+                        <dd>
+                          <span [class]="profile()?.activo ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'"
+                            class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold">
+                            <span [class]="profile()?.activo ? 'bg-green-500' : 'bg-red-400'" class="size-1.5 rounded-full"></span>
+                            {{ profile()?.activo ? 'Activo' : 'Inactivo' }}
+                          </span>
+                        </dd>
+                      </div>
+                      <div class="flex items-center justify-between gap-3 py-2.5">
+                        <dt class="shrink-0 text-slate-400">Correo de acceso</dt>
+                        <dd class="min-w-0 truncate font-semibold text-slate-700" [title]="profile()?.email ?? ''">{{ profile()?.email }}</dd>
+                      </div>
+                      @if (profile()?.dni) {
+                        <div class="flex items-center justify-between gap-3 py-2.5">
+                          <dt class="text-slate-400">Documento</dt>
+                          <dd class="font-semibold text-slate-700">{{ profile()?.dni }}</dd>
+                        </div>
+                      }
+                    </dl>
+                    <button type="button" (click)="openEmailChange()"
+                      class="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 text-xs font-semibold text-blue-500 hover:bg-blue-50">
+                      <app-vet-icon name="sobre" />
+                      Cambiar correo de acceso
+                    </button>
+                  </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5">
+          <h3 class="mb-4 flex items-center gap-2.5 text-sm font-extrabold text-slate-900">
+            <span class="grid size-7 place-items-center rounded-lg bg-blue-50 text-blue-500"><app-vet-icon name="paleta" class="text-xs" /></span> Preferencias
+          </h3>
+                    <div>
+                      <div class="mb-3">
+                        <h4 class="flex items-center gap-2 text-xs font-bold text-slate-700">
+                          <app-vet-icon name="paleta" class="text-slate-400" /> Apariencia
+                        </h4>
+                        <p class="mt-0.5 text-[10px] font-medium text-slate-400">Preferencia para este dispositivo</p>
+                      </div>
+                      <div class="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1" role="radiogroup" aria-label="Tema de la interfaz">
+                        @for (option of themeOptions; track option.value) {
+                          <button type="button"
+                            role="radio"
+                            [attr.aria-checked]="theme.preference() === option.value"
+                            [attr.aria-label]="option.label + '. ' + option.description"
+                            [title]="option.description"
+                            (click)="theme.setPreference(option.value)"
+                            [class]="theme.preference() === option.value
+                              ? 'bg-blue-500 text-white'
+                              : 'text-slate-500 hover:bg-white hover:text-slate-700'"
+                            class="flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-md px-2 text-[11px] font-semibold">
+                            <app-vet-icon [pi]="option.icon" class="text-sm" />
+                            <span class="truncate">{{ option.label }}</span>
+                          </button>
+                        }
+                      </div>
+                    </div>
+                    <app-control-modo-ahorro />
+        </section>
+      </aside>
+      <div class="min-w-0 space-y-4 sm:space-y-5">
         <section class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
           @if (!editMode()) {
             <h2 class="mb-5 flex items-center gap-2.5 text-sm font-extrabold text-slate-900">
-              <span class="grid size-7 place-items-center rounded-lg bg-blue-500/10 text-[var(--brand-primary)]"><i class="pi pi-user text-xs"></i></span> Información personal
+              <span class="grid size-7 place-items-center rounded-lg bg-blue-50 text-blue-500"><app-vet-icon name="usuario" class="text-xs" /></span> Información personal
             </h2>
-            <div class="profile-data-grid grid grid-cols-1 gap-x-6 sm:grid-cols-2">
-              <div>
-                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Nombres</p>
-                <p class="text-sm text-slate-700 font-medium">{{ profile()?.nombre || '—' }}</p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+              <div class="min-w-0 rounded-xl bg-slate-50 px-4 py-3">
+                <p class="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400"><app-vet-icon name="usuario" class="text-xs text-blue-500" />Nombres</p>
+                <p class="break-words text-sm font-semibold text-slate-800">{{ profile()?.nombre || '—' }}</p>
               </div>
-              <div>
-                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Apellidos</p>
-                <p class="text-sm text-slate-700 font-medium">{{ profile()?.apellido || '—' }}</p>
+              <div class="min-w-0 rounded-xl bg-slate-50 px-4 py-3">
+                <p class="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400"><app-vet-icon name="usuario" class="text-xs text-blue-500" />Apellidos</p>
+                <p class="break-words text-sm font-semibold text-slate-800">{{ profile()?.apellido || '—' }}</p>
               </div>
-              <div>
-                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-0.5">DNI / Documento</p>
-                <p class="text-sm text-slate-700 font-medium">{{ profile()?.dni || '—' }}</p>
+              <div class="min-w-0 rounded-xl bg-slate-50 px-4 py-3">
+                <p class="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400"><app-vet-icon name="credencial" class="text-xs text-blue-500" />DNI / Documento</p>
+                <p class="break-words text-sm font-semibold text-slate-800">{{ profile()?.dni || '—' }}</p>
               </div>
-              <div>
-                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Tipo de documento</p>
-                <p class="text-sm text-slate-700 font-medium">{{ profile()?.tipoDocumento || '—' }}</p>
+              <div class="min-w-0 rounded-xl bg-slate-50 px-4 py-3">
+                <p class="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400"><app-vet-icon name="documento" class="text-xs text-blue-500" />Tipo de documento</p>
+                <p class="break-words text-sm font-semibold text-slate-800">{{ profile()?.tipoDocumento || '—' }}</p>
               </div>
-              <div>
-                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Teléfono</p>
-                <p class="text-sm text-slate-700 font-medium">{{ profile()?.telefono || '—' }}</p>
+              <div class="min-w-0 rounded-xl bg-slate-50 px-4 py-3">
+                <p class="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400"><app-vet-icon name="telefono" class="text-xs text-blue-500" />Teléfono</p>
+                <p class="break-words text-sm font-semibold text-slate-800">{{ profile()?.telefono || '—' }}</p>
               </div>
-              <div>
-                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Género</p>
-                <p class="text-sm text-slate-700 font-medium">{{ profile()?.genero || '—' }}</p>
+              <div class="min-w-0 rounded-xl bg-slate-50 px-4 py-3">
+                <p class="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400"><app-vet-icon name="usuarios" class="text-xs text-blue-500" />Género</p>
+                <p class="break-words text-sm font-semibold text-slate-800">{{ profile()?.genero || '—' }}</p>
               </div>
-              <div class="sm:col-span-2">
-                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Dirección</p>
-                <p class="text-sm text-slate-700 font-medium">{{ profile()?.direccion || '—' }}</p>
+              <div class="min-w-0 rounded-xl bg-slate-50 px-4 py-3 sm:col-span-2 2xl:col-span-3">
+                <p class="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400"><app-vet-icon name="ubicacion" class="text-xs text-blue-500" />Dirección</p>
+                <p class="break-words text-sm font-semibold text-slate-800">{{ profile()?.direccion || '—' }}</p>
               </div>
               @if (profile()?.empleado) {
-                <div class="sm:col-span-2">
-                  <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Observaciones</p>
-                  <p class="text-sm text-slate-700 font-medium">{{ profile()?.observaciones || '—' }}</p>
+                <div class="min-w-0 rounded-xl bg-slate-50 px-4 py-3 sm:col-span-2 2xl:col-span-3">
+                  <p class="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400"><app-vet-icon name="comentario" class="text-xs text-blue-500" />Observaciones</p>
+                  <p class="break-words text-sm font-semibold text-slate-800">{{ profile()?.observaciones || '—' }}</p>
                 </div>
               }
             </div>
           }
           @if (editMode()) {
             <h2 class="mb-5 flex items-center gap-2.5 text-sm font-extrabold text-slate-900">
-              <span class="grid size-7 place-items-center rounded-lg bg-blue-500/10 text-[var(--brand-primary)]"><i class="pi pi-pencil text-xs"></i></span> Editar información
+              <span class="grid size-7 place-items-center rounded-lg bg-blue-50 text-blue-500"><app-vet-icon name="lapiz" class="text-xs" /></span> Editar información
             </h2>
             <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">
               <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Datos obligatorios</p>
@@ -299,10 +290,89 @@
                     </form>
                   }
                 </section>
+        @if (profile()?.empleado) {
+          <div class="grid grid-cols-1 items-stretch gap-4 sm:gap-5 xl:grid-cols-2 xl:[&>*:only-child]:col-span-2">
+                  <!-- Resumen profesional (empleados) -->
+                  @if (profile()?.empleado && (profile()?.especialidades?.length || profile()?.tiposEmpleado?.length)) {
+                    <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                      <h3 class="mb-4 flex items-center gap-2.5 text-sm font-extrabold text-slate-900">
+                        <span class="grid size-7 place-items-center rounded-lg bg-blue-50 text-blue-500"><app-vet-icon name="maletin" class="text-xs" /></span>
+                        Perfil profesional
+                      </h3>
+                      <div class="space-y-4">
+                        @if (profile()?.tiposEmpleado?.length) {
+                          <div>
+                            <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Cargo</p>
+                            <div class="flex flex-wrap gap-2">
+                              @for (tipo of profile()!.tiposEmpleado; track tipo) {
+                                <span class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+                                  <app-vet-icon name="estetoscopio" class="mr-1.5 text-xs" />{{ tipo }}
+                                </span>
+                              }
+                            </div>
+                          </div>
+                        }
+                        @if (profile()?.especialidades?.length) {
+                          <div>
+                            <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Especialidades</p>
+                            <div class="flex flex-wrap gap-2">
+                              @for (esp of profile()!.especialidades; track esp) {
+                                <span class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
+                                  <app-vet-icon name="pulso" class="mr-1.5 text-xs" />{{ esp }}
+                                </span>
+                              }
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    </section>
+                  }
+                  <!-- Horario de trabajo — día actual -->
+                  @if (profile()?.empleado) {
+                    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                      <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
+                        <div class="min-w-0">
+                          <h3 class="flex items-center gap-2.5 text-sm font-extrabold text-slate-900">
+                            <span class="grid size-7 place-items-center rounded-lg bg-blue-50 text-blue-500"><app-vet-icon name="reloj" class="text-xs" /></span> Mi turno de hoy
+                          </h3>
+                          <p class="mt-0.5 pl-[2.375rem] text-[11px] font-medium text-slate-400">Horario de trabajo configurado</p>
+                        </div>
+                        <button (click)="mostrarHorario.set(true)"
+                          class="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-blue-500/10 bg-blue-50 px-2.5 text-[10px] font-bold text-blue-500 transition-colors hover:bg-blue-500 hover:text-white">
+                          <app-vet-icon name="calendario" class="text-[10px]" />
+                          <span class="hidden sm:inline">Ver horario</span>
+                        </button>
+                      </div>
+
+                      <div class="flex items-center gap-3 p-4 sm:px-5">
+                        <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-500">
+                          <app-vet-icon name="calendario" class="text-lg" />
+                        </span>
+                        <div class="min-w-0 flex-1">
+                          @if (turnosHoy().length) {
+                            <p class="text-xs font-semibold text-slate-500">{{ diaDeHoy().label }}</p>
+                            <div class="mt-0.5 flex flex-wrap gap-x-2 gap-y-1">
+                              @for (turno of turnosHoy(); track turno) {
+                                <p class="text-base font-black text-blue-500">{{ turno }}</p>
+                              }
+                            </div>
+                          } @else if (horariosResumen().length) {
+                            <p class="text-sm font-bold text-slate-800">Día libre</p>
+                            <p class="mt-0.5 text-xs font-medium text-slate-400">No labora hoy</p>
+                          } @else {
+                            <p class="text-sm font-bold text-slate-800">Horario no asignado</p>
+                            <p class="mt-0.5 text-xs font-medium text-slate-400">Sin horario de trabajo</p>
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  }
+          </div>
+        }
                   @if (avisoPrivacidad(); as aviso) {
                     <section id="privacidad" class="scroll-mt-4 rounded-2xl border border-slate-200 bg-white">
                       <header class="flex items-start gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
-                        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-500/10 text-[var(--brand-primary)]"><i class="pi pi-lock"></i></span>
+                        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-500/10 text-[var(--brand-primary)]"><app-vet-icon name="candado" /></span>
                         <div class="min-w-0">
                           <h3 class="text-sm font-extrabold text-slate-900">Privacidad de tus datos</h3>
                           <p class="mt-0.5 text-xs leading-5 text-slate-500">Aviso de privacidad de {{ aviso.clinica }} · versión {{ aviso.version }} · vigente desde el {{ aviso.vigenteDesde | date:'dd/MM/yyyy' }}</p>
@@ -312,8 +382,8 @@
                         <div class="py-4">
                           <details class="rounded-lg border border-slate-200">
                             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-xs font-bold text-[var(--brand-primary)]">
-                              <span><i class="pi pi-book mr-2"></i>Leer aviso completo</span>
-                              <i class="pi pi-chevron-down text-[10px]"></i>
+                              <span><app-vet-icon name="libro" class="mr-2" />Leer aviso completo</span>
+                              <app-vet-icon name="chevron-abajo" class="text-[10px]" />
                             </summary>
                             <div class="max-h-[30rem] overflow-y-auto border-t border-slate-200 bg-slate-50 p-3">
                               <app-documento-legal [contenido]="aviso.contenido" [compacto]="true" [mostrarIndice]="false" />
@@ -386,8 +456,8 @@
                           <div class="py-4">
                             <a routerLink="/privacidad/derechos"
                               class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-4 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                              <span><i class="pi pi-id-card mr-2 text-[var(--brand-primary)]"></i>Ejercer y consultar mis derechos sobre datos</span>
-                              <i class="pi pi-arrow-right text-slate-400"></i>
+                              <span><app-vet-icon name="credencial" class="mr-2 text-[var(--brand-primary)]" />Ejercer y consultar mis derechos sobre datos</span>
+                              <app-vet-icon name="flecha-der" class="text-slate-400" />
                             </a>
                           </div>
                         }
@@ -397,15 +467,18 @@
                   <!-- Constancias legales -->
                   <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
                     <h3 class="mb-3 flex items-center gap-2.5 text-sm font-extrabold text-slate-900">
-                      <span class="grid size-7 place-items-center rounded-lg bg-slate-100 text-slate-500"><i class="pi pi-file text-xs"></i></span> Documentos legales revisados
+                      <span class="grid size-7 place-items-center rounded-lg bg-blue-50 text-blue-500"><app-vet-icon name="historia" class="text-xs" /></span> Documentos legales revisados
                     </h3>
                     @if (legalAcceptances().length === 0) {
-                      <p class="rounded-lg bg-slate-50 px-4 py-6 text-center text-xs text-slate-400">Aún no hay constancias registradas.</p>
+                      <div class="flex flex-col items-center rounded-lg bg-slate-50 px-4 py-6 text-center">
+                        <app-vet-ilustracion tipo="gato" class="mb-2 h-16 w-20 text-blue-300" />
+                        <p class="text-xs text-slate-400">Aún no hay constancias registradas.</p>
+                      </div>
                     } @else {
                       <ul class="divide-y divide-slate-100">
                         @for (aceptacion of legalAcceptances(); track aceptacion.tipo + aceptacion.version) {
                           <li class="flex items-start gap-3 py-3 text-xs leading-5">
-                            <span class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-green-50 text-green-600"><i class="pi pi-check text-[10px]"></i></span>
+                            <span class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-green-50 text-green-600"><app-vet-icon name="check" class="text-[10px]" /></span>
                             <div class="min-w-0">
                               <p class="font-bold text-slate-700">{{ legalLabel(aceptacion.tipo) }} <span class="font-medium text-slate-400">· versión {{ aceptacion.version }}</span></p>
                               <p class="text-slate-500">
@@ -421,97 +494,30 @@
                       </ul>
                     }
                   </section>
+                  @if (derechosDatosDisponibles()) {
+                    <div id="cancelacion-datos" class="scroll-mt-4"><app-cancelar-datos-card class="block" /></div>
+                  }
+                  <app-close-account-card class="block" />
+      </div>
+      </div>
+    }
+          </div>
         </div>
-        <div class="min-w-0 space-y-5 sm:space-y-6">
-                  <!-- Resumen profesional (empleados) -->
-                  @if (profile()?.empleado && (profile()?.especialidades?.length || profile()?.tiposEmpleado?.length)) {
-                    <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-                      <h3 class="mb-4 flex items-center gap-2.5 text-sm font-extrabold text-slate-900">
-                        <span class="grid size-7 place-items-center rounded-lg bg-blue-500/10 text-[var(--brand-primary)]"><i class="pi pi-briefcase text-xs"></i></span>
-                        Perfil profesional
-                      </h3>
-                      <div class="space-y-4">
-                        @if (profile()?.tiposEmpleado?.length) {
-                          <div>
-                            <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Cargo</p>
-                            <div class="flex flex-wrap gap-2">
-                              @for (tipo of profile()!.tiposEmpleado; track tipo) {
-                                <span class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
-                                  {{ tipo }}
-                                </span>
-                              }
-                            </div>
-                          </div>
-                        }
-                        @if (profile()?.especialidades?.length) {
-                          <div>
-                            <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Especialidades</p>
-                            <div class="flex flex-wrap gap-2">
-                              @for (esp of profile()!.especialidades; track esp) {
-                                <span class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
-                                  {{ esp }}
-                                </span>
-                              }
-                            </div>
-                          </div>
-                        }
-                      </div>
-                    </section>
-                  }
-                  <!-- Horario de trabajo — día actual -->
-                  @if (profile()?.empleado) {
-                    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                      <div class="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/50 px-4 py-4 sm:px-5">
-                        <div class="min-w-0">
-                          <h3 class="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-800">
-                            <i class="pi pi-clock text-blue-500"></i> Mi turno de hoy
-                          </h3>
-                          <p class="mt-0.5 text-[10px] font-medium text-slate-400">Horario de trabajo configurado</p>
-                        </div>
-                        <button (click)="mostrarHorario.set(true)"
-                          class="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-blue-500/10 bg-blue-50 px-2.5 text-[10px] font-bold text-blue-500 transition-colors hover:bg-blue-500 hover:text-white">
-                          <i class="pi pi-calendar text-[10px]"></i>
-                          <span class="hidden sm:inline">Ver horario</span>
-                        </button>
-                      </div>
 
-                      <div class="flex items-center gap-3 p-4 sm:px-5">
-                        <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-500">
-                          <i class="pi pi-calendar text-lg"></i>
-                        </span>
-                        <div class="min-w-0 flex-1">
-                          @if (turnosHoy().length) {
-                            <p class="text-xs font-semibold text-slate-500">{{ diaDeHoy().label }}</p>
-                            <div class="mt-0.5 flex flex-wrap gap-x-2 gap-y-1">
-                              @for (turno of turnosHoy(); track turno) {
-                                <p class="text-base font-black text-blue-500">{{ turno }}</p>
-                              }
-                            </div>
-                          } @else if (horariosResumen().length) {
-                            <p class="text-sm font-bold text-slate-800">Día libre</p>
-                            <p class="mt-0.5 text-xs font-medium text-slate-400">No labora hoy</p>
-                          } @else {
-                            <p class="text-sm font-bold text-slate-800">Horario no asignado</p>
-                            <p class="mt-0.5 text-xs font-medium text-slate-400">Sin horario de trabajo</p>
-                          }
-                        </div>
-                      </div>
-                    </div>
-                  }
-                  <!-- Modal: Horario completo -->
+        <!-- Modal: Horario completo -->
                   <p-dialog [(visible)]="mostrarHorario" [modal]="true" [draggable]="false" [resizable]="false"
                     [style]="{ width: '900px', maxWidth: 'calc(100vw - 16px)' }" header="Horario semanal">
                     @if (!horariosResumen().length) {
                       <div class="flex min-h-48 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center" role="status">
                         <span class="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-                          <i class="pi pi-calendar-times text-lg"></i>
+                          <app-vet-icon name="calendario" class="text-lg" />
                         </span>
                         <p class="mt-3 text-sm font-bold text-slate-700">No asignado</p>
                         <p class="mt-1 text-xs text-slate-400">Este empleado todavía no tiene un horario de trabajo asignado.</p>
                       </div>
                     } @else {
                       <div class="mb-4 flex items-center justify-start gap-2 text-xs font-medium text-slate-500 sm:justify-end">
-                        <i class="pi pi-calendar text-blue-500"></i>
+                        <app-vet-icon name="calendario" class="text-blue-500" />
                         {{ fechaInicioSemana() }} – {{ fechaFinSemana() }}
                       </div>
                       <div class="space-y-3 sm:hidden">
@@ -520,7 +526,7 @@
                             <div class="flex items-center justify-between gap-3"><h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">{{ d.label }}</h4><span class="text-[10px] font-semibold" [ngClass]="d.bloques.length ? 'text-blue-500' : 'text-slate-400'">{{ d.bloques.length ? d.bloques.length + ' bloque(s)' : 'No asignado' }}</span></div>
                             @if (d.bloques.length) {
                               <div class="mt-3 space-y-2">@for (b of d.bloques; track b) {
-                                <div class="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2"><i class="pi pi-clock mt-0.5 text-xs text-blue-500"></i><div class="min-w-0"><p class="text-xs font-bold text-slate-800">{{ b.horaInicio }} – {{ b.horaFin }}</p><p class="mt-0.5 break-words text-[10px] text-slate-500">{{ b.rangoFechas }}</p></div></div>
+                                <div class="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2"><app-vet-icon name="reloj" class="mt-0.5 text-xs text-blue-500" /><div class="min-w-0"><p class="text-xs font-bold text-slate-800">{{ b.horaInicio }} – {{ b.horaFin }}</p><p class="mt-0.5 break-words text-[10px] text-slate-500">{{ b.rangoFechas }}</p></div></div>
                               }</div>
                             }
                           </article>
@@ -563,74 +569,6 @@
                       class="h-10 w-full rounded-lg bg-blue-500 px-4 text-xs font-bold text-white transition-colors hover:bg-blue-600 sm:w-auto">Cerrar</button>
                     </ng-template>
                   </p-dialog>
-                  <!-- Cuenta -->
-                  <section class="rounded-2xl border border-slate-200 bg-white p-5">
-                    <h3 class="mb-3 flex items-center gap-2.5 text-sm font-extrabold text-slate-900">
-                      <span class="grid size-7 place-items-center rounded-lg bg-slate-100 text-slate-500"><i class="pi pi-shield text-xs"></i></span> Cuenta
-                    </h3>
-                    <dl class="divide-y divide-slate-100 text-xs">
-                      <div class="flex items-center justify-between gap-3 py-2.5">
-                        <dt class="text-slate-400">Estado</dt>
-                        <dd>
-                          <span [class]="profile()?.activo ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'"
-                            class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold">
-                            <span [class]="profile()?.activo ? 'bg-green-500' : 'bg-red-400'" class="size-1.5 rounded-full"></span>
-                            {{ profile()?.activo ? 'Activo' : 'Inactivo' }}
-                          </span>
-                        </dd>
-                      </div>
-                      <div class="flex items-center justify-between gap-3 py-2.5">
-                        <dt class="shrink-0 text-slate-400">Correo de acceso</dt>
-                        <dd class="min-w-0 truncate font-semibold text-slate-700" [title]="profile()?.email ?? ''">{{ profile()?.email }}</dd>
-                      </div>
-                      @if (profile()?.dni) {
-                        <div class="flex items-center justify-between gap-3 py-2.5">
-                          <dt class="text-slate-400">Documento</dt>
-                          <dd class="font-semibold text-slate-700">{{ profile()?.dni }}</dd>
-                        </div>
-                      }
-                    </dl>
-                    <button type="button" (click)="openEmailChange()"
-                      class="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 text-xs font-semibold text-blue-500 hover:bg-blue-50">
-                      <i class="pi pi-envelope"></i>
-                      Cambiar correo de acceso
-                    </button>
-                    <div class="mt-4 border-t border-slate-100 pt-4">
-                      <div class="mb-3">
-                        <h4 class="flex items-center gap-2 text-xs font-bold text-slate-700">
-                          <i class="pi pi-palette text-slate-400"></i> Apariencia
-                        </h4>
-                        <p class="mt-0.5 text-[10px] font-medium text-slate-400">Preferencia para este dispositivo</p>
-                      </div>
-                      <div class="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1" role="radiogroup" aria-label="Tema de la interfaz">
-                        @for (option of themeOptions; track option.value) {
-                          <button type="button"
-                            role="radio"
-                            [attr.aria-checked]="theme.preference() === option.value"
-                            [attr.aria-label]="option.label + '. ' + option.description"
-                            [title]="option.description"
-                            (click)="theme.setPreference(option.value)"
-                            [class]="theme.preference() === option.value
-                              ? 'bg-blue-500 text-white shadow-sm'
-                              : 'text-slate-500 hover:bg-white hover:text-slate-700'"
-                            class="flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-md px-2 text-[11px] font-semibold">
-                            <i [class]="option.icon" class="shrink-0 text-xs"></i>
-                            <span class="truncate">{{ option.label }}</span>
-                          </button>
-                        }
-                      </div>
-                    </div>
-                    <app-control-modo-ahorro />
-                  </section>
-                  @if (derechosDatosDisponibles()) {
-                    <div id="cancelacion-datos" class="scroll-mt-4"><app-cancelar-datos-card class="block" /></div>
-                  }
-                  <app-close-account-card class="block" />
-        </div>
-      </div>
-            }
-          </div>
-        </div>
 
         @if (showEmailChangeModal()) {
           <div class="fixed inset-0 z-[220] flex items-center justify-center bg-slate-900/50 p-4">
@@ -642,7 +580,7 @@
                 </div>
                 <button type="button" (click)="showEmailChangeModal.set(false)" [disabled]="requestingEmailChange()"
                   class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100">
-                  <i class="pi pi-times"></i>
+                  <app-vet-icon name="cerrar" />
                 </button>
               </div>
               <form [formGroup]="emailChangeForm" (ngSubmit)="requestEmailChange()" class="space-y-4 p-6">
@@ -671,7 +609,7 @@
                         <button type="submit" [disabled]="requestingEmailChange()"
                           class="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-blue-500 text-sm font-semibold text-white disabled:opacity-60">
                           @if (requestingEmailChange()) {
-                            <i class="pi pi-spin pi-spinner text-xs"></i>
+                            <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-xs" />
                           }
                           {{ requestingEmailChange() ? 'Enviando...' : 'Solicitar cambio' }}
                         </button>

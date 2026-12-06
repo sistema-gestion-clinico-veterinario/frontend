@@ -35,7 +35,7 @@
         <!-- Si no hay mascotas -->
         @if (!loadingPets() && mascotas().length === 0) {
           <div class="py-8 text-center text-slate-400">
-            <i class="pi pi-heart text-2xl block mb-2 text-slate-200"></i>
+            <app-vet-icon name="huella" class="text-2xl block mb-2 text-slate-200" />
             <p class="text-xs font-medium">No tienes mascotas registradas</p>
           </div>
         }
@@ -58,7 +58,7 @@
                 <div class="text-left min-w-0">
                   <p class="text-sm font-extrabold text-slate-800 truncate">{{ m.nombreCompleto }}</p>
                   <p class="text-xs text-slate-400 font-medium truncate flex items-center gap-1">
-                    <i class="pi pi-heart-fill text-[9px] text-pink-400"></i>
+                    <app-vet-icon name="huella" class="text-[9px] text-pink-400" />
                     {{ m.especie | titlecase }} · {{ m.raza || 'Sin Raza' }}
                   </p>
                 </div>
@@ -76,7 +76,7 @@
         <div
           class="bg-white border border-slate-200 rounded-xl py-24 text-center px-6">
           <div class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center mx-auto mb-4">
-            <i class="pi pi-heart text-3xl"></i>
+            <app-vet-icon name="huella" class="text-3xl" />
           </div>
           <h3 class="text-lg font-bold text-slate-800 mb-1">Visualiza el historial médico</h3>
           <p class="text-sm text-slate-400 max-w-sm mx-auto">
@@ -116,7 +116,7 @@
         <div
           class="bg-white border border-slate-200 rounded-xl py-20 text-center px-6">
           <div class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-4">
-            <i class="pi pi-file text-2xl text-slate-300"></i>
+            <app-vet-icon name="historia" class="text-2xl text-slate-300" />
           </div>
           <p class="text-sm font-bold text-slate-500 mb-1">Esta mascota aún no tiene historia clínica</p>
           <p class="text-xs text-slate-400">Se generará automáticamente cuando realice su primera consulta en la veterinaria.</p>
@@ -129,9 +129,9 @@
           <button type="button" (click)="descargarHistoriaCompleta()" [disabled]="descargandoHistoriaCompleta()"
             class="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:border-blue-500 hover:text-blue-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
             @if (descargandoHistoriaCompleta()) {
-              <i class="pi pi-spin pi-spinner text-xs"></i>
+              <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-xs" />
             } @else {
-              <i class="pi pi-file-pdf text-xs"></i>
+              <app-vet-icon name="documento" class="text-xs" />
             }
             Descargar historia clínica
           </button>
@@ -139,27 +139,27 @@
         <!-- Tarjeta de Datos de la Mascota Seleccionada -->
         <div class="bg-white border border-slate-200 rounded-xl p-5 mb-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
           <div>
-            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-0.5 flex items-center gap-1"><i class="pi pi-heart text-[9px]"></i> Mascota</p>
+            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-0.5 flex items-center gap-1"><app-vet-icon name="huella" class="text-[9px]" /> Mascota</p>
             <p class="text-sm font-bold text-blue-500">{{ hc()!.mascotaNombre }}</p>
           </div>
           <div>
-            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-0.5 flex items-center gap-1"><i class="pi pi-tag text-[9px]"></i> Especie</p>
+            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-0.5 flex items-center gap-1"><app-vet-icon name="etiqueta" class="text-[9px]" /> Especie</p>
             <p class="text-sm font-bold text-slate-700">{{ hc()!.especie || '—' }}</p>
           </div>
           <div>
-            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-0.5 flex items-center gap-1"><i class="pi pi-sitemap text-[9px]"></i> Raza</p>
+            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-0.5 flex items-center gap-1"><app-vet-icon name="ventanas" class="text-[9px]" /> Raza</p>
             <p class="text-sm font-bold text-slate-700">{{ hc()!.raza || '—' }}</p>
           </div>
           <div>
-            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-0.5 flex items-center gap-1"><i class="pi pi-venus-mars text-[9px]"></i> Sexo</p>
+            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-0.5 flex items-center gap-1"><app-vet-icon name="sexo-mixto" class="text-[9px]" /> Sexo</p>
             <p class="text-sm font-bold text-slate-700">{{ hc()!.sexo || '—' }}</p>
           </div>
           <div>
-            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-0.5 flex items-center gap-1"><i class="pi pi-calendar text-[9px]"></i> Edad</p>
+            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-0.5 flex items-center gap-1"><app-vet-icon name="calendario" class="text-[9px]" /> Edad</p>
             <p class="text-sm font-bold text-slate-700">{{ edadTexto(hc()!.edadAproximadaMeses) }}</p>
           </div>
           <div>
-            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-0.5 flex items-center gap-1"><i class="pi pi-hashtag text-[9px]"></i> N° Historia</p>
+            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-0.5 flex items-center gap-1"><app-vet-icon name="numeral" class="text-[9px]" /> N° Historia</p>
             <p class="text-sm font-bold text-slate-700">{{ hc()!.numeroHc }}</p>
           </div>
         </div>
@@ -179,7 +179,7 @@
               <!-- Sin consultas previas -->
               @if (hc()!.consultas.length === 0) {
                 <div class="py-12 text-center px-4">
-                  <i class="pi pi-calendar text-2xl text-slate-200 block mb-2"></i>
+                  <app-vet-icon name="calendario" class="text-2xl text-slate-200 block mb-2" />
                   <p class="text-xs text-slate-400 font-medium">Sin consultas registradas</p>
                 </div>
               }
@@ -204,7 +204,7 @@
                     </div>
                     @if (consulta.veterinarioNombre) {
                       <p class="text-[10px] text-slate-400 mt-1 truncate">
-                        <i class="pi pi-user mr-1 text-[8px]"></i>{{ consulta.veterinarioNombre }}
+                        <app-vet-icon name="usuario" class="mr-1 text-[8px]" />{{ consulta.veterinarioNombre }}
                       </p>
                     }
                   </button>
@@ -218,7 +218,7 @@
             @if (!consultaActiva()) {
               <div
                 class="bg-white border border-slate-200 rounded-xl py-20 text-center px-6">
-                <i class="pi pi-arrow-left text-2xl text-slate-200 block mb-3"></i>
+                <app-vet-icon name="flecha-izq" class="text-2xl text-slate-200 block mb-3" />
                 <p class="text-xs text-slate-400 font-medium">Selecciona una consulta para ver su detalle</p>
               </div>
             }
@@ -393,7 +393,7 @@
                   <div class="p-5">
                     @if (!consultaActiva()!.prescripciones?.length) {
                       <div class="py-12 text-center text-slate-300">
-                        <i class="pi pi-file-edit text-2xl block mb-2"></i>
+                        <app-vet-icon name="receta" class="text-2xl block mb-2" />
                         <p class="text-xs font-medium">Sin recetas emitidas en esta consulta</p>
                       </div>
                     }
@@ -449,7 +449,7 @@
                   <div class="p-5">
                     @if (!consultaActiva()!.archivos?.length) {
                       <div class="py-12 text-center text-slate-300">
-                        <i class="pi pi-paperclip text-2xl block mb-2"></i>
+                        <app-vet-icon name="clip" class="text-2xl block mb-2" />
                         <p class="text-xs font-medium">Sin archivos adjuntos en esta consulta</p>
                       </div>
                     }
@@ -458,7 +458,7 @@
                         <div
                           class="flex items-center gap-3 border border-slate-200 rounded-xl p-3.5 bg-slate-50/30">
                           <div class="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 border border-slate-200">
-                            <i class="pi pi-file text-slate-400"></i>
+                            <app-vet-icon name="historia" class="text-slate-400" />
                           </div>
                           <div class="flex-1 min-w-0">
                             <p class="text-xs font-bold text-slate-800 truncate">{{ a.nombre }}</p>
@@ -485,7 +485,7 @@
         <!-- Cartillas preventivas: se muestran después del historial clínico. -->
         <section class="mt-6">
           <div class="mb-4 flex items-center gap-3">
-            <i class="pi pi-shield text-xl text-blue-500"></i>
+            <app-vet-icon name="escudo" class="text-xl text-blue-500" />
             <div>
               <h2 class="text-base font-extrabold text-slate-900">Cartillas preventivas</h2>
               <p class="mt-0.5 text-xs text-slate-500">Historial y próximos controles de {{ hc()!.mascotaNombre }}</p>
@@ -495,7 +495,7 @@
             <!-- Cartilla de vacunación -->
             <article class="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <header class="flex items-center gap-3 border-b border-slate-200 px-5 py-4 bg-slate-50">
-                <i class="pi pi-shield text-lg text-blue-500"></i>
+                <app-vet-icon name="escudo" class="text-lg text-blue-500" />
                 <div><h3 class="text-sm font-extrabold text-slate-900">Cartilla de vacunación</h3><p class="text-[11px] text-slate-500">Registro cronológico de vacunas</p></div>
               </header>
               @if (filasCartillaVacunacion().length) {
@@ -527,7 +527,7 @@
                 </div>
               } @else {
                 <div class="py-10 text-center px-5">
-                  <i class="pi pi-shield text-2xl text-slate-200 block mb-2"></i>
+                  <app-vet-icon name="escudo" class="text-2xl text-slate-200 block mb-2" />
                   <p class="text-xs text-slate-500 font-medium">Aún no hay vacunas registradas.</p>
                 </div>
               }
@@ -535,7 +535,7 @@
             <!-- Cartilla de desparasitación -->
             <article class="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <header class="flex items-center gap-3 border-b border-slate-200 px-5 py-4 bg-slate-50">
-                <i class="pi pi-refresh text-lg text-emerald-700"></i>
+                <app-vet-icon name="actualizar" class="text-lg text-emerald-700" />
                 <div><h3 class="text-sm font-extrabold text-slate-900">Cartilla de desparasitación</h3><p class="text-[11px] text-slate-500">Registro cronológico de productos</p></div>
               </header>
               @if (filasCartillaDesparasitacion().length) {
@@ -567,7 +567,7 @@
                 </div>
               } @else {
                 <div class="py-10 text-center px-5">
-                  <i class="pi pi-refresh text-2xl text-slate-200 block mb-2"></i>
+                  <app-vet-icon name="actualizar" class="text-2xl text-slate-200 block mb-2" />
                   <p class="text-xs text-slate-500 font-medium">Aún no hay desparasitaciones registradas.</p>
                 </div>
               }

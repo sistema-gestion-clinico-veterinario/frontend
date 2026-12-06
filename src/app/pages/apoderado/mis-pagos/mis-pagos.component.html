@@ -6,7 +6,7 @@
   <div class="mb-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div>
       <h1 class="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-3">
-        <i class="pi pi-credit-card text-xl text-blue-500"></i>
+        <app-vet-icon name="tarjeta" class="text-xl text-blue-500" />
         Mis Pagos
       </h1>
       <p class="text-sm text-slate-500 mt-1">Historial de transacciones por los servicios veterinarios de tus mascotas</p>
@@ -48,7 +48,7 @@
   <!-- Toolbar -->
   <div class="bg-white rounded-xl border border-slate-200/70 p-4 mb-6">
     <div class="relative w-full sm:w-56">
-      <i class="pi pi-filter text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs pointer-events-none"></i>
+      <app-vet-icon name="filtro" class="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs pointer-events-none" />
       <select [ngModel]="filtroEstado()" (ngModelChange)="filtroEstado.set($event)"
         class="w-full appearance-none h-11 pl-9 pr-8 text-sm font-medium border border-slate-200 rounded-xl bg-slate-50 text-slate-700 focus:outline-none focus:border-blue-500 transition-all cursor-pointer">
         <option value="">Todos los estados</option>
@@ -57,7 +57,7 @@
         <option value="PENDING_TRANSFER">Transf. Pendiente</option>
         <option value="REJECTED">Rechazado</option>
       </select>
-      <i class="pi pi-chevron-down text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none"></i>
+      <app-vet-icon name="chevron-abajo" class="text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none" />
     </div>
   </div>
 
@@ -116,7 +116,7 @@
                   @if (pago.metodoPago) {
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold"
                       [class]="pago.metodoPago === 'YAPE' ? 'bg-purple-50 text-purple-700' : 'bg-slate-100 text-slate-600'">
-                      <i [class]="pago.metodoPago === 'YAPE' ? 'pi pi-mobile' : 'pi pi-wallet'" class="text-[10px]"></i>
+                      <app-vet-icon [pi]="pago.metodoPago === 'YAPE' ? 'pi pi-mobile' : 'pi pi-wallet'" class="text-[10px]" />
                       {{ metodoPagoLabel(pago.metodoPago) }}
                     </span>
                   }
@@ -137,7 +137,7 @@
                   <div class="flex items-center justify-center gap-1">
                     <button (click)="verDetalle(pago)" title="Ver detalle"
                       class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all cursor-pointer">
-                      <i class="pi pi-eye text-[11px]"></i>
+                      <app-vet-icon name="ojo" class="text-[11px]" />
                     </button>
                     <!-- Futuras acciones con permisos:
                     <button *ngIf="canPagar(pago)" ...>Pagar</button>
@@ -151,7 +151,7 @@
               <tr>
                 <td colspan="6" class="py-16 text-center">
                   <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-4">
-                    <i class="pi pi-credit-card text-2xl text-slate-300"></i>
+                    <app-vet-icon name="tarjeta" class="text-2xl text-slate-300" />
                   </div>
                   <p class="text-sm font-semibold text-slate-500">No hay transacciones registradas</p>
                   <p class="text-xs text-slate-400 mt-1">Las citas atendidas aparecerán aquí con su estado de pago.</p>
@@ -179,7 +179,7 @@
         <div
           class="bg-white rounded-xl border border-slate-200/70 py-16 text-center">
           <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-4">
-            <i class="pi pi-credit-card text-2xl text-slate-300"></i>
+            <app-vet-icon name="tarjeta" class="text-2xl text-slate-300" />
           </div>
           <h3 class="text-sm font-semibold text-slate-500 mb-1">Sin transacciones</h3>
           <p class="text-xs text-slate-400">Aún no tienes transacciones con los filtros aplicados.</p>

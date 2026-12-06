@@ -18,4 +18,10 @@ describe('RouteMapperService', () => {
     expect(service.getRoute('VISTA_INEXISTENTE')).toBeNull();
   });
 
+  it('maps view codes to veterinary icons and returns null when there is none', () => {
+    expect(service.getVetIcon('VISTA_MASCOTAS')).toBe('huella');
+    expect(service.getVetIcon('VISTA_CITAS_AGENDA')).toBe('calendario');
+    expect(service.getVetIcon('VISTA_INEXISTENTE')).toBeNull();
+  });
+
 });

@@ -6,7 +6,7 @@
     <!-- ─── TÍTULO ─── -->
     <div class="mb-5 sm:mb-6">
       <div class="flex items-center gap-3">
-        <i class="pi pi-heart text-blue-500 text-3xl shrink-0"></i>
+        <app-vet-icon name="huella" class="text-blue-500 text-3xl shrink-0" />
         <div>
           <h1 class="text-xl font-extrabold text-slate-900 tracking-tight leading-tight">Mis mascotas</h1>
           <p class="text-slate-400 font-medium text-sm mt-1 hidden sm:block">Perfiles, historias clínicas y citas en un solo lugar</p>
@@ -19,7 +19,7 @@
       <div class="flex flex-col md:flex-row gap-3 items-start md:items-center">
         <!-- Buscador -->
         <div class="relative flex-1 min-w-0 w-full md:max-w-xs">
-          <i class="pi pi-search text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none"></i>
+          <app-vet-icon name="buscar" class="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none" />
           <input type="text" placeholder="Buscar por nombre..."
             [ngModel]="filtroNombre()" (ngModelChange)="filtroNombre.set($event); onFilterChange()"
             class="w-full h-11 pl-9 pr-3 text-sm border border-slate-200 rounded-xl bg-slate-50 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-all" />
@@ -33,7 +33,7 @@
                 <option [ngValue]="esp.value">{{ esp.label }}</option>
               }
             </select>
-            <i class="pi pi-chevron-down text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none"></i>
+            <app-vet-icon name="chevron-abajo" class="text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none" />
           </div>
           <!-- Dropdown Estado -->
           <div class="relative w-full md:w-44">
@@ -44,13 +44,13 @@
                 <option [ngValue]="est.value">{{ est.label }}</option>
               }
             </select>
-            <i class="pi pi-chevron-down text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none"></i>
+            <app-vet-icon name="chevron-abajo" class="text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none" />
           </div>
           <!-- Limpiar filtros -->
           @if (hayFiltrosActivos()) {
             <button (click)="limpiarFiltros()"
               class="inline-flex items-center gap-1.5 h-11 px-3.5 text-sm font-semibold text-slate-500 border border-slate-200 rounded-xl bg-white hover:bg-slate-50 hover:text-blue-500 hover:border-blue-500/30 transition-all shrink-0">
-              <i class="pi pi-filter-slash text-[13px]"></i>
+              <app-vet-icon name="filtro-quitar" class="text-[13px]" />
               <span>Limpiar filtros</span>
             </button>
           }
@@ -84,7 +84,7 @@
         <div
           class="bg-white border border-slate-200 rounded-xl p-8 sm:p-16 flex flex-col items-center justify-center text-center">
           <div class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mb-5 border border-[#e2eaf2]">
-            <i class="pi pi-search text-2xl text-blue-500 opacity-40"></i>
+            <app-vet-icon name="buscar" class="text-2xl text-blue-500 opacity-40" />
           </div>
           <h3 class="text-base font-bold text-slate-700 mb-2">Sin resultados</h3>
           <p class="text-[13px] text-slate-500 max-w-xs font-medium">
@@ -114,7 +114,7 @@
               @if (canEdit()) {
                 <button (click)="abrirEdicion(mascota)" title="Editar mascota"
                   class="absolute top-3 left-3 w-8 h-8 rounded-full bg-white/90 border border-slate-200 text-slate-500 hover:text-blue-500 hover:border-blue-500/40 flex items-center justify-center transition-all">
-                  <i class="pi pi-pencil text-[12px]"></i>
+                  <app-vet-icon name="lapiz" class="text-[12px]" />
                 </button>
               }
             </div>
@@ -155,11 +155,11 @@
               <div class="flex flex-col sm:flex-row gap-2.5 pt-5 border-t border-slate-100">
                 <button (click)="goToHistorial(mascota)"
                   class="flex-1 py-2.5 rounded-lg bg-white border border-slate-200 text-slate-600 text-[12px] font-bold hover:bg-blue-50 hover:border-blue-500/30 hover:text-blue-500 transition-all flex items-center justify-center gap-1.5">
-                  <i class="pi pi-folder-open text-[13px]"></i> Ver historial
+                  <app-vet-icon name="historia" class="text-[13px]" /> Ver historial
                 </button>
                 <button (click)="goToCitas(mascota)"
                   class="flex-1 py-2.5 rounded-lg bg-blue-500 border border-blue-600 text-white text-[12px] font-bold hover:bg-blue-600 transition-all flex items-center justify-center gap-1.5">
-                  <i class="pi pi-calendar-plus text-[13px]"></i> Agendar cita
+                  <app-vet-icon name="calendario" class="text-[13px]" /> Agendar cita
                 </button>
               </div>
             </div>
@@ -195,7 +195,7 @@
                 @if (canEdit()) {
                   <button (click)="abrirEdicion(mascota)" title="Editar mascota"
                     class="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-white/90 border border-slate-200 text-slate-500 hover:text-blue-500 hover:border-blue-500/40 flex items-center justify-center transition-all">
-                    <i class="pi pi-pencil text-[11px]"></i>
+                    <app-vet-icon name="lapiz" class="text-[11px]" />
                   </button>
                 }
               </div>
@@ -234,11 +234,11 @@
                 <div class="grid grid-cols-2 gap-2">
                   <button (click)="goToHistorial(mascota)"
                     class="py-2 rounded-lg bg-white border border-slate-200 text-slate-600 text-[11px] font-bold hover:bg-blue-50 hover:border-blue-500/30 hover:text-blue-500 transition-all flex items-center justify-center gap-1.5">
-                    <i class="pi pi-folder-open text-[12px]"></i> Historial
+                    <app-vet-icon name="historia" class="text-[12px]" /> Historial
                   </button>
                   <button (click)="goToCitas(mascota)"
                     class="py-2 rounded-lg bg-blue-500 border border-blue-600 text-white text-[11px] font-bold hover:bg-blue-600 transition-all flex items-center justify-center gap-1.5">
-                    <i class="pi pi-calendar-plus text-[12px]"></i> Cita
+                    <app-vet-icon name="calendario" class="text-[12px]" /> Cita
                   </button>
                 </div>
               </div>
@@ -279,7 +279,7 @@
               <p class="text-[11px] text-slate-400 font-medium mt-0.5">Solo puedes cambiar la foto de perfil. Los demás datos los gestiona la clínica.</p>
             </div>
             <button (click)="cerrarEdicion()" class="text-slate-400 hover:text-slate-600 shrink-0 ml-3">
-              <i class="pi pi-times"></i>
+              <app-vet-icon name="cerrar" />
             </button>
           </div>
           <div class="p-5 space-y-4 overflow-y-auto">
@@ -347,7 +347,7 @@
                           <button (click)="guardarEdicion()" [disabled]="guardandoEdicion()"
                             class="px-4 py-2 rounded-lg bg-blue-500 text-white text-[12px] font-bold hover:bg-blue-600 transition-all disabled:opacity-50 flex items-center gap-1.5">
                             @if (guardandoEdicion()) {
-                              <i class="pi pi-spin pi-spinner text-[11px]"></i>
+                              <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-[11px]" />
                             }
                             Guardar cambios
                           </button>

@@ -14,6 +14,7 @@ import {
 import { AccessReviewService } from '../../../core/services/access-review.service';
 import { AccessReviewDecision } from '../../../types/access-review-decision.type';
 import { AuthStore } from '../../../store/auth.store';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 interface Decision {
   decision: AccessReviewDecision;
@@ -33,7 +34,7 @@ interface GrupoDePersona {
   selector: 'app-revision-accesos',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ToastModule, SkeletonModule],
+  imports: [VetIconComponent, CommonModule, FormsModule, RouterLink, ToastModule, SkeletonModule],
   providers: [MessageService],
   templateUrl: './revision-accesos.component.html'
 })
