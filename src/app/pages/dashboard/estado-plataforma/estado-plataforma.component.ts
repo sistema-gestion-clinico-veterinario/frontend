@@ -31,6 +31,7 @@ const TONO_RESPALDO: Record<BackupHealth, Tono> = {
   selector: 'app-estado-plataforma',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   imports: [RouterLink],
   templateUrl: './estado-plataforma.component.html'
 })
