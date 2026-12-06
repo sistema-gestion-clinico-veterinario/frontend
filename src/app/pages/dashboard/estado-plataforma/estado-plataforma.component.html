@@ -1,0 +1,61 @@
+<section aria-label="Estado de la plataforma" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
+  <div class="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 flex items-center gap-4">
+    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+      <i class="pi pi-server text-sm sm:text-base text-blue-500"></i>
+    </div>
+    <div class="min-w-0">
+      <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest leading-none mb-1">Servicio</p>
+      @if (servicio().estado === 'cargando') {
+        <p class="text-2xl font-black text-slate-300 leading-none">—</p>
+      } @else {
+        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold"
+          [class]="clasesTono(servicio().operativo ? 'ok' : 'critico')">
+          <span class="h-1.5 w-1.5 rounded-full" [class]="servicio().operativo ? 'bg-emerald-500' : 'bg-red-500'"></span>
+          {{ servicio().operativo ? 'Operativo' : 'Sin respuesta' }}
+        </span>
+      }
+      <p class="text-[11px] text-slate-400 font-medium mt-1">servidor y base de datos</p>
+    </div>
+  </div>
+
+  @if (puedeVerRespaldos()) {
+    <a routerLink="/admin/respaldos" class="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 flex items-center gap-4 hover:bg-slate-50">
+      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+        <i class="pi pi-database text-sm sm:text-base text-blue-500"></i>
+      </div>
+      <div class="min-w-0">
+        <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest leading-none mb-1">Respaldos</p>
+        @if (resumenRespaldo().estado === 'cargando') {
+          <p class="text-2xl font-black text-slate-300 leading-none">—</p>
+        } @else if (resumenRespaldo().estado === 'error') {
+          <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold" [class]="clasesTono('neutro')">No disponible</span>
+        } @else {
+          <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold" [class]="clasesTono(tonoRespaldo())">{{ etiquetaRespaldo() }}</span>
+          @if (resumenRespaldo().datos?.rpoCompliant === false) {
+            <span class="ml-1 text-[11px] font-semibold text-red-600">fuera del objetivo</span>
+          }
+        }
+        <p class="text-[11px] text-slate-400 font-medium mt-1 truncate">{{ detalleRespaldo() || 'copias de la base de datos' }}</p>
+      </div>
+    </a>
+  }
+
+  @if (puedeVerSolicitudes()) {
+    <a routerLink="/admin/solicitudes-cumplimiento" class="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 flex items-center gap-4 hover:bg-slate-50">
+      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+        <i class="pi pi-shield text-sm sm:text-base text-blue-500"></i>
+      </div>
+      <div class="min-w-0">
+        <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest leading-none mb-1">Solicitudes de cumplimiento</p>
+        @if (solicitudes().estado === 'error') {
+          <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold" [class]="clasesTono('neutro')">No disponible</span>
+        } @else {
+          <p class="text-2xl font-black leading-none" [class]="solicitudes().pendientes > 0 ? 'text-orange-600' : 'text-slate-900'">
+            {{ solicitudes().estado === 'cargando' ? '—' : solicitudes().pendientes }}
+          </p>
+        }
+        <p class="text-[11px] text-slate-400 font-medium mt-1">pendientes de decisión</p>
+      </div>
+    </a>
+  }
+</section>

@@ -1,3 +1,4 @@
+import { ConfirmationService } from 'primeng/api';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MascotaFormComponent } from './mascota-form.component';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -22,6 +23,7 @@ describe('MascotaFormComponent', () => {
     await TestBed.configureTestingModule({
       imports: [MascotaFormComponent, HttpClientTestingModule],
       providers: [
+        ConfirmationService,
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate', 'navigateByUrl', 'getCurrentNavigation']) },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null }, queryParamMap: { get: () => null } }, params: of({}), queryParams: of({}) } },
       ],
@@ -72,6 +74,7 @@ describe('MascotaFormComponent - crearCliente validations', () => {
     await TestBed.configureTestingModule({
       imports: [MascotaFormComponent, HttpClientTestingModule],
       providers: [
+        ConfirmationService,
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate', 'navigateByUrl', 'getCurrentNavigation']) },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null }, queryParamMap: { get: () => null } }, params: of({}), queryParams: of({}) } },
       ],

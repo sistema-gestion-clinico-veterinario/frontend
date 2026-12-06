@@ -1,84 +1,53 @@
 <p-toast></p-toast>
-<p-confirmDialog #cd
-  [style]="{width: '380px'}"
-  styleClass="rounded-2xl overflow-hidden border border-slate-200 bg-white"
-  maskStyleClass="backdrop-blur-sm bg-slate-900/40"
-  [draggable]="false"
-  [closable]="false">
 
-  <ng-template pTemplate="message" let-message>
-    <div class="flex items-center gap-4 px-6 pt-6 pb-2">
-      <div class="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center border border-amber-100 flex-shrink-0">
-        <i class="pi pi-exclamation-triangle text-amber-500 text-lg"></i>
-      </div>
-      <div class="flex flex-col">
-        <p class="text-[12px] font-medium text-slate-500 leading-snug">{{ message.message }}</p>
-      </div>
-    </div>
-  </ng-template>
 
-  <ng-template pTemplate="footer">
-    <div class="flex justify-end gap-2 px-6 pb-6 pt-2">
-      <button type="button"
-        class="px-4 py-2 text-[11px] font-bold text-slate-400 hover:text-slate-600 transition-all"
-        (click)="cd.onReject()">
-        Cancelar
-      </button>
-      <button type="button"
-        class="px-5 py-2 text-[11px] font-bold text-white bg-blue-500 hover:bg-blue-600 rounded-lg transition-all active:scale-95"
-        (click)="cd.onAccept()">
-        Confirmar
-      </button>
-    </div>
-  </ng-template>
-</p-confirmDialog>
+<div class="p-4 sm:p-6 lg:p-4 flex flex-col gap-4 sm:gap-6 animate-fade-in bg-blue-50 min-h-screen print:hidden font-['Barlow']">
 
-<div class="p-2 md:p-2 flex flex-col gap-6 animate-fade-in bg-slate-50/50 min-h-screen print:hidden font-['Barlow']">
-
-  <div class="flex flex-col gap-4 bg-white p-4 rounded-2xl border border-slate-200">
+  <div class="flex flex-col gap-4 bg-white p-4 rounded-xl border border-slate-200">
 
 
     <div class="flex items-start justify-between gap-2">
-      <div class="flex flex-col min-w-0">
-        <h1 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-          <i class="pi pi-calendar-plus text-blue-500 flex-shrink-0"></i>
-          <span class="truncate">Cuadrante de Turnos</span>
-        </h1>
-        <p class="text-xs text-slate-500 font-medium mt-0.5">Gestión de horarios y disponibilidad del personal</p>
+      <div class="flex items-center gap-3 min-w-0">
+        <i class="pi pi-calendar-plus shrink-0 text-3xl text-blue-500"></i>
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold uppercase tracking-[.14em] text-blue-500">Personal</p>
+          <h1 class="truncate text-xl font-extrabold leading-tight tracking-tight text-slate-900">Cuadrante de Turnos</h1>
+          <p class="mt-1 hidden text-sm font-medium text-slate-400 sm:block">Gestión de horarios y disponibilidad del personal</p>
+        </div>
       </div>
   
       @if (selectedEmployeeId() && (canCreate() || canDelete() || canClone())) {
         <div class="flex items-center gap-2 flex-shrink-0">
           @if (viewMode() === 'week' && canClone()) {
             <button (click)="copyLastWeek()"
-              class="flex items-center gap-1.5 bg-slate-50 text-slate-700 text-[10px] font-bold px-2.5 h-8 rounded-lg border border-slate-200 hover:bg-white transition-all"
+              class="flex items-center gap-1.5 bg-slate-50 text-slate-700 text-xs font-semibold px-3 h-9 rounded-lg border border-slate-200 hover:bg-white"
               title="Clonar semana anterior">
-              <i class="pi pi-copy text-[10px]"></i>
-              <span class="roster-action-text">CLONAR</span>
+              <i class="pi pi-copy text-[11px]"></i>
+              <span class="roster-action-text">Clonar</span>
             </button>
           }
           @if (viewMode() === 'day' && canClone()) {
             <button (click)="openCloneDayDialog()"
-              class="flex items-center gap-1.5 bg-slate-50 text-slate-700 text-[10px] font-bold px-2.5 h-8 rounded-lg border border-slate-200 hover:bg-white transition-all"
+              class="flex items-center gap-1.5 bg-slate-50 text-slate-700 text-xs font-semibold px-3 h-9 rounded-lg border border-slate-200 hover:bg-white"
               title="Clonar este día">
-              <i class="pi pi-copy text-[10px]"></i>
-              <span class="roster-action-text">CLONAR DÍA</span>
+              <i class="pi pi-copy text-[11px]"></i>
+              <span class="roster-action-text">Clonar día</span>
             </button>
           }
           @if (canDelete()) {
             <button (click)="openCleanDialog()"
-              class="flex items-center gap-1.5 bg-rose-50 text-rose-700 text-[10px] font-bold px-2.5 h-8 rounded-lg border border-rose-200 hover:bg-rose-100/50 transition-all"
+              class="flex items-center gap-1.5 bg-rose-50 text-rose-700 text-xs font-semibold px-3 h-9 rounded-lg border border-rose-200 hover:bg-rose-100/50"
               title="Limpiar rango de turnos">
-              <i class="pi pi-trash text-[10px]"></i>
-              <span class="roster-action-text">LIMPIAR</span>
+              <i class="pi pi-trash text-[11px]"></i>
+              <span class="roster-action-text">Limpiar</span>
             </button>
           }
           @if (canCreate()) {
             <button (click)="openAddForm(viewMode() === 'day' ? currentDateIso() : undefined)"
-              class="flex items-center gap-1.5 bg-blue-500 text-white text-[10px] font-bold px-2.5 h-8 rounded-lg"
+              class="flex items-center gap-1.5 bg-blue-500 text-white text-xs font-semibold px-3 h-9 rounded-lg"
               title="Asignar turno">
-              <i class="pi pi-plus text-[10px]"></i>
-              <span class="roster-action-text">TURNO</span>
+              <i class="pi pi-plus text-[11px]"></i>
+              <span class="roster-action-text">Turno</span>
             </button>
           }
         </div>
@@ -90,7 +59,7 @@
 
 
       <div class="flex flex-col roster-employee-selector">
-        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Empleado</label>
+        <label class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Empleado</label>
         <p-select
           [options]="employees()"
           [ngModel]="selectedEmployeeId()"
@@ -106,12 +75,12 @@
 
 
       <div class="flex flex-col">
-        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Vista</label>
+        <label class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Vista</label>
         <div class="flex bg-slate-50 p-1 rounded-lg border border-slate-200 h-9">
           @for (opt of viewOptions; track opt) {
             <button
               (click)="setViewMode($any(opt.value))"
-              class="flex-1 text-[10px] font-bold uppercase tracking-tight rounded-md px-2"
+              class="flex-1 text-[11px] font-bold uppercase tracking-tight rounded-md px-2"
               [class.bg-blue-500]="viewMode() === opt.value"
               [class.text-white]="viewMode() === opt.value"
               [class.text-slate-500]="viewMode() !== opt.value">
@@ -123,16 +92,16 @@
 
 
       <div class="flex flex-col roster-period-nav">
-        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Período</label>
+        <label class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Período</label>
         <div class="flex items-center bg-slate-50 rounded-lg border border-slate-200 h-9 overflow-hidden">
           <button (click)="prev()" class="px-2 h-full text-slate-500 hover:bg-white hover:text-blue-500 flex-shrink-0">
-            <i class="pi pi-chevron-left text-[10px]"></i>
+            <i class="pi pi-chevron-left text-[11px]"></i>
           </button>
-          <span class="flex-1 px-1 text-[10px] font-bold text-slate-700 uppercase tracking-wider text-center truncate">
+          <span class="flex-1 px-1 text-[11px] font-bold text-slate-700 uppercase tracking-wider text-center truncate">
             {{ currentLabel }}
           </span>
           <button (click)="next()" class="px-2 h-full text-slate-500 hover:bg-white hover:text-blue-500 flex-shrink-0">
-            <i class="pi pi-chevron-right text-[10px]"></i>
+            <i class="pi pi-chevron-right text-[11px]"></i>
           </button>
         </div>
       </div>
@@ -143,34 +112,34 @@
 
   @if (selectedEmployeeId()) {
     <div class="roster-stats-grid">
-      <div class="bg-white border border-slate-200 p-3 rounded-2xl flex items-center gap-3">
+      <div class="bg-white border border-slate-200 p-3 rounded-xl flex items-center gap-3">
         <div class="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center text-blue-500 flex-shrink-0">
           <i class="pi pi-clock text-base"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-tight truncate">Horas Vista</p>
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest leading-tight truncate">Horas Vista</p>
           <p class="text-xl font-black text-slate-800">{{ totalWeeklyHours() }}h</p>
         </div>
       </div>
-      <div class="bg-white border border-slate-200 p-3 rounded-2xl flex items-center gap-3">
+      <div class="bg-white border border-slate-200 p-3 rounded-xl flex items-center gap-3">
         <div class="w-9 h-9 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-500 flex-shrink-0">
           <i class="pi pi-calendar text-base"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-tight truncate">Horas Mes</p>
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest leading-tight truncate">Horas Mes</p>
           <p class="text-xl font-black text-slate-800">{{ totalMonthlyHours() }}h</p>
         </div>
       </div>
 
       <div class="roster-export-card flex items-center justify-end gap-2">
         <button (click)="exportPdf()"
-          class="flex items-center gap-1.5 bg-white text-rose-600 text-[10px] font-bold px-3 h-9 rounded-xl border border-rose-100 hover:bg-rose-50 transition-all"
+          class="flex items-center gap-1.5 bg-white text-rose-600 text-xs font-semibold px-3 h-9 rounded-lg border border-rose-100 hover:bg-rose-50"
           title="Exportar horario en PDF">
           <i class="pi pi-file-pdf text-[13px]"></i>
           <span class="roster-export-text">PDF</span>
         </button>
         <button (click)="exportExcel()"
-          class="flex items-center gap-1.5 bg-white text-emerald-600 text-[10px] font-bold px-3 h-9 rounded-xl border border-emerald-100 hover:bg-emerald-50 transition-all"
+          class="flex items-center gap-1.5 bg-white text-emerald-600 text-xs font-semibold px-3 h-9 rounded-lg border border-emerald-100 hover:bg-emerald-50"
           title="Exportar horario en Excel">
           <i class="pi pi-file-excel text-[13px]"></i>
           <span class="roster-export-text">EXCEL</span>
@@ -194,7 +163,7 @@
 
 
   @if (!selectedEmployeeId()) {
-    <div class="bg-white border border-slate-200 rounded-2xl py-20 px-5 flex flex-col items-center text-center">
+    <div class="bg-white border border-slate-200 rounded-xl py-20 px-5 flex flex-col items-center text-center">
       <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4 border border-slate-100">
         <i class="pi text-2xl text-slate-300" [ngClass]="requiresCompanySelection ? 'pi-building' : 'pi-users'"></i>
       </div>
@@ -204,7 +173,7 @@
   }
 
   @if (selectedEmployeeId()) {
-    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+    <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
       @if (viewMode() === 'day') {
         <div class="flex items-center gap-4 px-6 py-2 border-b border-slate-100 bg-white">
           <div class="flex items-center gap-3">
@@ -620,7 +589,7 @@
 @if (showCloneDayModal()) {
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" (click)="closeCloneDayDialog()"></div>
-    <div class="relative bg-white w-full max-w-sm rounded-2xl border border-slate-200 shadow-2xl overflow-hidden animate-fade-in p-6">
+    <div class="relative bg-white w-full max-w-sm rounded-xl border border-slate-200 shadow-2xl overflow-hidden animate-fade-in p-6">
       <div class="flex items-center gap-3 mb-4">
         <div class="w-10 h-10 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-500 flex-shrink-0">
           <i class="pi pi-copy text-sm"></i>
@@ -664,7 +633,7 @@
 @if (showCleanModal()) {
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" (click)="closeCleanDialog()"></div>
-    <div class="relative bg-white w-full max-w-sm rounded-2xl border border-slate-200 shadow-2xl overflow-hidden animate-fade-in p-6">
+    <div class="relative bg-white w-full max-w-sm rounded-xl border border-slate-200 shadow-2xl overflow-hidden animate-fade-in p-6">
       <div class="flex items-center gap-3 mb-4">
         <div class="w-10 h-10 rounded-full bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 flex-shrink-0">
           <i class="pi pi-trash text-sm"></i>

@@ -1,3 +1,4 @@
+import { normalizarCambioPagina } from '../../../shared/utils/paginacion.util';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { firstValueFrom } from 'rxjs';
@@ -943,8 +944,9 @@ export class CajaComponent implements OnInit, OnDestroy {
 
   cargar(event?: any) {
     if (event) {
-      this.currentPage.set(event.first / event.rows);
-      this.pageSize.set(event.rows);
+      const cambio = normalizarCambioPagina(event, this.pageSize());
+      this.currentPage.set(cambio.page);
+      this.pageSize.set(cambio.rows);
     }
     if (!this.companyId) return;
     this.loading.set(true);
