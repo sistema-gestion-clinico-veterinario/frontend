@@ -90,6 +90,7 @@ export class CajaComponent implements OnInit, OnDestroy {
   readonly historialSesionesSize = 8;
   notaVentaPreview = signal<(NotaVentaPreview & { safeUrl: SafeResourceUrl }) | null>(null);
   sesionForm = { monto: null as number | null, observaciones: '' };
+  esperadoModal = 0;
 
   filtroDesde = '';
   filtroHasta = '';
@@ -844,7 +845,8 @@ export class CajaComponent implements OnInit, OnDestroy {
   cerrarSesionAjena(sesion: SesionCajaResponse) {
     this.abrirModalSesion('CERRAR');
     this.sesionAjenaId.set(sesion.id);
-    this.sesionForm.monto = Number(sesion.efectivoEsperado ?? 0);
+    this.esperadoModal = Number(sesion.efectivoEsperado ?? 0);
+    this.sesionForm.monto = this.esperadoModal;
   }
 
   abrirHistorialSesiones() {
@@ -898,18 +900,44 @@ export class CajaComponent implements OnInit, OnDestroy {
       return;
     }
     this.sesionAjenaId.set(null);
+    this.esperadoModal = Number(this.sesionCaja()?.efectivoEsperado ?? 0);
     this.sesionForm = {
-      monto: tipo === 'ABRIR' ? 0 : Number(this.sesionCaja()?.efectivoEsperado ?? 0),
+      monto: tipo === 'ABRIR' ? 0 : this.esperadoModal,
       observaciones: ''
     };
     this.showSesionModal.set(tipo);
   }
 
+  diferenciaModal(): number | null {
+    const monto = this.sesionForm.monto;
+    if (monto === null || !Number.isFinite(Number(monto))) return null;
+    return Math.round((Number(monto) - this.esperadoModal) * 100) / 100;
+  }
+
+  cierreExigeObservaciones(): boolean {
+    const diferencia = this.diferenciaModal();
+    return this.showSesionModal() === 'CERRAR' && diferencia !== null && diferencia !== 0;
+  }
+
   guardarSesion() {
     const tipo = this.showSesionModal();
-    const monto = Number(this.sesionForm.monto);
-    if (!tipo || !Number.isFinite(monto) || monto < 0 || monto > (tipo === 'ABRIR' ? 10000 : 100000)) {
-      this.messageService.add({ severity: 'warn', summary: 'Monto inválido', detail: 'Revisa el efectivo ingresado.' });
+    const crudo = this.sesionForm.monto;
+    const monto = crudo === null ? Number.NaN : Number(crudo);
+    const conDosDecimales = Math.abs(monto * 100 - Math.round(monto * 100)) < 1e-6;
+    if (!tipo || !Number.isFinite(monto) || !conDosDecimales || monto < 0 || monto > (tipo === 'ABRIR' ? 10000 : 100000)) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Monto inválido',
+        detail: 'Ingresa un monto válido, con máximo 2 decimales. Si no hay efectivo, escribe 0.'
+      });
+      return;
+    }
+    if (this.cierreExigeObservaciones() && !normalizeText(this.sesionForm.observaciones)) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Falta explicar la diferencia',
+        detail: 'El efectivo contado no coincide con lo esperado. Indica el motivo en las observaciones.'
+      });
       return;
     }
     this.savingSesion.set(true);
