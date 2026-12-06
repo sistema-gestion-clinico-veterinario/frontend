@@ -80,6 +80,7 @@ export class CajaComponent implements OnInit, OnDestroy {
   readonly puedeGestionarPuntos = computed(() =>
     this.authStore.isSuperAdmin() || this.authStore.activeRolePurpose() === 'COMPANY_ADMIN');
   readonly equipoSinRegistrar = computed(() => this.estadoEquipo()?.modo === 'NO_REGISTRADO');
+  readonly etiquetaEquipo = computed(() => [this.estadoEquipo()?.equipoNombre, this.estadoEquipo()?.cajaNombre].filter(Boolean).join(' · '));
   readonly equipoListoParaOperar = computed(() =>
     !this.estadoEquipoLoading() && !this.estadoEquipoError()
       && !!this.estadoEquipo() && this.estadoEquipo()?.modo !== 'NO_REGISTRADO');
@@ -1069,9 +1070,5 @@ export class CajaComponent implements OnInit, OnDestroy {
 
   etiquetaAplicacion(producto: ProductoResponse): EtiquetaAplicacionEspecie | null {
     return etiquetaAplicacionEspecie(producto.aplicacionEspecie, producto.especies);
-  }
-
-  formatFechaActual(): string {
-    return new Date().toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' });
   }
 }
