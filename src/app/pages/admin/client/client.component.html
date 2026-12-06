@@ -501,25 +501,27 @@
                         } @else {
                           <span class="block max-w-[220px] truncate font-bold text-slate-800">{{ client.nombre }} {{ client.apellido }}</span>
                         }
-                        <span class="block text-xs text-slate-400">Propietario registrado</span>
+                        <span class="block text-xs leading-tight text-slate-400">Propietario registrado</span>
                       </div>
                     </div>
                   </td>
                   <td class="px-4 py-2">
-                    <span class="block max-w-[280px] truncate font-medium text-slate-600" [title]="client.email">{{ client.email }}</span>
-                    <span class="block text-xs text-slate-400">{{ client.telefono || 'Sin teléfono' }}</span>
+                    <span class="block max-w-[280px] truncate font-medium leading-tight text-slate-600" [title]="client.email">{{ client.email }}</span>
+                    <span class="block text-xs leading-tight text-slate-400">{{ client.telefono || 'Sin teléfono' }}</span>
                   </td>
                   <td class="px-4 py-2">
                     <span class="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">{{ client.tipoDocumento }}: {{ client.numeroDocumento }}</span>
                   </td>
                   <td class="px-4 py-2 text-center">
-                    <span [class]="statusChipClass(client)" class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
-                      <span [class]="statusDotClass(client)" class="h-1.5 w-1.5 rounded-full"></span>{{ statusLabel(client) }}
-                    </span>
-                    @if (client.cuentaPendiente) { <span class="mt-1 block text-[10px] font-semibold text-amber-600">Acceso pendiente</span> }
-                    <span class="mt-1 block text-[10px] font-semibold normal-case tracking-normal" [class]="portalAccessClass(client)">
-                      {{ portalAccessLabel(client) }}
-                    </span>
+                    <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+                      <span [class]="statusChipClass(client)" class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                        <span [class]="statusDotClass(client)" class="h-1.5 w-1.5 rounded-full"></span>{{ statusLabel(client) }}
+                      </span>
+                      @if (client.cuentaPendiente) { <span class="text-[10px] font-semibold text-amber-600">Acceso pendiente</span> }
+                      <span class="text-[10px] font-semibold normal-case tracking-normal" [class]="portalAccessClass(client)">
+                        {{ portalAccessLabel(client) }}
+                      </span>
+                    </div>
                   </td>
                   <td class="px-4 py-2 text-center">
                     <p-menu #clientMenu [model]="clientActionItems(client)" [popup]="true" appendTo="body"></p-menu>

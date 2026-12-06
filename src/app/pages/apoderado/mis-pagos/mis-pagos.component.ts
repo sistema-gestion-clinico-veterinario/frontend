@@ -1,3 +1,4 @@
+import { normalizarCambioPagina } from '../../../shared/utils/paginacion.util';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -42,8 +43,9 @@ export class MisPagosComponent implements OnInit {
 
   cargar(event?: any) {
     if (event) {
-      this.page.set(event.first / event.rows);
-      this.size.set(event.rows);
+      const cambio = normalizarCambioPagina(event, this.size());
+      this.page.set(cambio.page);
+      this.size.set(cambio.rows);
     } else {
       this.isLoading.set(true);
     }
@@ -77,8 +79,6 @@ export class MisPagosComponent implements OnInit {
   }
 
   onPageChange(event: any) {
-    this.page.set(event.page ?? 0);
-    this.size.set(event.rows ?? 10);
     this.cargar(event);
   }
 

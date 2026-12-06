@@ -1,3 +1,4 @@
+import { ConfirmationService } from 'primeng/api';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { RosterComponent } from './roster.component';
 import { AhorroEnergiaService } from '../../../../core/services/ahorro-energia.service';
@@ -10,7 +11,8 @@ describe('RosterComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RosterComponent, HttpClientTestingModule, RouterTestingModule]
+      imports: [RosterComponent, HttpClientTestingModule, RouterTestingModule],
+      providers: [ConfirmationService]
     })
     .compileComponents();
 
@@ -31,7 +33,8 @@ describe('RosterComponent - temporizador de la hora actual', () => {
   beforeEach(async () => {
     visibilidad = spyOnProperty(document, 'visibilityState', 'get').and.returnValue('visible');
     await TestBed.configureTestingModule({
-      imports: [RosterComponent, HttpClientTestingModule, RouterTestingModule]
+      imports: [RosterComponent, HttpClientTestingModule, RouterTestingModule],
+      providers: [ConfirmationService]
     }).compileComponents();
   });
 

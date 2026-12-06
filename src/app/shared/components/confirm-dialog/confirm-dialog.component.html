@@ -1,0 +1,26 @@
+@if (actual(); as c) {
+  <div class="fixed inset-0 z-[300] flex items-center justify-center bg-black/40 backdrop-blur-sm" (click)="cancelar()">
+    <div class="bg-white rounded-xl p-6 max-w-sm w-full mx-4 border border-slate-200" role="alertdialog" aria-modal="true"
+      aria-labelledby="confirm-dialog-titulo" aria-describedby="confirm-dialog-mensaje" (click)="$event.stopPropagation()">
+      <div class="flex items-start gap-3 mb-5">
+        <div class="w-9 h-9 rounded-full bg-amber-50 flex items-center justify-center shrink-0">
+          <i class="pi pi-exclamation-triangle text-amber-500"></i>
+        </div>
+        <div class="min-w-0">
+          <h3 id="confirm-dialog-titulo" class="text-sm font-semibold text-slate-800">{{ c.header || 'Confirmar' }}</h3>
+          <p id="confirm-dialog-mensaje" class="text-sm text-slate-500 mt-1 whitespace-pre-line break-words">{{ c.message }}</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-3">
+        <button type="button" (click)="cancelar()"
+          class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
+          {{ c.rejectLabel || 'Cancelar' }}
+        </button>
+        <button type="button" (click)="aceptar()"
+          class="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700">
+          {{ c.acceptLabel || 'Confirmar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

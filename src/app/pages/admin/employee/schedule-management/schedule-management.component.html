@@ -1,24 +1,25 @@
-<div class="p-3 sm:p-4 min-h-screen bg-blue-50 font-['Barlow']">
+<div class="p-4 sm:p-6 lg:p-4 min-h-screen bg-blue-50 font-['Barlow']">
 
-  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6 mb-6 sm:mb-10">
-    <div>
-      <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Gestión de Turnos</h1>
-      <p class="text-[10px] sm:text-sm text-slate-500 font-medium mt-1 flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-        Asignación de horarios y planificación para {{ empleadoNombre }}
-      </p>
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5 sm:mb-8">
+    <div class="flex items-center gap-3">
+      <i class="pi pi-calendar shrink-0 text-3xl text-blue-500"></i>
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-[.14em] text-blue-500">Personal</p>
+        <h1 class="text-xl font-extrabold leading-tight tracking-tight text-slate-900">Gestión de Turnos</h1>
+        <p class="mt-1 text-sm font-medium text-slate-400">Asignación de horarios y planificación para {{ empleadoNombre }}</p>
+      </div>
     </div>
     <div class="flex items-center gap-3">
       <button *appHasPermission="'VISTA_HORARIOS:modificar'" (click)="openBulkModal()"
-        class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-4 sm:px-6 h-10 sm:h-11 rounded-xl transition-all active:scale-95">
+        class="flex items-center gap-2 bg-blue-500 text-white text-sm font-medium px-3 sm:px-5 h-9 sm:h-10 rounded-lg">
         <i class="pi pi-calendar-plus text-xs"></i>
         Asignación Masiva
       </button>
     </div>
   </div>
 
-  <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-    <div class="p-3 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4 bg-white">
+  <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+    <div class="p-3 sm:p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4 bg-white">
       <div class="flex items-center gap-1 sm:gap-2 bg-slate-50 p-1 rounded-xl border border-slate-100">
         <button (click)="prevMonth()" class="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-white text-slate-500 transition-all">
           <i class="pi pi-chevron-left text-xs"></i>
@@ -45,7 +46,7 @@
           class="flex items-start gap-3 px-3 py-2.5 transition-colors"
           [class.opacity-40]="day.otherMonth">
           <div class="flex flex-col items-center min-w-[40px]">
-            <span class="text-[8px] font-bold text-slate-400 uppercase tracking-wider">{{ ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][idx % 7] }}</span>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{{ ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][idx % 7] }}</span>
             <span class="w-6 h-6 flex items-center justify-center text-[10px] font-bold rounded-full mt-0.5"
               [class.bg-blue-600]="day.isToday"
               [class.text-white]="day.isToday"
@@ -65,7 +66,7 @@
                   <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></span>
                   <span class="text-[11px] font-bold text-slate-700 truncate">{{ shift.horaInicio | slice:0:5 }} - {{ shift.horaFin | slice:0:5 }}</span>
                 </div>
-                <i class="pi pi-chevron-right text-[9px] text-slate-300 shrink-0"></i>
+                <i class="pi pi-chevron-right text-[10px] text-slate-300 shrink-0"></i>
               </div>
             }
           </div>
@@ -77,7 +78,7 @@
       <div class="min-w-0 grid grid-cols-7 border-collapse">
         @for (day of ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']; track day) {
           <div
-            class="p-4 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest bg-slate-50/50 border-b border-slate-100">
+            class="px-2 py-2 text-center text-[11px] font-black text-slate-400 uppercase tracking-widest bg-slate-50/50 border-b border-slate-100">
             {{ day }}
           </div>
         }
@@ -88,14 +89,14 @@
              'bg-blue-50/20': day.isToday,
              'hover:bg-slate-50/50': !day.otherMonth
            }"
-            class="min-h-[140px] p-3 border-r border-b border-slate-100 last:border-r-0 transition-all relative group">
-            <div class="flex justify-between items-start mb-3">
+            class="min-h-[100px] p-2 border-r border-b border-slate-100 last:border-r-0 transition-all relative group">
+            <div class="flex justify-between items-start mb-1.5">
               <span [ngClass]="day.isToday ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-900'"
                 class="w-7 h-7 flex items-center justify-center text-xs font-bold rounded-full transition-colors cursor-default">
                 {{ day.day }}
               </span>
             </div>
-            <div class="space-y-1.5 overflow-y-auto max-h-[90px] pr-1 scrollbar-thin scrollbar-thumb-slate-200">
+            <div class="space-y-1.5 overflow-y-auto max-h-[64px] pr-1 scrollbar-thin scrollbar-thumb-slate-200">
               @for (shift of day.shifts; track shift) {
                 <div
                   (click)="verDetalleHorario(shift, day.date)"
@@ -104,7 +105,7 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
                     {{ shift.horaInicio | slice:0:5 }} - {{ shift.horaFin | slice:0:5 }}
                   </div>
-                  <i class="pi pi-eye text-[9px] text-blue-400 opacity-0 group-hover/shift:opacity-100 transition-opacity"></i>
+                  <i class="pi pi-eye text-[10px] text-blue-400 opacity-0 group-hover/shift:opacity-100 transition-opacity"></i>
                 </div>
               }
             </div>
@@ -115,8 +116,8 @@
   </div>
 
   @if (displayBulkModal) {
-    <div class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl flex flex-col max-h-[95dvh] animate-in zoom-in-95 duration-200">
+    <div class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+      <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-xl flex flex-col max-h-[95dvh]">
         <div class="px-4 sm:px-8 py-4 sm:py-6 border-b border-slate-100 flex items-center justify-between bg-white rounded-t-2xl">
           <div>
             <h2 class="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight">Asignación Masiva</h2>
@@ -160,7 +161,7 @@
                     <div [formGroupName]="i"
                       class="flex flex-col sm:flex-row sm:items-center gap-3 p-3 bg-white border border-slate-200 rounded-xl animate-in slide-in-from-top-2 duration-200">
                       <div class="flex-1">
-                        <p class="text-[9px] font-bold text-slate-400 uppercase mb-1 ml-1">Inicio</p>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Inicio</p>
                         <input type="time" formControlName="horaInicio"
                           class="w-full h-9 px-3 text-sm font-bold text-slate-700 bg-slate-50 border border-slate-100 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 transition-all" />
                       </div>
@@ -168,7 +169,7 @@
                         <i class="pi pi-arrow-right text-slate-300"></i>
                       </div>
                       <div class="flex-1">
-                        <p class="text-[9px] font-bold text-slate-400 uppercase mb-1 ml-1">Fin</p>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Fin</p>
                         <input type="time" formControlName="horaFin"
                           class="w-full h-9 px-3 text-sm font-bold text-slate-700 bg-slate-50 border border-slate-100 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 transition-all" />
                       </div>
@@ -215,7 +216,7 @@
   @if (displayShiftDetail && selectedShift) {
     <div
       (click)="displayShiftDetail = false"
-      class="fixed inset-0 z-[114] bg-slate-900/40 animate-in fade-in duration-200">
+      class="fixed inset-0 z-[114] bg-slate-900/40">
     </div>
   }
 
@@ -248,7 +249,7 @@
           </div>
           <div class="grid grid-cols-2 gap-y-3">
             <div class="flex flex-col">
-              <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Fecha del turno</span>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Fecha del turno</span>
               <span class="text-sm font-bold text-slate-700 capitalize">{{ selectedShiftDateFormatted || '–' }}</span>
             </div>
           </div>
@@ -260,21 +261,21 @@
           </div>
           <div class="grid grid-cols-2 gap-y-3">
             <div class="flex flex-col">
-              <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Hora Inicio</span>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Hora Inicio</span>
               <span class="text-sm font-bold text-slate-700">{{ selectedShift.horaInicio | slice:0:5 }}</span>
             </div>
             <div class="flex flex-col">
-              <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Hora Fin</span>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Hora Fin</span>
               <span class="text-sm font-bold text-slate-700">{{ selectedShift.horaFin | slice:0:5 }}</span>
             </div>
             <div class="flex flex-col">
-              <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Turno</span>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Turno</span>
               <span class="text-sm font-bold text-slate-700">
                 {{ selectedShift.horaInicio | slice:0:5 }} – {{ selectedShift.horaFin | slice:0:5 }}
               </span>
             </div>
             <div class="flex flex-col">
-              <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Duración</span>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Duración</span>
               <span class="text-sm font-bold text-slate-700">{{ calcularDuracion(selectedShift.horaInicio, selectedShift.horaFin) }}</span>
             </div>
           </div>
@@ -286,7 +287,7 @@
           </div>
           <div class="grid grid-cols-2 gap-y-3">
             <div class="col-span-2 flex flex-col">
-              <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Nombre</span>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Nombre</span>
               <span class="text-sm font-bold text-slate-700">{{ empleadoNombre }}</span>
             </div>
           </div>
@@ -304,4 +305,4 @@
   }
 
   <p-toast position="bottom-right"></p-toast>
-  <p-confirmDialog styleClass="custom-confirm"></p-confirmDialog>
+  

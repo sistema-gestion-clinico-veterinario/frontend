@@ -15,7 +15,6 @@ import { SelectModule } from 'primeng/select';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmationService, MessageService } from 'primeng/api';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ScheduleFormComponent } from './components/schedule-form/schedule-form.component';
@@ -25,8 +24,8 @@ import { TAMANO_MAXIMO_PAGINA } from '../../../../core/constants/paginacion.cons
   selector: 'app-roster',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, RouterModule, SelectModule, ButtonModule, ToastModule, ConfirmDialogModule, FormsModule, ScheduleFormComponent],
-  providers: [MessageService, ConfirmationService],
+  imports: [CommonModule, RouterModule, SelectModule, ButtonModule, ToastModule, FormsModule, ScheduleFormComponent],
+  providers: [MessageService],
   templateUrl: './roster.component.html',
   styleUrl: './roster.component.scss'
 })
