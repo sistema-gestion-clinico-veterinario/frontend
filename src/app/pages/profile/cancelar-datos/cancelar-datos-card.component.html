@@ -1,7 +1,7 @@
 @if (visible()) {
   <section class="rounded-2xl border border-slate-100 bg-white p-6">
     <h3 class="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-700">
-      <i class="pi pi-eraser text-slate-400"></i> Cancelar mis datos personales
+      <app-vet-icon name="cerrar" class="text-slate-400" /> Cancelar mis datos personales
     </h3>
     <p class="text-xs leading-5 text-slate-600">
       Puedes pedir que la clínica elimine tus datos personales: nombre, documento, correo, teléfono y dirección.
@@ -34,7 +34,7 @@
         class="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
         <button type="button" (click)="cancelar()" [disabled]="trabajando()" title="Cerrar" aria-label="Cerrar"
           class="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-50">
-          <i class="pi pi-times text-xs"></i>
+          <app-vet-icon name="cerrar" class="text-xs" />
         </button>
 
         @switch (paso()) {

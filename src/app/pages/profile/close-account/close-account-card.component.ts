@@ -3,6 +3,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { AccountClosureEligibility } from '../../../models/response/account-closure-eligibility-response';
 import { SessionService } from '../../../core/services/session.service';
 import { AuthStore } from '../../../store/auth.store';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 const LONGITUD_CODIGO = 6;
 const ESPERA_REENVIO_SEGUNDOS = 60;
@@ -11,6 +12,7 @@ const ESPERA_REENVIO_SEGUNDOS = 60;
   selector: 'app-close-account-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
+  imports: [VetIconComponent],
   templateUrl: './close-account-card.component.html'
 })
 export class CloseAccountCardComponent implements OnInit, OnDestroy {

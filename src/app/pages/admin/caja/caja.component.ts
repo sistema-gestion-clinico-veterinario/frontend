@@ -29,11 +29,12 @@ import { ApoderadoListResponse } from '../../../models/response/apoderado-list-r
 import { VentaLibreService } from '../../../core/services/venta-libre.service';
 import { VentaLibreItemRequest } from '../../../models/request/venta-libre-request';
 import { etiquetaAplicacionEspecie, EtiquetaAplicacionEspecie, productoCompatibleConEspecie } from '../../../shared/utils/especie-producto.util';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-caja',
   standalone: true,
-  imports: [FormsModule, ToastModule, PaginatorModule],
+  imports: [VetIconComponent, FormsModule, ToastModule, PaginatorModule],
   providers: [MessageService],
   templateUrl: './caja.component.html',
   styleUrl: './caja.component.scss'
@@ -79,6 +80,7 @@ export class CajaComponent implements OnInit, OnDestroy {
   readonly puedeGestionarPuntos = computed(() =>
     this.authStore.isSuperAdmin() || this.authStore.activeRolePurpose() === 'COMPANY_ADMIN');
   readonly equipoSinRegistrar = computed(() => this.estadoEquipo()?.modo === 'NO_REGISTRADO');
+  readonly etiquetaEquipo = computed(() => [this.estadoEquipo()?.equipoNombre, this.estadoEquipo()?.cajaNombre].filter(Boolean).join(' · '));
   readonly equipoListoParaOperar = computed(() =>
     !this.estadoEquipoLoading() && !this.estadoEquipoError()
       && !!this.estadoEquipo() && this.estadoEquipo()?.modo !== 'NO_REGISTRADO');
@@ -1096,9 +1098,5 @@ export class CajaComponent implements OnInit, OnDestroy {
 
   etiquetaAplicacion(producto: ProductoResponse): EtiquetaAplicacionEspecie | null {
     return etiquetaAplicacionEspecie(producto.aplicacionEspecie, producto.especies);
-  }
-
-  formatFechaActual(): string {
-    return new Date().toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' });
   }
 }

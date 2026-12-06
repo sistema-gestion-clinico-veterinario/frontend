@@ -88,7 +88,7 @@
   <div [class.hidden]="cargando() && employees().length === 0">
     <div class="mb-6 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
       <div class="flex items-center gap-3">
-        <i class="pi pi-users text-blue-500 text-3xl shrink-0"></i>
+        <app-vet-icon name="usuarios" class="text-blue-500 text-3xl shrink-0" />
         <div>
           <p class="text-[11px] font-bold uppercase tracking-[.14em] text-blue-500">Admin</p>
           <h1 class="text-xl font-extrabold leading-tight tracking-tight text-slate-900">Gestión de Personal</h1>
@@ -99,7 +99,7 @@
         @if (activeCompanyId) {
           <a routerLink="/admin/empleados/horarios"
             class="flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition-all hover:border-blue-500 hover:text-blue-500">
-            <i class="pi pi-calendar text-xs"></i>
+            <app-vet-icon name="calendario" class="text-xs" />
             Gestión de Horarios
           </a>
         }
@@ -107,7 +107,7 @@
           @if (activeCompanyId && canManageRoleAssignments()) {
             <button (click)="openNew()"
               class="flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-600">
-              <i class="pi pi-plus text-xs"></i>
+              <app-vet-icon name="mas" class="text-xs" />
               Registrar empleado
             </button>
           }
@@ -118,7 +118,7 @@
     <form class="mb-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row"
       aria-label="Buscar personal" (submit)="$event.preventDefault(); searchEmployees()">
       <div class="relative flex-1">
-        <i class="pi pi-search pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-300"></i>
+        <app-vet-icon name="buscar" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-300" />
         <input id="employee-search" type="text" autocomplete="off" placeholder="Buscar por nombre o apellido..."
           appInputFilter="letters" [appInputFilterMaxLength]="80" maxlength="80"
           [value]="employeeSearch()" (input)="onEmployeeSearchInput($event)"
@@ -126,19 +126,19 @@
       </div>
       <button type="submit"
         class="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-500 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-600 sm:w-auto">
-        <i class="pi pi-search text-xs"></i><span>Buscar</span>
+        <app-vet-icon name="buscar" class="text-xs" /><span>Buscar</span>
       </button>
       @if (employeeSearch() || appliedEmployeeSearch()) {
         <button type="button" (click)="clearEmployeeSearch()"
           class="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-100 sm:w-auto">
-          <i class="pi pi-times text-xs"></i><span>Limpiar</span>
+          <app-vet-icon name="cerrar" class="text-xs" /><span>Limpiar</span>
         </button>
       }
     </form>
 
     @if (!cargando() && employees().length === 0) {
       <div class="rounded-xl border border-slate-200 bg-white px-6 py-16 text-center">
-        <i class="pi pi-users text-3xl text-slate-200 block mb-3"></i>
+        <app-vet-icon name="usuarios" class="text-3xl text-slate-200 block mb-3" />
         <p class="text-sm font-medium text-slate-500">
           {{ appliedEmployeeSearch() ? 'No hay empleados que coincidan con la búsqueda' : 'No hay empleados registrados' }}
         </p>
@@ -205,7 +205,7 @@
                   <button type="button" (click)="employeeMobileMenu.toggle($event)"
                     aria-label="Abrir acciones"
                     class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50">
-                    <i class="pi pi-ellipsis-h text-xs"></i>
+                    <app-vet-icon name="puntos" class="text-xs" />
                   </button>
                 </div>
               </div>
@@ -276,7 +276,7 @@
                     @if (employeeActionItems(employee).length > 0) {
                       <button type="button" (click)="employeeMenu.toggle($event)" aria-label="Abrir acciones"
                         class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-all hover:bg-blue-50 hover:text-blue-500 active:scale-95">
-                        <i class="pi pi-ellipsis-h text-xs"></i>
+                        <app-vet-icon name="puntos" class="text-xs" />
                       </button>
                     }
                   </td>
@@ -308,7 +308,7 @@
     <div class="bg-white rounded-xl p-6 max-w-sm w-full mx-4 border border-slate-200">
       <div class="flex items-start gap-3 mb-4">
         <div class="w-9 h-9 rounded-full bg-amber-50 flex items-center justify-center shrink-0">
-          <i class="pi pi-exclamation-triangle text-amber-500"></i>
+          <app-vet-icon name="alerta" class="text-amber-500" />
         </div>
         <div>
           <h3 class="text-sm font-semibold text-slate-800">{{ confirmDialog()!.title }}</h3>
@@ -345,7 +345,7 @@
           {{ isEdit() ? 'Modificar Registro de Personal' : 'Registro de Nuevo Empleado' }}
         </h2>
         <button (click)="displayModal.set(false)" class="text-slate-400 hover:text-slate-600 transition-colors p-2">
-          <i class="pi pi-times"></i>
+          <app-vet-icon name="cerrar" />
         </button>
       </div>
       <div class="flex-1 overflow-y-auto p-6 scrollbar-thin scrollbar-thumb-slate-200">
@@ -363,7 +363,7 @@
                 @if (!photoPreview()) {
                   <div
                     class="w-20 h-20 rounded-full bg-blue-500 flex items-center justify-center text-white text-2xl font-bold">
-                    <i class="pi pi-user"></i>
+                    <app-vet-icon name="usuario" />
                   </div>
                 }
                 @if (photoPreview()) {
@@ -373,13 +373,13 @@
                 @if (!uploadingPhoto()) {
                   <div
                     class="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <i class="pi pi-camera text-white text-lg"></i>
+                    <app-vet-icon name="camara" class="text-white text-lg" />
                   </div>
                 }
                 @if (uploadingPhoto()) {
                   <div
                     class="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center">
-                    <i class="pi pi-spin pi-spinner text-white text-lg"></i>
+                    <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-white text-lg" />
                   </div>
                 }
               </div>
@@ -471,7 +471,7 @@
                       <option [value]="g.value">{{ g.label }}</option>
                     }
                   </select>
-                  <i class="pi pi-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none"></i>
+                  <app-vet-icon name="chevron-abajo" class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none" />
                 </div>
               </div>
             </div>
@@ -493,14 +493,14 @@
                   <span [class.text-slate-400]="!employeeForm.get('roleIds')?.value?.length" class="truncate">
                     {{ employeeForm.get('roleIds')?.value?.length ? employeeForm.get('roleIds')?.value?.length + ' seleccionados' : 'Seleccionar roles' }}
                   </span>
-                  <i class="pi pi-chevron-down text-[10px] text-slate-400"></i>
+                  <app-vet-icon name="chevron-abajo" class="text-[10px] text-slate-400" />
                 </button>
                 @if (openDropdown() === 'roleIds') {
                   <div (click)="$event.stopPropagation()"
                     class="absolute z-[110] top-full left-0 w-full mt-1 bg-white border border-slate-200 rounded-lg overflow-hidden animate-in fade-in zoom-in-95 duration-100">
                     <div class="p-2 border-b border-slate-100 bg-slate-50">
                       <div class="relative">
-                        <i class="pi pi-search absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400"></i>
+                        <app-vet-icon name="buscar" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400" />
                         <input type="text" [ngModel]="searchFilter()" (ngModelChange)="searchFilter.set($event)" [ngModelOptions]="{standalone: true}"
                           placeholder="Filtrar roles..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded outline-none focus:border-blue-400" />
                       </div>
@@ -538,14 +538,14 @@
                   <span [class.text-slate-400]="!employeeForm.get('tiposEmpleado')?.value?.length" class="truncate">
                     {{ employeeForm.get('tiposEmpleado')?.value?.length ? employeeForm.get('tiposEmpleado')?.value?.length + ' seleccionados' : 'Seleccionar cargos' }}
                   </span>
-                  <i class="pi pi-chevron-down text-[10px] text-slate-400"></i>
+                  <app-vet-icon name="chevron-abajo" class="text-[10px] text-slate-400" />
                 </button>
                 @if (openDropdown() === 'tipos') {
                   <div (click)="$event.stopPropagation()"
                     class="absolute z-[110] top-full left-0 w-full mt-1 bg-white border border-slate-200  rounded-lg overflow-hidden animate-in fade-in zoom-in-95 duration-100">
                     <div class="p-2 border-b border-slate-100 bg-slate-50">
                       <div class="relative">
-                        <i class="pi pi-search absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400"></i>
+                        <app-vet-icon name="buscar" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400" />
                         <input type="text" [ngModel]="searchFilter()" (ngModelChange)="searchFilter.set($event)" [ngModelOptions]="{standalone: true}"
                           placeholder="Filtrar cargos..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded outline-none focus:border-blue-400" />
                       </div>
@@ -698,7 +698,7 @@
                       class="absolute z-[110] top-full left-0 w-full mt-1 bg-white border border-slate-200 rounded-lg overflow-hidden animate-in fade-in zoom-in-95 duration-100">
                       <div class="p-2 border-b border-slate-100 bg-slate-50 flex items-center gap-2">
                         <div class="relative flex-1">
-                          <i class="pi pi-search absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400"></i>
+                          <app-vet-icon name="buscar" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400" />
                           <input type="text" [ngModel]="searchFilter()" (ngModelChange)="searchFilter.set($event)" [ngModelOptions]="{standalone: true}"
                             placeholder="Buscar especialidad" autocomplete="off"
                             class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded outline-none focus:border-blue-400" />
@@ -811,14 +811,14 @@
       <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 bg-blue-50 text-blue-500 rounded-lg flex items-center justify-center">
-            <i class="pi pi-user text-base"></i>
+            <app-vet-icon name="usuario" class="text-base" />
           </div>
           <h2 class="text-sm font-bold text-slate-800">Detalles del Empleado</h2>
         </div>
         <button (click)="displayDetailModal.set(false)"
           class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
           title="Cerrar">
-          <i class="pi pi-times text-xs"></i>
+          <app-vet-icon name="cerrar" class="text-xs" />
         </button>
       </div>
       <!-- Body -->
@@ -938,7 +938,7 @@
       <header class="flex items-center justify-between border-b border-slate-100 px-6 py-5">
         <div class="flex items-center gap-3">
           <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-            <i class="pi pi-lock text-base"></i>
+            <app-vet-icon name="candado" class="text-base" />
           </div>
           <div>
             <h2 id="employee-password-reset-title" class="text-base font-bold text-slate-800">Restablecer acceso</h2>
@@ -951,7 +951,7 @@
           [disabled]="requestingPasswordReset()"
           class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 disabled:opacity-50"
           aria-label="Cerrar">
-          <i class="pi pi-times text-xs"></i>
+          <app-vet-icon name="cerrar" class="text-xs" />
         </button>
       </header>
 
@@ -976,7 +976,7 @@
         <button type="button" (click)="submitPasswordReset()" [disabled]="requestingPasswordReset()"
           class="flex min-w-36 items-center justify-center gap-2 rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-600 disabled:opacity-60">
           @if (requestingPasswordReset()) {
-            <i class="pi pi-spin pi-spinner text-xs"></i>
+            <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-xs" />
           }
           {{ requestingPasswordReset() ? 'Enviando...' : 'Enviar enlace' }}
         </button>

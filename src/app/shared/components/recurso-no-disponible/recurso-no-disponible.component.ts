@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { VetIconComponent } from '../vet-icon/vet-icon.component';
 
 export type MotivoRecursoNoDisponible = 'NO_ENCONTRADO' | 'SIN_PERMISO' | 'FALLO';
 
@@ -12,6 +13,7 @@ export function motivoDeError(error: { status?: number } | null | undefined): Mo
   selector: 'app-recurso-no-disponible',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
+  imports: [VetIconComponent],
   templateUrl: './recurso-no-disponible.component.html'
 })
 export class RecursoNoDisponibleComponent {

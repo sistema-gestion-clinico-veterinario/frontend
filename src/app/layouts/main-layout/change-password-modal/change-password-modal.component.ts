@@ -5,6 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl, Validati
 import { AuthStore } from '../../../store/auth.store';
 import { AuthService } from '../../../core/services/auth.service';
 import { strongPasswordValidators } from '../../../core/validators/password-policy.validator';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
   const newPassword = control.get('newPassword')?.value;
@@ -15,7 +16,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
 @Component({
   selector: 'app-change-password-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule],
   templateUrl: './change-password-modal.component.html',
   styleUrl: './change-password-modal.component.scss'
 })

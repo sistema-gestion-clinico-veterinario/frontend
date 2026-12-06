@@ -3,11 +3,13 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { resolveInitialRoute } from '../../../core/routing/initial-route';
 import { AuthStore } from '../../../store/auth.store';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-forbidden',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
+  imports: [VetIconComponent],
   templateUrl: './forbidden.component.html'
 })
 export class ForbiddenComponent {

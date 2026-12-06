@@ -2,7 +2,7 @@
 
   <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5 sm:mb-8">
     <div class="flex items-center gap-3">
-      <i class="pi pi-calendar shrink-0 text-3xl text-blue-500"></i>
+      <app-vet-icon name="calendario" class="shrink-0 text-3xl text-blue-500" />
       <div>
         <p class="text-[11px] font-bold uppercase tracking-[.14em] text-blue-500">Personal</p>
         <h1 class="text-xl font-extrabold leading-tight tracking-tight text-slate-900">Gestión de Turnos</h1>
@@ -12,7 +12,7 @@
     <div class="flex items-center gap-3">
       <button *appHasPermission="'VISTA_HORARIOS:modificar'" (click)="openBulkModal()"
         class="flex items-center gap-2 bg-blue-500 text-white text-sm font-medium px-3 sm:px-5 h-9 sm:h-10 rounded-lg">
-        <i class="pi pi-calendar-plus text-xs"></i>
+        <app-vet-icon name="calendario" class="text-xs" />
         Asignación Masiva
       </button>
     </div>
@@ -22,13 +22,13 @@
     <div class="p-3 sm:p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4 bg-white">
       <div class="flex items-center gap-1 sm:gap-2 bg-slate-50 p-1 rounded-xl border border-slate-100">
         <button (click)="prevMonth()" class="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-white text-slate-500 transition-all">
-          <i class="pi pi-chevron-left text-xs"></i>
+          <app-vet-icon name="chevron-izq" class="text-xs" />
         </button>
         <span class="text-[11px] sm:text-base font-bold text-slate-800 min-w-[110px] sm:min-w-[160px] text-center uppercase tracking-wide">
           {{ monthNames[currentDate.getMonth()] }} {{ currentDate.getFullYear() }}
         </span>
         <button (click)="nextMonth()" class="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-white text-slate-500 transition-all">
-          <i class="pi pi-chevron-right text-xs"></i>
+          <app-vet-icon name="chevron-der" class="text-xs" />
         </button>
       </div>
 
@@ -66,7 +66,7 @@
                   <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></span>
                   <span class="text-[11px] font-bold text-slate-700 truncate">{{ shift.horaInicio | slice:0:5 }} - {{ shift.horaFin | slice:0:5 }}</span>
                 </div>
-                <i class="pi pi-chevron-right text-[10px] text-slate-300 shrink-0"></i>
+                <app-vet-icon name="chevron-der" class="text-[10px] text-slate-300 shrink-0" />
               </div>
             }
           </div>
@@ -105,7 +105,7 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
                     {{ shift.horaInicio | slice:0:5 }} - {{ shift.horaFin | slice:0:5 }}
                   </div>
-                  <i class="pi pi-eye text-[10px] text-blue-400 opacity-0 group-hover/shift:opacity-100 transition-opacity"></i>
+                  <app-vet-icon name="ojo" class="text-[10px] text-blue-400 opacity-0 group-hover/shift:opacity-100 transition-opacity" />
                 </div>
               }
             </div>
@@ -124,7 +124,7 @@
             <p class="text-[10px] sm:text-xs text-slate-400 font-medium mt-0.5">Planifica turnos por rango de fechas</p>
           </div>
           <button (click)="displayBulkModal = false" class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-all">
-            <i class="pi pi-times"></i>
+            <app-vet-icon name="cerrar" />
           </button>
         </div>
         <div class="flex-1 overflow-y-auto p-4">
@@ -152,7 +152,7 @@
                   <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider ml-1">Configuración de Turnos</label>
                   <button type="button" (click)="addShift()"
                     class="flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors">
-                    <i class="pi pi-plus-circle text-xs"></i>
+                    <app-vet-icon name="mas-circulo" class="text-xs" />
                     Añadir Turno
                   </button>
                 </div>
@@ -166,7 +166,7 @@
                           class="w-full h-9 px-3 text-sm font-bold text-slate-700 bg-slate-50 border border-slate-100 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 transition-all" />
                       </div>
                       <div class="flex items-center pt-5">
-                        <i class="pi pi-arrow-right text-slate-300"></i>
+                        <app-vet-icon name="flecha-der" class="text-slate-300" />
                       </div>
                       <div class="flex-1">
                         <p class="text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Fin</p>
@@ -176,7 +176,7 @@
                       @if (shifts.length > 1) {
                         <button type="button" (click)="removeShift(i)"
                           class="mt-5 w-9 h-9 flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-all">
-                          <i class="pi pi-trash text-sm"></i>
+                          <app-vet-icon name="papelera" class="text-sm" />
                         </button>
                       }
                     </div>
@@ -185,7 +185,7 @@
               </div>
               @if (shifts.length > 1) {
                 <div class="flex items-start gap-3 p-4 bg-amber-50/50 border border-amber-100 rounded-xl">
-                  <i class="pi pi-info-circle text-amber-500 mt-0.5"></i>
+                  <app-vet-icon name="info" class="text-amber-500 mt-0.5" />
                   <div>
                     <p class="text-xs font-bold text-amber-800">Regla de Refrigerio</p>
                     <p class="text-[10px] text-amber-600/80 mt-0.5 leading-relaxed">El sistema requiere al menos 1 hora de descanso entre turnos para cumplir con la normativa laboral.</p>
@@ -201,7 +201,7 @@
               <button type="submit" [disabled]="loading"
                 class="px-8 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl disabled:opacity-50 transition-all flex items-center justify-center gap-2 min-w-[160px]">
                 @if (loading) {
-                  <i class="pi pi-spin pi-spinner text-xs"></i>
+                  <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-xs" />
                 }
                 {{ loading ? 'Procesando...' : 'Guardar Horarios' }}
               </button>
@@ -238,7 +238,7 @@
         </div>
         <button (click)="displayShiftDetail = false"
           class="text-slate-400 hover:text-slate-600 p-2 transition-colors">
-          <i class="pi pi-times"></i>
+          <app-vet-icon name="cerrar" />
         </button>
       </div>
       <div class="flex-1 overflow-y-auto p-6 space-y-6">

@@ -993,3 +993,25 @@ html.a11y-cursor-xlarge * {
   pointer-events: none;
   z-index: 2147483000;
 }
+
+.patron-huellas {
+  position: relative;
+  isolation: isolate;
+}
+
+.patron-huellas::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: rgb(var(--brand-500));
+  opacity: 0.07;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='84'%20height='84'%20viewBox='0%200%2084%2084'%3E%3Cg%20transform='translate%2810%208%29%20rotate%28-18%2012%2012%29'%3E%3Cellipse%20cx='12'%20cy='16.6'%20rx='4.4'%20ry='3.6'/%3E%3Ccircle%20cx='5.6'%20cy='11.2'%20r='1.9'/%3E%3Ccircle%20cx='9.4'%20cy='6.6'%20r='1.9'/%3E%3Ccircle%20cx='14.6'%20cy='6.6'%20r='1.9'/%3E%3Ccircle%20cx='18.4'%20cy='11.2'%20r='1.9'/%3E%3C/g%3E%3Cg%20transform='translate%2850%2046%29%20rotate%2816%2012%2012%29%20scale%28.8%29'%3E%3Cellipse%20cx='12'%20cy='16.6'%20rx='4.4'%20ry='3.6'/%3E%3Ccircle%20cx='5.6'%20cy='11.2'%20r='1.9'/%3E%3Ccircle%20cx='9.4'%20cy='6.6'%20r='1.9'/%3E%3Ccircle%20cx='14.6'%20cy='6.6'%20r='1.9'/%3E%3Ccircle%20cx='18.4'%20cy='11.2'%20r='1.9'/%3E%3C/g%3E%3C/svg%3E") repeat;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='84'%20height='84'%20viewBox='0%200%2084%2084'%3E%3Cg%20transform='translate%2810%208%29%20rotate%28-18%2012%2012%29'%3E%3Cellipse%20cx='12'%20cy='16.6'%20rx='4.4'%20ry='3.6'/%3E%3Ccircle%20cx='5.6'%20cy='11.2'%20r='1.9'/%3E%3Ccircle%20cx='9.4'%20cy='6.6'%20r='1.9'/%3E%3Ccircle%20cx='14.6'%20cy='6.6'%20r='1.9'/%3E%3Ccircle%20cx='18.4'%20cy='11.2'%20r='1.9'/%3E%3C/g%3E%3Cg%20transform='translate%2850%2046%29%20rotate%2816%2012%2012%29%20scale%28.8%29'%3E%3Cellipse%20cx='12'%20cy='16.6'%20rx='4.4'%20ry='3.6'/%3E%3Ccircle%20cx='5.6'%20cy='11.2'%20r='1.9'/%3E%3Ccircle%20cx='9.4'%20cy='6.6'%20r='1.9'/%3E%3Ccircle%20cx='14.6'%20cy='6.6'%20r='1.9'/%3E%3Ccircle%20cx='18.4'%20cy='11.2'%20r='1.9'/%3E%3C/g%3E%3C/svg%3E") repeat;
+}
+
+.patron-huellas-claro::before {
+  background-color: #fff;
+  opacity: 0.06;
+}

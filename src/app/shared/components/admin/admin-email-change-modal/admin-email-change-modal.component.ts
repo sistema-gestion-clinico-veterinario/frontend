@@ -2,11 +2,12 @@ import { Component, EventEmitter, Input, Output, inject, signal } from '@angular
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { AuthService } from '../../../../core/services/auth.service';
 import { lowercaseEmailValidator } from '../../../../core/validators/lowercase-email.validator';
+import { VetIconComponent } from '../../vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-admin-email-change-modal',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [VetIconComponent, ReactiveFormsModule],
   templateUrl: './admin-email-change-modal.component.html'
 })
 export class AdminEmailChangeModalComponent {

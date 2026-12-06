@@ -21,6 +21,7 @@ import { textContentValidator } from '../../../core/validators/text-content.vali
 import { isLowercaseEmail } from '../../../core/utils/input-validation.util';
 import { normalizeText } from '../../../core/utils/normalize-text.util';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 interface HorarioResumen {
   diaSemana: string;
@@ -33,7 +34,7 @@ interface HorarioResumen {
 @Component({
   selector: 'app-apoderado-citas',
   standalone: true,
-  imports: [
+  imports: [VetIconComponent, 
     CommonModule,
     ReactiveFormsModule,
     FormsModule,

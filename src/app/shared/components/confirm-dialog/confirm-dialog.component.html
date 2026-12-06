@@ -4,7 +4,7 @@
       aria-labelledby="confirm-dialog-titulo" aria-describedby="confirm-dialog-mensaje" (click)="$event.stopPropagation()">
       <div class="flex items-start gap-3 mb-5">
         <div class="w-9 h-9 rounded-full bg-amber-50 flex items-center justify-center shrink-0">
-          <i class="pi pi-exclamation-triangle text-amber-500"></i>
+          <app-vet-icon name="alerta" class="text-amber-500" />
         </div>
         <div class="min-w-0">
           <h3 id="confirm-dialog-titulo" class="text-sm font-semibold text-slate-800">{{ c.header || 'Confirmar' }}</h3>

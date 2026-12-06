@@ -12,6 +12,7 @@ import {
   ModoGestionCumplimiento,
   SolicitudCambioCumplimiento
 } from '../../../../models/privacy/company-compliance.model';
+import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
 
 const MINIMO_DE_LA_JUSTIFICACION = 10;
 
@@ -33,7 +34,7 @@ function minimoSinEspacios(minimo: number): ValidatorFn {
 @Component({
   selector: 'app-company-compliance',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
   providers: [MessageService],
   templateUrl: './company-compliance.component.html'
 })

@@ -32,12 +32,13 @@ import { EstadoTratamiento } from '../../../models/request/tratamiento-request';
 import { formatearFechaClinica } from '../../../shared/utils/fecha-clinica.util';
 
 import { MotivoRecursoNoDisponible, RecursoNoDisponibleComponent, motivoDeError } from '../../../shared/components/recurso-no-disponible/recurso-no-disponible.component';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-historia-clinica-mascota',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, FormsModule, ToastModule, ArchivoModalsComponent, DiagnosticoIaComponent, RecursoNoDisponibleComponent],
+  imports: [VetIconComponent, CommonModule, FormsModule, ToastModule, ArchivoModalsComponent, DiagnosticoIaComponent, RecursoNoDisponibleComponent],
   providers: [MessageService],
   templateUrl: './historia-clinica-mascota.component.html'
 })

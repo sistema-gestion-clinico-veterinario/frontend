@@ -9,10 +9,11 @@ import { ApiResponse } from '../../../models/response/api-response';
 import { ProfileResponse } from '../../../models/response/profile-response';
 
 import { memoPorObjeto } from '../../../core/utils/memo-por-objeto';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 @Component({
   selector: 'app-my-schedule',
   standalone: true,
-  imports: [CommonModule, Toast],
+  imports: [VetIconComponent, CommonModule, Toast],
   providers: [MessageService],
   templateUrl: './my-schedule.component.html',
   styleUrl: './my-schedule.component.scss'

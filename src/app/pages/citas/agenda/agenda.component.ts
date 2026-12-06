@@ -59,6 +59,7 @@ import { PaymentDialogComponent } from './payment-dialog/payment-dialog.componen
 import { AppointmentFormPanelComponent } from './appointment-form-panel/appointment-form-panel.component';
 import type { AppointmentFormContext } from './appointment-form-panel/appointment-form-context';
 import { TAMANO_MAXIMO_PAGINA } from '../../../core/constants/paginacion.constants';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 export type Vista = 'lista' | 'dia' | 'semana' | 'mes';
 export type PeriodoAgenda = '' | 'hoy' | '7dias' | '30dias' | 'personalizado';
 
@@ -79,7 +80,7 @@ interface HorarioResumen {
 @Component({
   selector: 'app-agenda',
   standalone: true,
-  imports: [
+  imports: [VetIconComponent, 
     CommonModule,
     ReactiveFormsModule,
     FormsModule,

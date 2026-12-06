@@ -6,11 +6,12 @@ import { CompanyService } from '../../../../../../core/services/company.service'
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { isDateRangeValid, toDateInputKey } from '../../../../../../core/utils/input-validation.util';
+import { VetIconComponent } from '../../../../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-schedule-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ToastModule],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule, ToastModule],
   templateUrl: './schedule-form.component.html',
   styleUrl: './schedule-form.component.scss'
 })

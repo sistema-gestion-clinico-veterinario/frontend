@@ -10,12 +10,13 @@ import { CompanyBrandingResponse } from '../../../models/response/company-public
 import { CompanySlugContext } from '../../../core/services/company-slug-context.service';
 import { HistoriaClinicaPdfService } from '../../../core/services/historia-clinica-pdf.service';
 import { HistoriaClinicaDetalle } from '../../../models/response/historia-clinica-response';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-mi-historial',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, ToastModule],
+  imports: [VetIconComponent, CommonModule, ToastModule],
   providers: [MessageService],
   templateUrl: './mi-historial.component.html'
 })

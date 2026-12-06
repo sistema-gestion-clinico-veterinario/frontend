@@ -3,12 +3,13 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { FormsModule } from '@angular/forms';
 import { MetodoPago } from '../../../../models/request/pago-request';
 import { CitaResponse } from '../../../../models/response/cita-response';
+import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-payment-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [VetIconComponent, CommonModule, FormsModule],
   templateUrl: './payment-dialog.component.html'
 })
 export class PaymentDialogComponent {

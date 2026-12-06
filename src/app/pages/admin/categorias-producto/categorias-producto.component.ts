@@ -19,6 +19,7 @@ import { noLeadingTrailingSpaceValidator } from '../../../core/validators/no-lea
 import { textContentValidator } from '../../../core/validators/text-content.validator';
 import { Subject, debounceTime } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 type Tab = 'categorias' | 'marcas' | 'unidades';
 
@@ -35,7 +36,7 @@ interface ConfirmContext<T> {
   selector: 'app-categorias-producto',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PaginatorModule, SkeletonModule, ToastModule, HasPermissionDirective],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule, PaginatorModule, SkeletonModule, ToastModule, HasPermissionDirective],
   providers: [MessageService],
   templateUrl: './categorias-producto.component.html'
 })

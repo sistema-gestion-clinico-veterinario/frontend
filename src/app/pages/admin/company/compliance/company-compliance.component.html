@@ -4,7 +4,7 @@
   <div class="mx-auto max-w-6xl space-y-5">
     <header>
       <a routerLink="/admin/company" class="inline-flex items-center gap-2 text-xs font-bold text-[var(--brand-primary)]">
-        <i class="pi pi-arrow-left"></i> Empresas
+        <app-vet-icon name="flecha-izq" /> Empresas
       </a>
       <h1 class="mt-2 text-2xl font-extrabold text-slate-900">Cumplimiento y funcionalidades</h1>
       <p class="mt-1 text-sm text-slate-500">
@@ -127,7 +127,7 @@
 @if (solicitudRevisada(); as solicitud) {
   <div class="fixed inset-0 z-[110] flex items-center justify-center bg-slate-900/50 p-4" (click)="cerrarRevision()" (keydown.escape)="cerrarRevision()">
     <form [formGroup]="resolucionForm" role="dialog" aria-modal="true" aria-labelledby="revision-titulo" class="w-full max-w-lg rounded-2xl bg-white p-5 sm:p-6" (click)="$event.stopPropagation()">
-      <div class="flex items-start justify-between gap-4"><div><h2 id="revision-titulo" class="text-lg font-extrabold text-slate-900">Revisar solicitud</h2><p class="mt-1 text-sm text-slate-500">{{ nombre(solicitud.control) }}</p></div><button type="button" (click)="cerrarRevision()" aria-label="Cerrar" class="inline-flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"><i class="pi pi-times"></i></button></div>
+      <div class="flex items-start justify-between gap-4"><div><h2 id="revision-titulo" class="text-lg font-extrabold text-slate-900">Revisar solicitud</h2><p class="mt-1 text-sm text-slate-500">{{ nombre(solicitud.control) }}</p></div><button type="button" (click)="cerrarRevision()" aria-label="Cerrar" class="inline-flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"><app-vet-icon name="cerrar" /></button></div>
       <dl class="mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-2"><div><dt class="text-xs font-bold text-slate-400">Solicita</dt><dd class="mt-1 font-semibold text-slate-700">{{ solicitud.solicitadaPor }}</dd></div><div><dt class="text-xs font-bold text-slate-400">Modalidad</dt><dd class="mt-1 font-semibold text-slate-700">{{ solicitud.modoSolicitado === 'SOFTVET' ? 'Gestionado en SoftVet' : solicitud.modoSolicitado === 'EXTERNO' ? 'Gestionado externamente' : 'No aplica' }}</dd></div><div class="sm:col-span-2"><dt class="text-xs font-bold text-slate-400">Motivo</dt><dd class="mt-1 leading-6 text-slate-700">{{ solicitud.motivo }}</dd></div></dl>
       <label class="mt-4 block text-xs font-bold text-slate-700">Comentario de la decisión<textarea formControlName="comentario" rows="4" maxlength="2000" class="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm outline-none focus:border-[var(--brand-primary)]" placeholder="Explica por qué se aprueba o rechaza."></textarea></label>
       @if (resolucionForm.controls.comentario.touched && resolucionForm.controls.comentario.invalid) {<p class="mt-1 text-xs text-rose-600">Escribe un comentario de al menos 5 caracteres.</p>}

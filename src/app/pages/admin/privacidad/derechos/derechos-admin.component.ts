@@ -20,6 +20,7 @@ import {
   SolicitudDerechoDatos,
   TipoDerechoDatos
 } from '../../../../models/privacy/derechos-datos.model';
+import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
 
 export type EstadoAdministrable = Exclude<EstadoSolicitudDerecho, 'RECIBIDA'>;
 
@@ -40,7 +41,7 @@ function minimoSinEspacios(minimo: number): ValidatorFn {
 @Component({
   selector: 'app-derechos-admin',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
   providers: [MessageService],
   templateUrl: './derechos-admin.component.html',
   styleUrl: '../privacy-subpage.scss'

@@ -5,7 +5,7 @@
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg" (click)="$event.stopPropagation()">
       <div class="flex items-center gap-4 px-6 py-5 border-b border-slate-100 bg-slate-50 rounded-t-2xl">
         <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
-          <i class="pi pi-file-edit text-blue-500 text-lg"></i>
+          <app-vet-icon name="receta" class="text-blue-500 text-lg" />
         </div>
         <div>
           <h2 class="text-base font-extrabold text-slate-800 leading-tight">
@@ -92,7 +92,7 @@
                         <option value="Inhalado">Inhalado</option>
                       </select>
                       <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                        <i class="pi pi-chevron-down text-[10px] text-slate-400"></i>
+                        <app-vet-icon name="chevron-abajo" class="text-[10px] text-slate-400" />
                       </div>
                     </div>
                     @if (form.get('viaAdministracion')?.invalid && form.get('viaAdministracion')?.touched) {
@@ -134,7 +134,7 @@
                       </button>
                       <button type="button" (click)="guardar.emit()"
                         class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-blue-500 hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all">
-                        <i class="pi pi-save mr-1.5"></i>
+                        <app-vet-icon name="guardar" class="mr-1.5" />
                         {{ recetaEditando ? 'Guardar cambios' : 'Agregar medicamento' }}
                       </button>
                     </div>
@@ -148,7 +148,7 @@
                   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
                     <div class="px-6 py-5 border-b border-slate-100 bg-slate-50 rounded-t-2xl flex items-center gap-4">
                       <div class="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center">
-                        <i class="pi pi-trash text-rose-500 text-lg"></i>
+                        <app-vet-icon name="papelera" class="text-rose-500 text-lg" />
                       </div>
                       <div>
                         <h2 class="text-base font-extrabold text-slate-800">Eliminar receta</h2>
@@ -168,7 +168,7 @@
                       </button>
                       <button type="button" (click)="confirmarEliminar.emit()"
                         class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-rose-500 hover:bg-rose-600 transition-all">
-                        <i class="pi pi-trash mr-1.5"></i> Eliminar
+                        <app-vet-icon name="papelera" class="mr-1.5" /> Eliminar
                       </button>
                     </div>
                   </div>

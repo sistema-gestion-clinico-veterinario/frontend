@@ -8,12 +8,13 @@ import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { PagoService } from '../../../core/services/pago.service';
 import { PagoPortalResponse } from '../../../models/response/pago-portal-response';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-mis-pagos',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, FormsModule, TableModule, PaginatorModule, ToastModule],
+  imports: [VetIconComponent, CommonModule, FormsModule, TableModule, PaginatorModule, ToastModule],
   providers: [MessageService],
   templateUrl: './mis-pagos.component.html',
   styleUrl: './mis-pagos.component.scss'

@@ -8,6 +8,7 @@ import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { strongPasswordValidators } from '../../../core/validators/password-policy.validator';
 import { resolveDashboardRoute } from '../../../core/routing/initial-route';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 
 function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
   const newPassword = control.get('newPassword')?.value;
@@ -18,7 +19,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
 @Component({
   selector: 'app-password-change',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ToastModule],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule, ToastModule],
   providers: [MessageService],
   templateUrl: './password-change.component.html',
   styleUrl: './password-change.component.scss'

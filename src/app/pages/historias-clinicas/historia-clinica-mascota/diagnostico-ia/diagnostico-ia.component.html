@@ -1,6 +1,6 @@
 <button type="button" (click)="abrir()"
   class="inline-flex w-auto items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700">
-  <i class="pi pi-sparkles text-xs"></i>
+  <app-vet-icon name="destellos" class="text-xs" />
   Revisar con IA
 </button>
 
@@ -13,7 +13,7 @@
     <header class="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 lg:px-7">
       <div class="flex min-w-0 items-center gap-3">
         <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-          <i class="pi pi-sparkles text-sm"></i>
+          <app-vet-icon name="destellos" class="text-sm" />
         </div>
         <div class="min-w-0">
           <h2 class="truncate text-sm font-extrabold text-slate-900">Análisis asistido de {{ hc.mascotaNombre }}</h2>
@@ -23,7 +23,7 @@
       <button type="button" (click)="cerrar()"
         class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
         aria-label="Cerrar asistente">
-        <i class="pi pi-times text-sm"></i>
+        <app-vet-icon name="cerrar" class="text-sm" />
       </button>
     </header>
 
@@ -31,7 +31,7 @@
       @if (!todasConsultas.length) {
         <div class="flex min-h-[420px] flex-col items-center justify-center px-6 text-center">
           <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-            <i class="pi pi-info-circle text-lg"></i>
+            <app-vet-icon name="info" class="text-lg" />
           </div>
           <p class="text-sm font-bold text-slate-700">No existen consultas para analizar</p>
           <p class="mt-1 max-w-sm text-xs leading-5 text-slate-500">Registra al menos una atención clínica antes de usar el asistente.</p>
@@ -42,7 +42,7 @@
         <div class="mx-auto max-w-2xl px-6 py-12">
           @if (verificandoAutorizacion()) {
             <div class="flex flex-col items-center gap-3 py-12 text-center">
-              <i class="pi pi-spin pi-spinner text-2xl text-blue-600"></i>
+              <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-2xl text-blue-600" />
               <p class="text-xs text-slate-500">Verificando la autorización del titular…</p>
             </div>
           } @else if (errorAutorizacion()) {
@@ -72,7 +72,7 @@
               <h3 class="text-sm font-extrabold text-slate-900">Historial de reportes</h3>
               <p class="mt-0.5 text-[11px] text-slate-500">Resultados guardados de {{ hc.mascotaNombre }}</p>
             </div>
-            @if (cargandoHistorial()) { <i class="pi pi-spin pi-spinner text-sm text-blue-600"></i> }
+            @if (cargandoHistorial()) { <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-sm text-blue-600" /> }
           </div>
           @if (historialReportes().length) {
             <div class="mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -135,7 +135,7 @@
             @if (!analizando() && !streaming()) {
               <button type="button" (click)="analizar()"
                 class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-blue-700">
-                <i [class]="texto() || resultadoModelo() ? 'pi pi-refresh text-[10px]' : 'pi pi-sparkles text-[10px]'"></i>
+                <app-vet-icon [pi]="texto() || resultadoModelo() ? 'pi pi-refresh text-[10px]' : 'pi pi-sparkles text-[10px]'" />
                 {{ texto() || resultadoModelo() ? 'Actualizar análisis' : 'Iniciar análisis' }}
               </button>
             }
@@ -144,7 +144,7 @@
           <main class="min-w-0 px-5 py-6 md:px-6 xl:px-8">
             @if (analizando()) {
               <div class="flex min-h-[360px] flex-col items-center justify-center gap-3 text-center">
-                <i class="pi pi-spin pi-spinner text-2xl text-blue-600"></i>
+                <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-2xl text-blue-600" />
                 <p class="text-sm font-bold text-slate-700">Preparando los archivos clínicos</p>
                 <p class="text-xs text-slate-500">Se están reuniendo las fuentes seleccionadas.</p>
               </div>
@@ -163,7 +163,7 @@
             @if (!texto() && !resultadoModelo() && !analizando() && !streaming() && !error()) {
               <div class="flex min-h-[420px] flex-col items-center justify-center text-center">
                 <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-                  <i class="pi pi-images text-xl"></i>
+                  <app-vet-icon name="imagen" class="text-xl" />
                 </div>
                 <h3 class="text-base font-extrabold text-slate-900">Evidencia clínica lista para revisar</h3>
                 <p class="mt-2 max-w-md text-xs leading-5 text-slate-500">
@@ -184,7 +184,7 @@
             @if (streaming() && !resultadoModelo()) {
               <div class="mb-6 border-b border-slate-200 pb-5">
                 <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
-                  <i class="pi pi-spin pi-spinner text-blue-600"></i>
+                  <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-blue-600" />
                   {{ estadoProcesoLabel }}
                 </div>
               </div>
@@ -402,14 +402,14 @@
                     <button type="button" (click)="guardarReporte()"
                       [disabled]="guardandoReporte() || reporteGuardadoId() !== null || streaming()"
                       class="text-xs font-bold text-blue-700 hover:text-blue-800 disabled:text-emerald-700 disabled:opacity-70">
-                      <i [class]="guardandoReporte() ? 'pi pi-spin pi-spinner mr-1' : reporteGuardadoId() ? 'pi pi-check mr-1' : 'pi pi-save mr-1'"></i>
+                      <app-vet-icon [pi]="guardandoReporte() ? 'pi pi-spin pi-spinner mr-1' : reporteGuardadoId() ? 'pi pi-check mr-1' : 'pi pi-save mr-1'" />
                       {{ guardandoReporte() ? 'Guardando' : reporteGuardadoId() ? 'Guardado' : 'Guardar reporte' }}
                     </button>
                     <button type="button" (click)="copiarTexto()" class="text-xs font-bold text-slate-600 hover:text-blue-700">
-                      <i [class]="copiado() ? 'pi pi-check mr-1' : 'pi pi-copy mr-1'"></i>{{ copiado() ? 'Copiado' : 'Copiar' }}
+                      <app-vet-icon [pi]="copiado() ? 'pi pi-check mr-1' : 'pi pi-copy mr-1'" />{{ copiado() ? 'Copiado' : 'Copiar' }}
                     </button>
                     <button type="button" (click)="descargarComoWord()" [disabled]="descargando()" class="text-xs font-bold text-slate-600 hover:text-blue-700 disabled:opacity-50">
-                      <i [class]="descargando() ? 'pi pi-spin pi-spinner mr-1' : 'pi pi-file-word mr-1'"></i>Word
+                      <app-vet-icon [pi]="descargando() ? 'pi pi-spin pi-spinner mr-1' : 'pi pi-file-word mr-1'" />Word
                     </button>
                   </div>
                 </div>
@@ -422,7 +422,7 @@
 
             @if (streaming() && resultadoModelo()) {
               <div class="mt-5 flex items-center gap-2 border-t border-slate-200 pt-4 text-[10px] text-slate-500">
-                <i class="pi pi-spin pi-spinner text-blue-600"></i>{{ estadoProcesoLabel }}
+                <app-vet-icon name="cargando" class="animate-spin motion-reduce:animate-none text-blue-600" />{{ estadoProcesoLabel }}
               </div>
             }
           </main>

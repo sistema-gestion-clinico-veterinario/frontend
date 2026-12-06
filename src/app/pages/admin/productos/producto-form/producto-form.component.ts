@@ -25,11 +25,12 @@ import { HasPermissionDirective } from '../../../../core/directives/has-permissi
 import { ESPECIES_OPCIONES, EspecieMascota, TipoAplicacionProducto, TipoControlStock } from '../../../../models/request/producto-request';
 
 import { MotivoRecursoNoDisponible, RecursoNoDisponibleComponent, motivoDeError } from '../../../../shared/components/recurso-no-disponible/recurso-no-disponible.component';
+import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-producto-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, ToastModule, SkeletonModule, HasPermissionDirective, RecursoNoDisponibleComponent],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule, RouterModule, ToastModule, SkeletonModule, HasPermissionDirective, RecursoNoDisponibleComponent],
   providers: [MessageService],
   templateUrl: './producto-form.component.html',
   styleUrl: './producto-form.component.scss'

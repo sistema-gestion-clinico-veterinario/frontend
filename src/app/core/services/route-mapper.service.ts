@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { VetIconNombre } from '../../shared/components/vet-icon/vet-icon.registry';
 
 @Injectable({
   providedIn: 'root'
@@ -145,11 +146,51 @@ export class RouteMapperService {
     VISTA_LABORATORIO: 'pi pi-circle'
   };
 
+  private readonly vetIconMap: Record<string, VetIconNombre> = {
+    VISTA_DASHBOARD: 'inicio',
+    VISTA_DASHBOARD_ADMIN: 'inicio',
+    VISTA_DASHBOARD_EMPLEADO: 'inicio',
+    VISTA_EMPLEADO_DASHBOARD: 'inicio',
+    VISTA_APODERADO_DASHBOARD: 'inicio',
+    VISTA_REPORTES: 'grafico',
+    VISTA_COMPANY: 'clinica',
+    VISTA_AUDITORIA_ADMIN: 'auditoria',
+    VISTA_SOLICITUDES_CUMPLIMIENTO: 'bandeja',
+    VISTA_RESPALDOS: 'respaldo',
+    VISTA_ROLES: 'escudo',
+    VISTA_VENTANAS: 'ventanas',
+    VISTA_COMPLEMENTARIO: 'respaldo',
+    VISTA_PAGOS: 'cartera',
+    VISTA_CAJA: 'dinero',
+    VISTA_PRODUCTOS: 'frasco',
+    VISTA_LOTES: 'lote',
+    VISTA_CATEGORIAS_PRODUCTO: 'etiqueta',
+    VISTA_EMPLEADOS: 'estetoscopio',
+    VISTA_HORARIOS: 'reloj',
+    VISTA_MI_HORARIO: 'reloj',
+    VISTA_CLIENTES: 'propietario',
+    VISTA_MASCOTAS: 'huella',
+    VISTA_RECETAS: 'receta',
+    VISTA_HISTORIAS: 'historia',
+    VISTA_CARTILLA: 'jeringa',
+    VISTA_CITAS_AGENDA: 'calendario',
+    VISTA_MIS_MASCOTAS: 'huella',
+    VISTA_MIS_CITAS: 'calendario',
+    VISTA_MI_HISTORIAL: 'libro',
+    VISTA_MIS_RECETAS: 'receta',
+    VISTA_MIS_PAGOS: 'tarjeta',
+    VISTA_PROFILE: 'usuario',
+  };
+
   getRoute(codigo: string): string | null {
     return this.routeMap[codigo] || null;
   }
 
   getIcon(codigo: string): string {
     return this.iconMap[codigo] || 'pi pi-circle';
+  }
+
+  getVetIcon(codigo: string): VetIconNombre | null {
+    return this.vetIconMap[codigo] ?? null;
   }
 }

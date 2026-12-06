@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { GuidedTourService, TourTargetRect } from '../../../core/services/guided-tour.service';
+import { VetIconComponent } from '../vet-icon/vet-icon.component';
 
 @Component({
   selector: 'app-guided-tour-overlay',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule],
+  imports: [VetIconComponent, CommonModule],
   template: `
     @if (tour.active() && tour.targetRect(); as target) {
       <div class="fixed inset-x-0 top-0 z-[500] bg-slate-950/55" [ngStyle]="topMask(target)"></div>
@@ -30,7 +31,7 @@ import { GuidedTourService, TourTargetRect } from '../../../core/services/guided
             </div>
             <button type="button" (click)="tour.close()" aria-label="Cerrar recorrido"
               class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
-              <i class="pi pi-times text-xs"></i>
+              <app-vet-icon name="cerrar" class="text-xs" />
             </button>
           </div>
           <p class="mt-2 text-sm leading-5 text-slate-600">{{ step.description }}</p>

@@ -12,6 +12,7 @@ import {
 } from '../../core/constants/derechos-datos.constants';
 import { DerechosDatosService } from '../../core/services/derechos-datos.service';
 import { EstadoSolicitudDerecho, SolicitudDerechoDatos, TipoDerechoDatos } from '../../models/privacy/derechos-datos.model';
+import { VetIconComponent } from '../../shared/components/vet-icon/vet-icon.component';
 
 const MINIMO_DE_LA_DESCRIPCION = 10;
 const MINIMO_DE_LA_CORRECCION = 3;
@@ -27,7 +28,7 @@ function minimoSinEspacios(minimo: number): ValidatorFn {
 @Component({
   selector: 'app-derechos-datos',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule, RouterLink, ToastModule],
   providers: [MessageService],
   templateUrl: './derechos-datos.component.html'
 })

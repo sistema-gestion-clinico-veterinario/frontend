@@ -5,6 +5,7 @@ import { ApoderadoService } from '../../../../core/services/apoderado.service';
 import { CancelacionDatosService } from '../../../../core/services/cancelacion-datos.service';
 import { SolicitudCancelacion } from '../../../../models/privacy/cancelacion-datos.model';
 import { ApoderadoListResponse } from '../../../../models/response/apoderado-list-response';
+import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
 
 type Filtro = 'PENDIENTES' | 'RESUELTAS' | 'TODAS';
 type Dialogo =
@@ -17,7 +18,7 @@ type Dialogo =
   selector: 'app-solicitudes-cancelacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [VetIconComponent, CommonModule, RouterLink],
   templateUrl: './solicitudes-cancelacion.component.html',
   styleUrl: '../privacy-subpage.scss'
 })

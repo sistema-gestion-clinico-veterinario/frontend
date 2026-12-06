@@ -22,11 +22,13 @@ import { lowercaseEmailValidator } from '../../../core/validators/lowercase-emai
 import { textContentValidator } from '../../../core/validators/text-content.validator';
 import { normalizeText } from '../../../core/utils/normalize-text.util';
 import { SOFTVET_BRAND_COLOR } from '../../../core/constants/branding.constants';
+import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
+import { VetIlustracionComponent } from '../../../shared/components/vet-ilustracion/vet-ilustracion.component';
 
 @Component({
   selector: 'app-company',
   standalone: true,
-  imports: [
+  imports: [VetIconComponent, VetIlustracionComponent, 
     CommonModule,
     RouterModule,
     ReactiveFormsModule,
@@ -89,6 +91,28 @@ export class CompanyComponent implements OnInit {
     return [...hours].sort(
       (a, b) => this.daysOfWeek.indexOf(a.diaSemana) - this.daysOfWeek.indexOf(b.diaSemana)
     );
+  }
+
+  esHoy(dia: string): boolean {
+    const hoy = new Date().getDay();
+    return this.daysOfWeek.indexOf(dia) === (hoy + 6) % 7;
+  }
+
+  roleLabel(nombre: string): string {
+    const texto = nombre.replace(/^ROLE_/, '').replaceAll('_', ' ').toLowerCase();
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  }
+
+  roleIcon(nombre: string): string {
+    const rol = nombre.toUpperCase();
+    if (rol.includes('VETERINARIO')) return 'estetoscopio';
+    if (rol.includes('CAJA')) return 'dinero';
+    if (rol.includes('ADMIN')) return 'escudo';
+    if (rol.includes('APODERADO') || rol.includes('PROPIETARIO')) return 'huella';
+    if (rol.includes('RECEPCION')) return 'calendario';
+    if (rol.includes('ASISTENTE')) return 'usuarios';
+    if (rol.includes('LABORATORIO')) return 'frasco';
+    return 'credencial';
   }
 
   companyForm: FormGroup = this.fb.group({
