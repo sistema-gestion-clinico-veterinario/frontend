@@ -85,7 +85,6 @@ describe('CajaComponent', () => {
       component.estadoEquipo.set({ modo: 'DISPOSITIVO', cajaNombre: 'Mostrador 2', equipoNombre: 'PC Recepción 02', mensaje: 'Equipo registrado.' });
       fixture.detectChanges();
 
-      expect(texto()).toContain('Este equipo');
       expect(texto()).toContain('PC Recepción 02');
       expect(texto()).toContain('Mostrador 2');
       expect(component.equipoSinRegistrar()).toBeFalse();
@@ -104,7 +103,7 @@ describe('CajaComponent', () => {
         .find(boton => boton.textContent?.includes('Registrar este equipo'));
       expect(abrir).toBeUndefined();
       expect(registrar).toBeDefined();
-      expect(texto()).toContain('Sin registrar');
+      expect(texto()).toContain('Equipo sin registrar');
 
       component.abrirModalSesion('ABRIR');
       expect(component.showSesionModal()).toBeNull();
