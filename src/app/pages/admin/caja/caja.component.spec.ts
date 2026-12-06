@@ -228,5 +228,71 @@ describe('CajaComponent', () => {
       expect(cerrar).toHaveBeenCalledWith(7, 70, '', undefined);
       expect(component.sesionCaja()).toBeNull();
     });
+
+    it('un monto vacío no abre ni cierra la caja', () => {
+      component.estadoEquipo.set({ modo: 'DISPOSITIVO', cajaNombre: 'Mostrador 2', equipoNombre: 'PC Recepción 02', mensaje: 'Equipo registrado.' });
+      component.estadoEquipoLoading.set(false);
+      component.estadoEquipoError.set(false);
+      const abrir = spyOn(cajaService, 'abrirCaja');
+      component.abrirModalSesion('ABRIR');
+      component.sesionForm.monto = null;
+      component.guardarSesion();
+
+      expect(abrir).not.toHaveBeenCalled();
+      expect(aviso.calls.mostRecent().args[0].summary).toBe('Monto inválido');
+      expect(component.showSesionModal()).toBe('ABRIR');
+    });
+
+    it('rechaza montos con más de 2 decimales', () => {
+      component.estadoEquipo.set({ modo: 'DISPOSITIVO', cajaNombre: 'Mostrador 2', equipoNombre: 'PC Recepción 02', mensaje: 'Equipo registrado.' });
+      component.estadoEquipoLoading.set(false);
+      component.estadoEquipoError.set(false);
+      const abrir = spyOn(cajaService, 'abrirCaja');
+      component.abrirModalSesion('ABRIR');
+      component.sesionForm.monto = 10.005;
+      component.guardarSesion();
+
+      expect(abrir).not.toHaveBeenCalled();
+    });
+
+    it('permite abrir la caja con 0 escrito explícitamente', () => {
+      component.estadoEquipo.set({ modo: 'DISPOSITIVO', cajaNombre: 'Mostrador 2', equipoNombre: 'PC Recepción 02', mensaje: 'Equipo registrado.' });
+      component.estadoEquipoLoading.set(false);
+      component.estadoEquipoError.set(false);
+      const abrir = spyOn(cajaService, 'abrirCaja').and.returnValue(of({ success: true, message: 'ok', data: { id: 1, estado: 'ABIERTA' } as any }));
+      spyOn(component, 'cargar');
+      component.abrirModalSesion('ABRIR');
+      component.sesionForm.monto = 0;
+      component.guardarSesion();
+
+      expect(abrir).toHaveBeenCalledWith(7, 0);
+    });
+
+    it('cerrar con diferencia exige explicarla en las observaciones', () => {
+      component.sesionCaja.set({ id: 10, estado: 'ABIERTA', efectivoEsperado: 70 } as any);
+      const cerrar = spyOn(cajaService, 'cerrarCaja').and.returnValue(of({ success: true, message: 'ok', data: { id: 10, estado: 'CERRADA' } }));
+      spyOn(component, 'cargar');
+
+      component.abrirModalSesion('CERRAR');
+      component.sesionForm.monto = 65;
+      expect(component.diferenciaModal()).toBe(-5);
+      expect(component.cierreExigeObservaciones()).toBeTrue();
+      component.guardarSesion();
+      expect(cerrar).not.toHaveBeenCalled();
+      expect(aviso.calls.mostRecent().args[0].summary).toBe('Falta explicar la diferencia');
+
+      component.sesionForm.observaciones = 'Vuelto de menos';
+      component.guardarSesion();
+      expect(cerrar).toHaveBeenCalledWith(7, 65, 'Vuelto de menos', undefined);
+    });
+
+    it('al cerrar la caja de otra persona el esperado mostrado es el de esa sesión', () => {
+      component.sesionCaja.set({ id: 10, estado: 'ABIERTA', efectivoEsperado: 70 } as any);
+
+      component.cerrarSesionAjena({ id: 11, efectivoEsperado: 150 } as any);
+
+      expect(component.esperadoModal).toBe(150);
+      expect(component.diferenciaModal()).toBe(0);
+    });
   });
 });
