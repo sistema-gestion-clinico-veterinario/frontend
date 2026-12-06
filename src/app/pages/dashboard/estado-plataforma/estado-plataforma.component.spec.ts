@@ -42,6 +42,11 @@ describe('EstadoPlataformaComponent', () => {
     expect(el.querySelectorAll('a[href]').length).toBe(2);
   });
 
+  it('se muestra como bloque para que el espaciado del panel le aplique', () => {
+    const { fixture } = crear([]);
+    expect(getComputedStyle(fixture.nativeElement).display).toBe('block');
+  });
+
   it('no consulta ni muestra lo que no tiene permitido', () => {
     const { fixture, http, el } = crear([]);
     http.expectOne(r => r.url.endsWith('/health')).flush({ status: 'UP' });
