@@ -138,14 +138,14 @@
           type="button"
           (click)="toggleNotifications()"
           [attr.aria-expanded]="notificationsOpen()"
-          aria-label="Notificaciones"
+          [attr.aria-label]="notifications().length ? 'Notificaciones, ' + notifications().length + (notifications().length === 1 ? ' pendiente' : ' pendientes') : 'Notificaciones'"
           title="Notificaciones"
           class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 transition-colors"
           >
           <app-vet-icon name="campana" class="text-lg" />
           @if (notifications().length) {
             <span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[9px] font-bold text-white"
-              [attr.aria-label]="notifications().length + (notifications().length === 1 ? ' notificación pendiente' : ' notificaciones pendientes')">
+              aria-hidden="true">
               {{ notifications().length > 9 ? '9+' : notifications().length }}
             </span>
           }

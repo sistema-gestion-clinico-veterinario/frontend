@@ -95,7 +95,7 @@
           <span class="hidden md:inline">PDF</span>
         </button>
         <button (click)="exportExcel()"
-          class="flex items-center gap-1.5 bg-white text-emerald-600 text-[10px] font-bold px-3 h-8 rounded-lg border border-emerald-100 hover:bg-emerald-50 transition-all"
+          class="flex items-center gap-1.5 bg-white text-emerald-700 text-[10px] font-bold px-3 h-8 rounded-lg border border-emerald-100 hover:bg-emerald-50 transition-all"
           title="Exportar horario en Excel">
           <app-vet-icon name="tabla" class="text-[13px]" />
           <span class="hidden md:inline">EXCEL</span>
@@ -147,7 +147,7 @@
             <div class="flex items-center justify-between px-2 pt-2 pb-1 max-[640px]:justify-center max-[640px]:px-0.5">
               <span
                 class="text-xs font-bold w-6 h-6 flex items-center justify-center rounded-md"
-                [class.text-slate-300]="item.otherMonth"
+                [class.text-slate-500]="item.otherMonth"
                 [class.text-slate-600]="!item.otherMonth && !item.isToday"
                 [class.text-white]="item.isToday"
                 [class.bg-blue-500]="item.isToday">

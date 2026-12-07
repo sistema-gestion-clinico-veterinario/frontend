@@ -269,7 +269,7 @@
                     <span [class]="statusChipClass(employee)" class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                       <span [class]="statusDotClass(employee)" class="h-1.5 w-1.5 rounded-full"></span>{{ statusLabel(employee) }}
                     </span>
-                    @if (employee.cuentaPendiente) { <span class="ml-2 text-[10px] font-semibold text-amber-600">Acceso pendiente</span> }
+                    @if (employee.cuentaPendiente) { <span class="ml-2 text-[10px] font-semibold text-amber-700">Acceso pendiente</span> }
                   </td>
                   <td class="px-4 py-2 text-center">
                     <p-menu #employeeMenu [model]="employeeActionItems(employee)" [popup]="true" appendTo="body"></p-menu>

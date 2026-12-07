@@ -9,6 +9,10 @@ const CONTROLES = [
   '[role=spinbutton]'
 ].join(',');
 
+const ETIQUETAS_FIJAS_DE_PRIMENG: Record<string, string> = {
+  'dropdown trigger': 'Abrir lista de opciones'
+};
+
 let contador = 0;
 
 @Injectable({ providedIn: 'root' })
@@ -46,6 +50,12 @@ export class EtiquetasAccesiblesService {
         campo.setAttribute('aria-label', sugerencia);
         vinculados++;
       }
+    });
+    Object.entries(ETIQUETAS_FIJAS_DE_PRIMENG).forEach(([original, traduccion]) => {
+      raiz.querySelectorAll(`[aria-label="${original}"]`).forEach(elemento => {
+        elemento.setAttribute('aria-label', traduccion);
+        vinculados++;
+      });
     });
     return vinculados;
   }

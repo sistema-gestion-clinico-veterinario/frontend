@@ -49,7 +49,7 @@
   <div class="bg-white rounded-xl border border-slate-200/70 p-4 mb-6">
     <div class="relative w-full sm:w-56">
       <app-vet-icon name="filtro" class="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs pointer-events-none" />
-      <select [ngModel]="filtroEstado()" (ngModelChange)="filtroEstado.set($event)"
+      <select aria-label="Filtrar por estado del pago" [ngModel]="filtroEstado()" (ngModelChange)="filtroEstado.set($event)"
         class="w-full appearance-none h-11 pl-9 pr-8 text-sm font-medium border border-slate-200 rounded-xl bg-slate-50 text-slate-700 focus:outline-none focus:border-blue-500 transition-all cursor-pointer">
         <option value="">Todos los estados</option>
         <option value="PAID">Pagado</option>
