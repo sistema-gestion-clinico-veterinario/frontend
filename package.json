@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "test:ci": "ng test --watch=false --karma-config karma.codex.conf.js",
+    "verificar:sin-telemetria": "node scripts/verificar-sin-telemetria.mjs",
+    "test:ci": "node scripts/verificar-sin-telemetria.mjs && ng test --watch=false --karma-config karma.codex.conf.js",
     "start:e2e": "ng serve --configuration=e2e --proxy-config proxy.e2e.conf.json --host 127.0.0.1 --port 4200",
     "icons:generate": "python scripts/generate-primeicons-subset.py"
   },
