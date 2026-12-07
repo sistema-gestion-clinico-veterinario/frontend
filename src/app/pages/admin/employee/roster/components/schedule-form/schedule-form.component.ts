@@ -336,27 +336,27 @@ export class ScheduleFormComponent implements OnInit {
         rejectLabel: 'Cancelar',
         acceptButtonStyleClass: 'p-button-primary p-button-sm',
         accept: () => {
-          const shifts = selectedDays.map((day: string) => ({
-            diaSemana: day,
-            horaInicio: form.horaInicio,
-            horaFin: form.horaFin
-          }));
+          const diasDelTurno = selectedDays.length > 0 ? selectedDays : this.diasHabilesDelRango();
+          if (diasDelTurno.length === 0) {
+            this.messageService.add({
+              severity: 'warn',
+              summary: 'Sin días para asignar',
+              detail: 'La clínica no abre ningún día del rango elegido. Cambia las fechas o selecciona los días del turno.'
+            });
+            return;
+          }
 
           const request: any = {
             startDate: fechaInicio,
             endDate: fechaFin,
             overwrite: isEditing,
             originalStartTime: isEditing ? this.currentData().horaInicio.substring(0, 5) : null,
-            shifts: shifts.length > 0 ? shifts : []
-          };
-
-          if (shifts.length === 0) {
-            request.shifts = [{
-              diaSemana: null as any,
+            shifts: diasDelTurno.map((day: string) => ({
+              diaSemana: day,
               horaInicio: form.horaInicio,
               horaFin: form.horaFin
-            }];
-          }
+            }))
+          };
 
           this.loading.set(true);
           this.empleadoService.assignBulkSchedule(this.employeeId!, request).subscribe({
@@ -375,6 +375,13 @@ export class ScheduleFormComponent implements OnInit {
         }
       });
     }
+  }
+
+  private diasHabilesDelRango(): string[] {
+    const abiertos = this.companyInfo()?.operatingHours;
+    const cerrados = new Set<string>(
+      (abiertos ?? []).filter((h: any) => !h.isOpen).map((h: any) => h.diaSemana));
+    return this.dayOfWeekMap.filter(dia => this.availableDays().has(dia) && !cerrados.has(dia));
   }
 
   private validarContraClinica(form: any, fechaInicioValue: string): boolean {
