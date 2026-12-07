@@ -9,7 +9,7 @@ Aplicación de una sola página (SPA) del sistema de gestión clínica veterinar
 | Tailwind CSS | 3 |
 | Estado | `@ngrx/signals` |
 | Pruebas | Karma + Jasmine (Chrome sin cabeza) |
-| Node.js | 20.19 o superior, 22.12 o superior, o 24 (lo exige Angular CLI 21) |
+| Node.js | 22.12 o superior de la serie 22 (la que usan la CI y el Dockerfile) o 20.19 o superior; ambas traen npm 10 |
 
 ## Índice
 
@@ -28,7 +28,7 @@ Los comandos se dan para **bash** y **PowerShell**; funcionan igual salvo donde 
 
 | Herramienta | Para qué | Cómo comprobarla |
 |---|---|---|
-| Node.js (ver tabla de versiones) con npm 8 o superior | instalar, compilar y servir | `node -v` y `npm -v` |
+| Node.js (ver tabla de versiones) con **npm 10** | instalar, compilar y servir | `node -v` y `npm -v` (debe empezar por `10.`) |
 | Git | obtener el código | `git --version` |
 | Google Chrome o Chromium | ejecutar las pruebas | abrir `chrome://version` |
 | La API (`backend`) en marcha | trabajar con datos reales | [guía del back-end](https://github.com/sistema-gestion-clinico-veterinario/backend#readme) |
@@ -45,6 +45,8 @@ npm ci
 ```
 
 `npm ci` instala exactamente las versiones de `package-lock.json` (tarda cerca de un minuto). Use `npm ci` y no `npm install`, para que la instalación sea reproducible.
+
+`package-lock.json` está generado con npm 10. Con npm 11 (el que trae Node 24) `npm ci` falla porque resuelve distinto la dependencia `minimatch`. Si ya tiene Node 24, use `npx npm@10 ci` o instale Node 22.
 
 ## 3. Configuración
 
