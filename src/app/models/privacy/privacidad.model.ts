@@ -80,3 +80,16 @@ export interface ConsentimientoEstado {
   vistaPorLaPersona: boolean;
   finalidades: FinalidadEstado[];
 }
+
+export interface ProcedenciaDato {
+  id: number;
+  evento: 'ALTA' | 'ACTUALIZACION';
+  fuente: 'INGRESADO_POR_PERSONAL' | 'INGRESADO_POR_EL_TITULAR';
+  fuenteDescripcion: string;
+  actor: string | null;
+  datos: string[];
+  finalidad: string;
+  avisoInformado: boolean;
+  avisoVersion: number | null;
+  registradoEn: string;
+}
