@@ -13,6 +13,7 @@ import { MenuItem, MessageService } from 'primeng/api';
 import { firstValueFrom } from 'rxjs';
 
 import { MascotaService } from '../../../core/services/mascota.service';
+import { AuditLogService } from '../../../core/services/audit-log.service';
 import { MediaService } from '../../../core/services/media.service';
 import { CompanyService } from '../../../core/services/company.service';
 import { HistoriaClinicaService } from '../../../core/services/historia-clinica.service';
@@ -52,6 +53,7 @@ export class ListaMascotasComponent implements OnInit {
   readonly mediaService     = inject(MediaService);
   private readonly companyService   = inject(CompanyService);
   private readonly messageService   = inject(MessageService);
+  private readonly auditLogService  = inject(AuditLogService);
   private readonly destroyRef       = inject(DestroyRef);
   readonly exportando               = signal(false);
   private readonly hcService        = inject(HistoriaClinicaService);
@@ -327,6 +329,7 @@ export class ListaMascotasComponent implements OnInit {
       link.download = `mascotas_${new Date().toISOString().slice(0, 10)}.xlsx`;
       link.click();
       URL.revokeObjectURL(link.href);
+      this.auditLogService.registrarDescarga('MASCOTAS_EXCEL', `${mascotas.length} mascotas`).subscribe();
     } catch {
       this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudieron descargar las mascotas' });
     } finally {
