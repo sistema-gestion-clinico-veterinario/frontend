@@ -60,6 +60,15 @@ describe('EtiquetasAccesiblesService', () => {
     expect(contenedor.querySelector('input')?.getAttribute('aria-label')).toBe('Buscar por nombre o apellido...');
   });
 
+  it('traduce la etiqueta fija en inglés del botón de lista de PrimeNG', () => {
+    contenedor.innerHTML = '<div role="button" aria-label="dropdown trigger"></div>';
+
+    expect(service.vincular(contenedor)).toBe(1);
+
+    expect(contenedor.querySelector('div')?.getAttribute('aria-label')).toBe('Abrir lista de opciones');
+    expect(service.vincular(contenedor)).toBe(0);
+  });
+
   it('es idempotente', () => {
     contenedor.innerHTML = '<div><label>Nombres</label><input></div>';
 

@@ -5,8 +5,10 @@ import Aura from '@primeng/themes/aura';
 import { PrimeNG } from 'primeng/config';
 import { AuthGuard } from './core/guards/auth.guard';
 import { APP_ROUTE_PATHS } from './core/routing/app-routes.constants';
+import { PRIMENG_ES } from './core/constants/primeng-es.constants';
 
 export const AUTHENTICATED_PRIMENG_CONFIG = {
+  translation: PRIMENG_ES,
   theme: {
     preset: Aura,
     options: {
