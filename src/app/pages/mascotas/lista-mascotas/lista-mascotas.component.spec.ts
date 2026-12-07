@@ -4,6 +4,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
 import { map, of, throwError, timer } from 'rxjs';
 import { MascotaService } from '../../../core/services/mascota.service';
+import { AuditLogService } from '../../../core/services/audit-log.service';
 
 describe('ListaMascotasComponent', () => {
   let component: ListaMascotasComponent;
@@ -32,6 +33,7 @@ describe('ListaMascotasComponent', () => {
     let listar: jasmine.Spy;
     let crearUrl: jasmine.Spy;
     let mensajes: jasmine.Spy;
+    let registrarDescarga: jasmine.Spy;
 
     const mascotas = (total: number) => Array.from({ length: total }, (_, i) => ({
       id: i + 1, nombreCompleto: `Mascota ${i + 1}`, especie: 'PERRO', activo: true
@@ -51,6 +53,7 @@ describe('ListaMascotasComponent', () => {
       spyOn(URL, 'revokeObjectURL');
       spyOn(HTMLAnchorElement.prototype, 'click');
       mensajes = spyOn((component as any).messageService, 'add');
+      registrarDescarga = spyOn(TestBed.inject(AuditLogService), 'registrarDescarga').and.returnValue(of(null));
     });
 
     it('pide las mascotas de 100 en 100 para reducir las peticiones', async () => {
@@ -77,6 +80,23 @@ describe('ListaMascotasComponent', () => {
 
       expect(listar).toHaveBeenCalledTimes(1);
       expect(crearUrl).toHaveBeenCalledTimes(1);
+    });
+
+    it('registra la descarga en la auditoría una sola vez, con la cantidad y sin datos personales', async () => {
+      simularServidor(40);
+
+      await component.descargarMascotas();
+
+      expect(registrarDescarga).toHaveBeenCalledOnceWith('MASCOTAS_EXCEL', '40 mascotas');
+    });
+
+    it('si no hay mascotas no genera archivo ni registra descarga', async () => {
+      simularServidor(0);
+
+      await component.descargarMascotas();
+
+      expect(crearUrl).not.toHaveBeenCalled();
+      expect(registrarDescarga).not.toHaveBeenCalled();
     });
 
     it('un segundo clic mientras exporta no repite las peticiones', async () => {
