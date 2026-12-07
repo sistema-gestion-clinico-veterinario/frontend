@@ -17,6 +17,7 @@ import { ESTADO_DE_SOLICITUD, ETIQUETA_DE_DERECHO } from '../../../../core/const
 import { DerechosDatosService } from '../../../../core/services/derechos-datos.service';
 import {
   EstadoSolicitudDerecho,
+  ResumenPlazosDerechos,
   SolicitudDerechoDatos,
   TipoDerechoDatos
 } from '../../../../models/privacy/derechos-datos.model';
@@ -52,6 +53,7 @@ export class DerechosAdminComponent implements OnInit {
   private readonly messages = inject(MessageService);
 
   readonly solicitudes = signal<SolicitudDerechoDatos[]>([]);
+  readonly resumen = signal<ResumenPlazosDerechos | null>(null);
   readonly cargando = signal(true);
   readonly error = signal('');
   readonly trabajando = signal<number | null>(null);
@@ -74,7 +76,7 @@ export class DerechosAdminComponent implements OnInit {
     this.error.set('');
     this.service.listar().subscribe({
       next: respuesta => {
-        const solicitudes = respuesta.data ?? [];
+        const solicitudes = this.ordenadasPorUrgencia(respuesta.data ?? []);
         this.solicitudes.set(solicitudes);
         this.prepararFormularios(solicitudes);
         this.cargando.set(false);
@@ -84,6 +86,17 @@ export class DerechosAdminComponent implements OnInit {
         this.cargando.set(false);
       }
     });
+    this.service.plazos().subscribe({
+      next: respuesta => this.resumen.set(respuesta.data ?? null),
+      error: () => this.resumen.set(null)
+    });
+  }
+
+  textoDelPlazo(solicitud: SolicitudDerechoDatos): string {
+    const dias = solicitud.diasHabilesRestantes;
+    if (dias === null || dias === undefined) return '';
+    if (dias === 0) return 'Vence hoy';
+    return dias === 1 ? 'Vence en 1 día hábil' : `Vence en ${dias} días hábiles`;
   }
 
   formulario(id: number): FormularioDeActuacion {
@@ -155,6 +168,11 @@ export class DerechosAdminComponent implements OnInit {
         });
       }
     });
+  }
+
+  private ordenadasPorUrgencia(solicitudes: SolicitudDerechoDatos[]): SolicitudDerechoDatos[] {
+    const rango = (s: SolicitudDerechoDatos) => (!this.estaAbierta(s) ? 3 : s.vencida ? 0 : s.proximaAVencer ? 1 : 2);
+    return [...solicitudes].sort((a, b) => rango(a) - rango(b) || a.fechaLimite.localeCompare(b.fechaLimite));
   }
 
   private prepararFormularios(solicitudes: SolicitudDerechoDatos[]): void {

@@ -18,6 +18,8 @@ export interface SolicitudCancelacion {
   titularDocumento: string | null;
   puedeEjecutarse: boolean;
   impedimento: string | null;
+  diasHabilesRestantes: number | null;
+  proximaAVencer: boolean;
 }
 
 export interface CancelacionDatosElegibilidad {

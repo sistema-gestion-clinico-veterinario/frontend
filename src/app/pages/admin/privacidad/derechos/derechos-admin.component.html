@@ -12,6 +12,39 @@
       </p>
     </header>
 
+    @if (resumen(); as plazos) {
+      <section class="rounded-xl border border-slate-200 bg-white p-4" aria-label="Cumplimiento de plazos">
+        <h2 class="text-sm font-extrabold text-slate-900">Cumplimiento de plazos</h2>
+        <dl class="mt-3 grid gap-3 sm:grid-cols-4">
+          <div>
+            <dt class="text-xs text-slate-600">Abiertas</dt>
+            <dd class="text-lg font-extrabold text-slate-900">{{ plazos.acceso.abiertas }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-slate-600">Próximas a vencer ({{ plazos.diasHabilesParaAlertar }} días hábiles)</dt>
+            <dd class="text-lg font-extrabold text-slate-900">{{ plazos.acceso.proximasAVencer }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-slate-600">Vencidas</dt>
+            <dd class="text-lg font-extrabold" [class.text-rose-700]="plazos.acceso.vencidas > 0">{{ plazos.acceso.vencidas }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-slate-600">Resueltas en plazo (meta {{ plazos.metaPorcentaje }} %)</dt>
+            <dd class="text-lg font-extrabold text-slate-900">
+              @if (plazos.acceso.porcentajeEnPlazo !== null) {
+                {{ plazos.acceso.porcentajeEnPlazo }} %
+                <span class="text-xs font-bold" [class.text-emerald-700]="plazos.acceso.cumpleMeta" [class.text-rose-700]="!plazos.acceso.cumpleMeta">
+                  {{ plazos.acceso.cumpleMeta ? 'cumple' : 'no cumple' }}
+                </span>
+              } @else {
+                <span class="text-sm font-normal text-slate-600">Sin solicitudes resueltas</span>
+              }
+            </dd>
+          </div>
+        </dl>
+      </section>
+    }
+
     @if (cargando()) {
       <p class="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-500">Cargando solicitudes…</p>
     } @else if (error()) {
@@ -32,6 +65,8 @@
             <div class="flex flex-wrap items-center gap-2">
               @if (s.vencida && estaAbierta(s)) {
                 <span class="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700">Vencida</span>
+              } @else if (s.proximaAVencer && estaAbierta(s)) {
+                <span class="rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-800">{{ textoDelPlazo(s) }}</span>
               }
               <span class="rounded-full border px-2.5 py-0.5 text-[11px] font-bold" [ngClass]="clasesDeEstado(s.estado)">
                 {{ etiquetaDeEstado(s.estado) }}
