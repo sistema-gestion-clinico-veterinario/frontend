@@ -11,6 +11,7 @@ import {
   CamposAvisoPrivacidad,
   CentroLegalPublico,
   ConsentimientoEstado,
+  ProcedenciaDato,
   VistaPreviaAviso
 } from '../../models/privacy/privacidad.model';
 import { AudienciaAvisoPrivacidad } from '../../types/privacy/audiencia-aviso-privacidad.type';
@@ -84,6 +85,10 @@ export class PrivacidadService {
 
   estadoDelCliente(apoderadoId: number): Observable<ApiResponse<ConsentimientoEstado>> {
     return this.http.get<ApiResponse<ConsentimientoEstado>>(`${this.base}/clients/guardians/${apoderadoId}/privacidad`);
+  }
+
+  procedenciaDelCliente(apoderadoId: number): Observable<ApiResponse<ProcedenciaDato[]>> {
+    return this.http.get<ApiResponse<ProcedenciaDato[]>>(`${this.base}/clients/guardians/${apoderadoId}/procedencia`);
   }
 
   informarAlCliente(apoderadoId: number): Observable<ApiResponse<ConsentimientoEstado>> {

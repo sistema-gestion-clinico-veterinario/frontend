@@ -35,8 +35,8 @@ import { normalizeText } from '../../../core/utils/normalize-text.util';
 import { Role } from '../../../models/response/permission';
 import { PrivacidadService } from '../../../core/services/privacidad.service';
 import { CompanyComplianceService } from '../../../core/services/company-compliance.service';
-import { FINALIDAD_RECORDATORIOS as RECORDATORIOS, FINALIDAD_USO_IA as USO_IA } from '../../../core/constants/privacidad.constants';
-import { AvisoPublico, ConsentimientoEstado } from '../../../models/privacy/privacidad.model';
+import { ETIQUETAS_DATO_PERSONAL, FINALIDAD_RECORDATORIOS as RECORDATORIOS, FINALIDAD_USO_IA as USO_IA } from '../../../core/constants/privacidad.constants';
+import { AvisoPublico, ConsentimientoEstado, ProcedenciaDato } from '../../../models/privacy/privacidad.model';
 import { Router } from '@angular/router';
 import { TAMANO_MAXIMO_PAGINA } from '../../../core/constants/paginacion.constants';
 import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
@@ -103,6 +103,7 @@ export class ClientComponent implements OnInit {
   avisoPrivacidad = signal<AvisoPublico | null>(null);
   cargandoAviso = signal(false);
   estadoPrivacidadCliente = signal<ConsentimientoEstado | null>(null);
+  procedenciaCliente = signal<ProcedenciaDato[]>([]);
   actualizandoPrivacidadCliente = signal(false);
   avisoSoftvet = signal(true);
   iaConsentimientoSoftvet = signal(true);
@@ -550,6 +551,7 @@ export class ClientComponent implements OnInit {
         this.selectedClientDetail.set(res.detail.data);
         this.selectedClientId.set(client.id);
         this.estadoPrivacidadCliente.set(res.privacidad.data);
+        this.cargarProcedencia(client.id);
         this.displayDetailModal.set(true);
         this.loadingStore.hide();
       },
@@ -640,6 +642,18 @@ export class ClientComponent implements OnInit {
         });
       },
       error: (err) => this.errorPrivacidadCliente(err)
+    });
+  }
+
+  datosLegibles(registro: ProcedenciaDato): string {
+    return registro.datos.map(codigo => ETIQUETAS_DATO_PERSONAL[codigo] ?? codigo).join(', ');
+  }
+
+  private cargarProcedencia(apoderadoId: number) {
+    this.procedenciaCliente.set([]);
+    this.privacidadService.procedenciaDelCliente(apoderadoId).subscribe({
+      next: ({ data }) => this.procedenciaCliente.set(data ?? []),
+      error: () => this.procedenciaCliente.set([])
     });
   }
 
