@@ -1,0 +1,78 @@
+<p-toast position="top-right" />
+
+<main class="privacy-subpage min-h-screen bg-slate-50 p-4 sm:p-6">
+  <div class="privacy-subpage__shell mx-auto max-w-6xl space-y-5">
+    <header class="privacy-subpage__header">
+      <a routerLink="/admin/privacidad" class="inline-flex items-center gap-2 text-xs font-bold text-[var(--brand-primary)]">
+        <app-vet-icon name="flecha-izq" /> Privacidad
+      </a>
+      <h1 class="mt-2 text-xl font-extrabold text-slate-900">Descargas masivas de información</h1>
+      <p class="mt-1 text-sm text-slate-500">
+        Se avisa cuando una persona descarga o exporta información personal o clínica por encima del volumen esperado.
+      </p>
+    </header>
+
+    @if (resumen(); as datos) {
+      <section class="rounded-xl border border-slate-200 bg-white p-4" aria-label="Umbral configurado">
+        <p class="text-sm text-slate-700">
+          Se genera una alerta cuando una persona llega a <strong>{{ datos.umbral }}</strong> descargas en
+          <strong>{{ datos.ventanaMinutos }}</strong> minutos.
+          Alertas pendientes de revisión: <strong>{{ datos.pendientes }}</strong>.
+        </p>
+      </section>
+    }
+
+    <div class="flex gap-2" role="group" aria-label="Filtrar alertas">
+      <button type="button" (click)="cambiarFiltro(true)" [attr.aria-pressed]="soloPendientes()"
+        class="rounded-lg border px-3 py-1.5 text-sm font-bold"
+        [ngClass]="soloPendientes() ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white' : 'border-slate-300 bg-white text-slate-700'">
+        Pendientes
+      </button>
+      <button type="button" (click)="cambiarFiltro(false)" [attr.aria-pressed]="!soloPendientes()"
+        class="rounded-lg border px-3 py-1.5 text-sm font-bold"
+        [ngClass]="!soloPendientes() ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white' : 'border-slate-300 bg-white text-slate-700'">
+        Todas
+      </button>
+    </div>
+
+    @if (cargando()) {
+      <p class="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-500">Cargando alertas…</p>
+    } @else if (error()) {
+      <p class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700" role="alert">
+        {{ error() }}
+        <button type="button" (click)="cargar()" class="ml-2 font-bold underline">Reintentar</button>
+      </p>
+    } @else {
+      @for (a of resumen()?.alertas ?? []; track a.id) {
+        <article class="rounded-xl border border-slate-200 bg-white p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="font-extrabold text-slate-900">{{ a.usuarioCorreo ?? 'Persona con ID ' + a.usuarioId }}</h2>
+              <p class="mt-0.5 text-xs text-slate-500">
+                {{ a.descargas }} descargas en {{ a.ventanaMinutos }} minutos (umbral {{ a.umbral }}) ·
+                detectada el {{ a.detectadaAt | date: 'dd/MM/yyyy HH:mm' }} · última actualización {{ a.actualizadaAt | date: 'dd/MM/yyyy HH:mm' }}
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              @if (a.revisada) {
+                <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                  Revisada {{ a.revisadaAt | date: 'dd/MM/yyyy HH:mm' }}
+                </span>
+              } @else {
+                <span class="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700">Pendiente</span>
+                <button type="button" (click)="marcarRevisada(a.id)" [disabled]="trabajando() !== null"
+                  class="rounded-lg bg-[var(--brand-primary)] px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">
+                  {{ trabajando() === a.id ? 'Guardando…' : 'Marcar como revisada' }}
+                </button>
+              }
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <p class="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-500">
+          {{ soloPendientes() ? 'No hay alertas pendientes.' : 'Aún no se registraron alertas.' }}
+        </p>
+      }
+    }
+  </div>
+</main>
