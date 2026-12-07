@@ -4,6 +4,7 @@ import { Subject, of, throwError } from 'rxjs';
 import { DiagnosticoIaComponent } from './diagnostico-ia.component';
 import { DiagnosticoIaService } from '../../../../core/services/diagnostico-ia.service';
 import { IaAutorizacionService } from '../../../../core/services/ia-autorizacion.service';
+import { AuditLogService } from '../../../../core/services/audit-log.service';
 import { AutorizacionIa } from '../../../../models/response/autorizacion-ia-response';
 import { SseEvento } from '../../../../models/response/diagnostico-ia-response';
 
@@ -49,6 +50,18 @@ describe('DiagnosticoIaComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('al descargar la síntesis en Word registra la descarga con el nombre de la mascota', async () => {
+    const registrar = spyOn(TestBed.inject(AuditLogService), 'registrarDescarga').and.returnValue(of(null));
+    spyOn(URL, 'createObjectURL').and.returnValue('blob:prueba');
+    spyOn(URL, 'revokeObjectURL');
+    spyOn(HTMLAnchorElement.prototype, 'click');
+
+    await component.descargarComoWord();
+
+    expect(registrar).toHaveBeenCalledOnceWith('SINTESIS_CLINICA_IA_WORD', 'Luna');
+    expect(component.descargando()).toBeFalse();
   });
 
   it('al abrir el asistente consulta si el titular de esa mascota autorizó la IA', () => {

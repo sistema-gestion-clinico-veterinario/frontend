@@ -5,6 +5,7 @@ import { DiagnosticoIaService } from '../../../../core/services/diagnostico-ia.s
 import { IaAutorizacionService, esErrorDeAutorizacionIa } from '../../../../core/services/ia-autorizacion.service';
 import { AutorizacionIa } from '../../../../models/response/autorizacion-ia-response';
 import { HistoriaClinicaService } from '../../../../core/services/historia-clinica.service';
+import { AuditLogService } from '../../../../core/services/audit-log.service';
 import {
   ESCENARIO_LABEL,
   ConcordanciaClaseRadiografica,
@@ -90,6 +91,7 @@ export class DiagnosticoIaComponent implements OnChanges {
   private readonly iaService = inject(DiagnosticoIaService);
   private readonly autorizacionService = inject(IaAutorizacionService);
   private readonly hcService = inject(HistoriaClinicaService);
+  private readonly auditLogService = inject(AuditLogService);
   private streamSub: Subscription | null = null;
   private readonly archivoCache = new Map<string, Promise<File>>();
   private mascotaCacheId: number | null = null;
@@ -519,6 +521,7 @@ export class DiagnosticoIaComponent implements OnChanges {
       a.download = `sintesis_clinica_ia_${nombre.replace(/\s+/g, '_')}.docx`;
       a.click();
       URL.revokeObjectURL(url);
+      this.auditLogService.registrarDescarga('SINTESIS_CLINICA_IA_WORD', nombre).subscribe();
     } finally {
       this.descargando.set(false);
     }
