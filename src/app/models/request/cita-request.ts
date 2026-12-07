@@ -15,3 +15,14 @@ export interface CitaReprogramacionRequest {
   fechaHoraInicio: string;
   motivoReprogramacion?: string;
 }
+
+export interface ReservaRapidaRequest {
+  veterinarioId: number;
+  servicioId: number;
+  fechaHoraInicio: string;
+  motivoCita: string;
+  esEmergencia: boolean;
+  nombreMascota?: string;
+  nombreContacto?: string;
+  telefono?: string;
+}

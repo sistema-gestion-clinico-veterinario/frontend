@@ -57,6 +57,8 @@ import { AgendaFullCalendarComponent } from './agenda-full-calendar/agenda-full-
 import { CitaDetailPanelComponent } from './cita-detail-panel/cita-detail-panel.component';
 import { PaymentDialogComponent } from './payment-dialog/payment-dialog.component';
 import { AppointmentFormPanelComponent } from './appointment-form-panel/appointment-form-panel.component';
+import { ReservaRapidaDialogComponent } from './reserva-rapida-dialog/reserva-rapida-dialog.component';
+import { VincularPacienteDialogComponent } from './vincular-paciente-dialog/vincular-paciente-dialog.component';
 import type { AppointmentFormContext } from './appointment-form-panel/appointment-form-context';
 import { TAMANO_MAXIMO_PAGINA } from '../../../core/constants/paginacion.constants';
 import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
@@ -101,7 +103,9 @@ interface HorarioResumen {
     AgendaFullCalendarComponent,
     CitaDetailPanelComponent,
     PaymentDialogComponent,
-    AppointmentFormPanelComponent
+    AppointmentFormPanelComponent,
+    ReservaRapidaDialogComponent,
+    VincularPacienteDialogComponent
   ],
   providers: [MessageService],
   templateUrl: './agenda.component.html',
@@ -110,6 +114,10 @@ interface HorarioResumen {
 export class AgendaComponent implements OnInit, OnDestroy {
   readonly formContext: AppointmentFormContext = this;
   @ViewChild('fullCalendar') fullCalendar?: AgendaFullCalendarComponent;
+  readonly mostrarReservaRapida = signal(false);
+  readonly citaPorVincular = signal<CitaResponse | null>(null);
+  readonly citaPorCancelar = signal<CitaResponse | null>(null);
+  readonly motivoCancelacion = signal('');
   private readonly citaActionItemsCache = new WeakMap<CitaResponse, MenuItem[]>();
 
   private readonly fb                = inject(FormBuilder);
@@ -1374,12 +1382,11 @@ export class AgendaComponent implements OnInit, OnDestroy {
     if (cita.estado === EstadoCita.COMPLETADA || cita.estado === EstadoCita.CANCELADA || cita.estado === EstadoCita.EN_PROCESO || cita.estado === EstadoCita.ELIMINADA) {
       return false;
     }
-    const fechaInicio = new Date(cita.fechaHoraInicio);
-    const ahora = new Date();
-    const diferenciaMs = fechaInicio.getTime() - ahora.getTime();
-    const diferenciaHoras = diferenciaMs / (1000 * 60 * 60);
+    return true;
+  }
 
-    return diferenciaHoras >= 1;
+  requiereMotivoCancelacion(cita: CitaResponse): boolean {
+    return new Date(cita.fechaHoraInicio).getTime() - Date.now() < 60 * 60 * 1000;
   }
 
   canMarkNoShow(cita: CitaResponse): boolean {
@@ -1551,40 +1558,70 @@ export class AgendaComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.confirmationService.confirm({
-      message: '¿Está seguro de que desea cancelar esta cita? El apoderado y el profesional recibirán notificaciones de cancelación.',
-      header: 'Confirmar Cancelación de Cita',
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Sí, cancelar',
-      rejectLabel: 'No, volver',
-      accept: () => {
-        this.citaService.cancelarCita(cita.id, '').subscribe({
-          next: (res) => {
-            this.suppressSseToast = true;
-            this.messageService.add({ severity: 'success', summary: 'Listo', detail: 'Cita cancelada correctamente.' });
-            const avisoManual = describeManualNotice(res?.data);
-            if (avisoManual) {
-              this.messageService.add({ severity: 'warn', summary: 'Avisa al cliente', detail: avisoManual, life: 15000 });
-            }
-            this.loadCitas();
-            if (this.vistaActual() !== 'lista') this.loadCitasCalendario();
-            if ((cita.montoPagado ?? 0) > 0) {
-              setTimeout(() => {
-                this.confirmationService.confirm({
-                  message: `Esta cita tenía S/ ${(cita.montoPagado ?? 0).toFixed(2)} pagado. ¿Registrar la devolución en caja?`,
-                  header: 'Devolución de pago',
-                  icon: 'pi pi-wallet',
-                  acceptLabel: 'Sí, registrar devolución',
-                  rejectLabel: 'No, omitir',
-                  accept: () => this.registrarDevolucionCita(cita)
-                });
-              }, 400);
-            }
-          },
-          error: (err) => {
-            this.messageService.add({ severity: 'error', summary: 'Error', detail: err.error?.message || 'No se pudo cancelar la cita' });
-          }
-        });
+    this.motivoCancelacion.set('');
+    this.citaPorCancelar.set(cita);
+  }
+
+  abrirReservaRapida() {
+    this.mostrarReservaRapida.set(true);
+  }
+
+  alReservarRapido() {
+    this.mostrarReservaRapida.set(false);
+    this.suppressSseToast = true;
+    this.messageService.add({ severity: 'success', summary: 'Horario reservado', detail: `Completa los datos del paciente cuando llegue.`, life: 8000 });
+    this.loadCitas();
+    if (this.vistaActual() !== 'lista') this.loadCitasCalendario();
+  }
+
+  vincularPaciente(cita: CitaResponse) {
+    this.displayDetalleCita.set(false);
+    this.citaPorVincular.set(cita);
+  }
+
+  alVincularPaciente() {
+    this.citaPorVincular.set(null);
+    this.suppressSseToast = true;
+    this.messageService.add({ severity: 'success', summary: 'Listo', detail: 'La cita quedó vinculada al paciente.' });
+    this.loadCitas();
+    if (this.vistaActual() !== 'lista') this.loadCitasCalendario();
+  }
+
+  cerrarCancelacion() {
+    this.citaPorCancelar.set(null);
+  }
+
+  confirmarCancelacion() {
+    const cita = this.citaPorCancelar();
+    if (!cita) return;
+    const motivo = this.motivoCancelacion().trim();
+    if (this.requiereMotivoCancelacion(cita) && !motivo) return;
+    this.citaService.cancelarCita(cita.id, motivo).subscribe({
+      next: (res) => {
+        this.citaPorCancelar.set(null);
+        this.suppressSseToast = true;
+        this.messageService.add({ severity: 'success', summary: 'Listo', detail: 'Cita cancelada correctamente.' });
+        const avisoManual = describeManualNotice(res?.data);
+        if (avisoManual) {
+          this.messageService.add({ severity: 'warn', summary: 'Avisa al cliente', detail: avisoManual, life: 15000 });
+        }
+        this.loadCitas();
+        if (this.vistaActual() !== 'lista') this.loadCitasCalendario();
+        if ((cita.montoPagado ?? 0) > 0) {
+          setTimeout(() => {
+            this.confirmationService.confirm({
+              message: `Esta cita tenía S/ ${(cita.montoPagado ?? 0).toFixed(2)} pagado. ¿Registrar la devolución en caja?`,
+              header: 'Devolución de pago',
+              icon: 'pi pi-wallet',
+              acceptLabel: 'Sí, registrar devolución',
+              rejectLabel: 'No, omitir',
+              accept: () => this.registrarDevolucionCita(cita)
+            });
+          }, 400);
+        }
+      },
+      error: (err) => {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: err.error?.message || 'No se pudo cancelar la cita' });
       }
     });
   }

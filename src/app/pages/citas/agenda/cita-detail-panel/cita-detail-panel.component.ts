@@ -27,4 +27,5 @@ export class CitaDetailPanelComponent {
   readonly consultationContinued = output<CitaResponse>();
   readonly consultationViewed = output<CitaResponse>();
   readonly appointmentCancelled = output<CitaResponse>();
+  readonly patientLinkRequested = output<CitaResponse>();
 }

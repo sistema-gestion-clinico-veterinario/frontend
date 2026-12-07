@@ -1,0 +1,83 @@
+<div class="fixed inset-0 z-[140] flex items-end justify-center bg-slate-950/50 sm:items-center sm:p-4" (click)="cerrar()">
+  @if (preview(); as nota) {
+    <div class="flex h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white sm:rounded-xl" (click)="$event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div><h2 class="font-bold text-slate-900">Nota de venta</h2><p class="mt-0.5 text-xs text-slate-500">{{ nota.referencia }}</p></div>
+        <button type="button" (click)="cerrar()" aria-label="Cerrar" class="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-50"><app-vet-icon name="cerrar" /></button>
+      </div>
+      <iframe [src]="nota.safeUrl" title="Vista previa de la nota de venta" class="min-h-0 w-full flex-1 border-0 bg-slate-100"></iframe>
+      <div class="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4">
+        <button type="button" (click)="volverAlDetalle()" class="h-9 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-600">Volver al detalle</button>
+        <button type="button" (click)="descargar()" class="h-9 rounded-lg bg-blue-500 px-4 text-sm font-semibold text-white"><app-vet-icon name="descargar" class="mr-2" />Descargar PDF</button>
+      </div>
+    </div>
+  } @else {
+    <div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white sm:rounded-xl" (click)="$event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div>
+          <h2 class="font-bold text-slate-900">Detalle de la operación</h2>
+          @if (datos()) { <p class="mt-0.5 text-xs text-slate-500">{{ titulo() }}</p> }
+        </div>
+        <button type="button" (click)="cerrar()" aria-label="Cerrar" class="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-50"><app-vet-icon name="cerrar" /></button>
+      </div>
+
+      <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
+        @if (cargando()) {
+          <p class="py-10 text-center text-sm text-slate-400">Cargando detalle...</p>
+        } @else if (error()) {
+          <p class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ error() }}</p>
+        } @else {
+          <div class="grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+            <div><p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Fecha</p><p class="text-sm font-semibold text-slate-700">{{ formatFecha(fecha()) }}</p></div>
+            <div><p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Método</p><p class="text-sm font-semibold text-slate-700">{{ metodo() }}</p></div>
+            <div class="col-span-2"><p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Cliente</p><p class="text-sm font-semibold text-slate-700">{{ cliente() || 'Cliente de mostrador' }}</p></div>
+            @if (esCita()) {
+              <div class="col-span-2"><p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Mascota / servicio</p><p class="text-sm font-semibold text-slate-700">{{ cuenta()?.mascotaNombre }} · {{ cuenta()?.servicioNombre }}</p></div>
+            }
+          </div>
+
+          <div class="overflow-hidden rounded-lg border border-slate-200">
+            <table class="w-full text-xs">
+              <thead class="bg-slate-50"><tr><th class="px-3 py-2 text-left text-[10px] font-bold uppercase tracking-wide text-slate-500">Concepto</th><th class="px-3 py-2 text-right text-[10px] font-bold uppercase tracking-wide text-slate-500">Cant.</th><th class="px-3 py-2 text-right text-[10px] font-bold uppercase tracking-wide text-slate-500">P. unit.</th><th class="px-3 py-2 text-right text-[10px] font-bold uppercase tracking-wide text-slate-500">Subtotal</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                @for (linea of lineas(); track $index) {
+                  <tr><td class="px-3 py-2 text-slate-700">{{ linea.descripcion }}</td><td class="px-3 py-2 text-right text-slate-600">{{ linea.cantidad }}</td><td class="px-3 py-2 text-right text-slate-600">{{ formatMonto(linea.precioUnitario) }}</td><td class="px-3 py-2 text-right font-semibold text-slate-800">{{ formatMonto(linea.subtotal) }}</td></tr>
+                } @empty {
+                  <tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">Sin conceptos registrados.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="space-y-1.5 rounded-lg border border-slate-200 p-3.5 text-sm">
+            @if (esCita()) {
+              <div class="flex justify-between text-slate-600"><span>Total de la cuenta</span><span class="font-semibold">{{ formatMonto(cuenta()?.total) }}</span></div>
+              <div class="flex justify-between text-slate-600"><span>Saldo pendiente actual</span><span class="font-semibold">{{ formatMonto(cuenta()?.saldoPendiente) }}</span></div>
+            }
+            <div class="flex justify-between font-extrabold text-slate-900"><span>{{ esCita() ? 'Este pago' : 'Total cobrado' }}</span><span>{{ formatMonto(montoCobrado()) }}</span></div>
+            @if (recibido()) {
+              <div class="flex justify-between text-slate-600"><span>Recibido</span><span class="font-semibold">{{ formatMonto(recibido()) }}</span></div>
+              <div class="flex justify-between text-slate-600"><span>Vuelto</span><span class="font-semibold">{{ formatMonto(cambio()) }}</span></div>
+            }
+          </div>
+
+          @if (comprobantePendiente()) {
+            <p class="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs leading-5 text-rose-700"><app-vet-icon name="alerta" class="mt-0.5" /><span>El comprobante de este pago no se llegó a generar. Puedes generarlo ahora.</span></p>
+          }
+          @if (errorComprobante()) {
+            <p class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700">{{ errorComprobante() }}</p>
+          }
+        }
+      </div>
+
+      <div class="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4">
+        <button type="button" (click)="cerrar()" class="h-9 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-600">Cerrar</button>
+        @if (datos()) {
+          <button type="button" (click)="verComprobante()" [disabled]="generando()" class="h-9 rounded-lg bg-blue-500 px-4 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-50">
+            <app-vet-icon name="documento" class="mr-2" />{{ generando() ? 'Generando...' : comprobantePendiente() ? 'Regenerar comprobante' : 'Ver comprobante' }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+</div>

@@ -1,7 +1,6 @@
 import { normalizarCambioPagina } from '../../../shared/utils/paginacion.util';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { firstValueFrom } from 'rxjs';
 
 import { FormsModule } from '@angular/forms';
 import { ToastModule } from 'primeng/toast';
@@ -18,10 +17,10 @@ import { CuentaCitaResponse, DetalleCuentaRequest, DetalleCuentaResponse, TipoDe
 import { MetodoPago } from '../../../models/request/pago-request';
 import { NotaVentaPdfService } from '../../../core/services/nota-venta-pdf.service';
 import { NotaVentaPreview } from '../../../models/pdf/pdf.model';
-import { CompanyService } from '../../../core/services/company.service';
+import { EncabezadoEmpresaPdfService } from '../../../core/services/encabezado-empresa-pdf.service';
+import { OperacionComprobanteComponent } from '../../../shared/components/operacion-comprobante/operacion-comprobante.component';
 import { ProductoService } from '../../../core/services/producto.service';
 import { ProductoResponse } from '../../../models/response/producto-response';
-import { CompanyDTO } from '../../../models/request/company-dto';
 import { RealtimeStompService } from '../../../core/services/realtime-stomp.service';
 import { RealtimeStompConnection } from '../../../models/realtime/realtime-stomp.model';
 import { ApoderadoService } from '../../../core/services/apoderado.service';
@@ -34,7 +33,7 @@ import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.c
 @Component({
   selector: 'app-caja',
   standalone: true,
-  imports: [VetIconComponent, FormsModule, ToastModule, PaginatorModule],
+  imports: [VetIconComponent, FormsModule, ToastModule, PaginatorModule, OperacionComprobanteComponent],
   providers: [MessageService],
   templateUrl: './caja.component.html',
   styleUrl: './caja.component.scss'
@@ -45,7 +44,7 @@ export class CajaComponent implements OnInit, OnDestroy {
   private readonly pagoService    = inject(PagoService);
   private readonly notaVentaPdf   = inject(NotaVentaPdfService);
   private readonly sanitizer      = inject(DomSanitizer);
-  private readonly companyService = inject(CompanyService);
+  private readonly encabezadoPdf = inject(EncabezadoEmpresaPdfService);
   private readonly productoService = inject(ProductoService);
   private readonly realtimeStompService = inject(RealtimeStompService);
   private readonly apoderadoService = inject(ApoderadoService);
@@ -89,6 +88,7 @@ export class CajaComponent implements OnInit, OnDestroy {
   historialSesionesPage = signal(0);
   historialSesionesTotal = signal(0);
   readonly historialSesionesSize = 8;
+  movimientoDetalleId = signal<number | null>(null);
   notaVentaPreview = signal<(NotaVentaPreview & { safeUrl: SafeResourceUrl }) | null>(null);
   sesionForm = { monto: null as number | null, observaciones: '' };
   esperadoModal = 0;
@@ -184,28 +184,6 @@ export class CajaComponent implements OnInit, OnDestroy {
     return especie ? emojis[especie] : '🐾';
   }
 
-  private async obtenerEncabezadoEmpresaPdf(): Promise<{ empresa: CompanyDTO | null; logoDataUrl: string | null }> {
-    const empresa = this.companyId
-      ? await firstValueFrom(this.companyService.getById(this.companyId)).then(r => r.data).catch(() => null)
-      : null;
-    const logoDataUrl = empresa?.logoUrl ? await this.descargarComoDataUrl(empresa.logoUrl) : null;
-    return { empresa, logoDataUrl };
-  }
-
-  private async descargarComoDataUrl(url: string): Promise<string | null> {
-    try {
-      const blob = await fetch(url).then(r => r.blob());
-      return await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    } catch {
-      return null;
-    }
-  }
-
   ngOnInit() {
     if (this.requiresCompanySelection) return;
     this.cargar();
@@ -245,7 +223,8 @@ export class CajaComponent implements OnInit, OnDestroy {
 
     const cuenta = this.cuentaSeleccionada();
     if (cuenta) {
-      if (!this.productoCompatible(producto, cuenta.especie)) {
+      const yaEnLaCuenta = cuenta.detalles.some(d => !d.esServicioBase && d.productoId === producto.id);
+      if (!yaEnLaCuenta && !this.productoCompatible(producto, cuenta.especie)) {
         if (!this.puedeAutorizarUsoExcepcional()) {
           this.messageService.add({
             severity: 'warn',
@@ -463,7 +442,7 @@ export class CajaComponent implements OnInit, OnDestroy {
         this.cargarProductos();
         this.cargar();
         if (r.data) {
-          void this.obtenerEncabezadoEmpresaPdf()
+          void this.encabezadoPdf.obtener(this.companyId)
             .then(({ empresa, logoDataUrl }) => this.notaVentaPdf.mostrarVentaLibre(r.data!, empresa, logoDataUrl))
             .then(preview => this.abrirNotaVenta(preview))
             .catch(() => this.messageService.add({
@@ -639,7 +618,7 @@ export class CajaComponent implements OnInit, OnDestroy {
         this.paymentIdempotencyKey = null;
         if (r.data) {
           const pagoId = r.data.id;
-          void this.obtenerEncabezadoEmpresaPdf()
+          void this.encabezadoPdf.obtener(this.companyId)
             .then(({ empresa, logoDataUrl }) => this.notaVentaPdf.mostrar(cuenta, r.data!, empresa, logoDataUrl))
             .then(preview => {
               this.abrirNotaVenta(preview);
@@ -871,6 +850,10 @@ export class CajaComponent implements OnInit, OnDestroy {
         this.messageService.add({ severity: 'error', summary: 'No se cargó el historial', detail: 'Intenta nuevamente.' });
       }
     });
+  }
+
+  tieneDetalle(movimiento: MovimientoCajaResponse): boolean {
+    return movimiento.tipo === 'INGRESO' && (movimiento.concepto === 'PAGO_CITA' || movimiento.concepto === 'VENTA_PRODUCTO');
   }
 
   abrirNotaVenta(preview: NotaVentaPreview) {

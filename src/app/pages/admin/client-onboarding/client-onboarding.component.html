@@ -79,6 +79,7 @@
                   <label class="field"><span>Tipo de documento *</span><select formControlName="tipoDocumento"><option value="DNI">DNI</option><option value="CARNET_EXTRANJERIA">Carnet de extranjería</option><option value="PASAPORTE">Pasaporte</option></select></label>
                   <label class="field"><span>Número de documento *</span><input formControlName="numeroDocumento" (input)="sanitizeDocument($event)" maxlength="9" autocomplete="off" />@if (fieldInvalid('client', 'numeroDocumento')) { <small>El documento no corresponde al tipo seleccionado.</small> }</label>
                   <label class="field"><span>Género *</span><select formControlName="genero"><option value="MASCULINO">Masculino</option><option value="FEMENINO">Femenino</option></select></label>
+                  <label class="field"><span>Fecha de nacimiento *</span><input type="date" formControlName="fechaNacimiento" [min]="fechaNacimientoMin" [max]="fechaNacimientoMax" />@if (fieldInvalid('client', 'fechaNacimiento')) { <small>{{ fechaNacimientoErrorMsg }}</small> }</label>
                 </div>
               </fieldset>
 

@@ -9,6 +9,7 @@ export interface ApoderadoRequest {
   numeroDocumento: string;
   direccion?: string;
   genero: string;
+  fechaNacimiento?: string;
   referencias?: string;
   observaciones?: string;
   companyId?: number;
