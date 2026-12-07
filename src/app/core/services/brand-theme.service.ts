@@ -3,13 +3,15 @@ import { inject, Injectable } from '@angular/core';
 import { SOFTVET_BRAND_COLOR } from '../constants/branding.constants';
 import { Rgb } from '../../types/rgb.type';
 
+const MINIMO_CONTRASTE_TEXTO = 5;
+
 @Injectable({ providedIn: 'root' })
 export class BrandThemeService {
   private readonly document = inject(DOCUMENT);
 
   applyCompanyColor(configuredColor: string | null | undefined): void {
     const primary = this.normalizeHex(configuredColor) ?? SOFTVET_BRAND_COLOR;
-    const rgb = this.hexToRgb(primary);
+    const rgb = this.conContrasteSuficiente(this.hexToRgb(primary));
     const root = this.document.documentElement;
 
     const palette: Record<number, Rgb> = {
@@ -36,6 +38,22 @@ export class BrandThemeService {
     root.style.setProperty('--brand-border', this.rgbCss(palette[200]));
 
     this.updateThemeColor(primary);
+  }
+
+  private conContrasteSuficiente(rgb: Rgb): Rgb {
+    let ajustado = rgb;
+    for (let peso = 0.02; this.contrasteConBlanco(ajustado) < MINIMO_CONTRASTE_TEXTO && peso <= 0.8; peso += 0.02) {
+      ajustado = this.mix(rgb, [0, 0, 0], peso);
+    }
+    return ajustado;
+  }
+
+  private contrasteConBlanco(rgb: Rgb): number {
+    const [r, g, b] = rgb.map(canal => {
+      const valor = canal / 255;
+      return valor <= 0.03928 ? valor / 12.92 : Math.pow((valor + 0.055) / 1.055, 2.4);
+    });
+    return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
   }
 
   private normalizeHex(value: string | null | undefined): string | null {

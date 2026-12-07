@@ -8,8 +8,8 @@
   --brand-200: 179 220 224;
   --brand-300: 128 197 204;
   --brand-400: 65 168 178;
-  --brand-500: 1 139 153;
-  --brand-600: 1 120 132;
+  --brand-500: 1 120 132;
+  --brand-600: 1 110 122;
   --brand-700: 1 101 112;
   --brand-800: 1 85 93;
   --brand-900: 1 70 77;
@@ -1014,4 +1014,9 @@ html.a11y-cursor-xlarge * {
 .patron-huellas-claro::before {
   background-color: #fff;
   opacity: 0.06;
+}
+
+:where(a, button, input, select, textarea, summary, [role='button'], [role='combobox'], [role='menuitem'], [role='tab'], [tabindex]):focus-visible {
+  outline: 2px solid rgb(var(--brand-500));
+  outline-offset: 2px;
 }

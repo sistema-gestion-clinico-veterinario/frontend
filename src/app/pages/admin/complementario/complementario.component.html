@@ -189,7 +189,7 @@
                       </td>
                       <td class="px-6 py-2 text-right">
                         <div class="flex items-center justify-end gap-1">
-                          <button *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openEspModal(item)"
+                          <button aria-label="Editar especialidad" *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openEspModal(item)"
                             class="p-2 rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all active:scale-90">
                             <app-vet-icon name="lapiz" class="text-sm" />
                           </button>
@@ -228,7 +228,7 @@
                       <span class="font-semibold text-slate-400">Descripción: </span>{{ item.descripcion || '—' }}
                     </div>
                     <div class="flex items-center justify-end gap-1 mt-3 pt-3 border-t border-slate-100">
-                      <button *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openEspModal(item)"
+                      <button aria-label="Editar especialidad" *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openEspModal(item)"
                         class="p-2 rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all active:scale-90">
                         <app-vet-icon name="lapiz" class="text-sm" />
                       </button>
@@ -328,7 +328,7 @@
                       </td>
                       <td class="px-6 py-2 text-right">
                         <div class="flex items-center justify-end gap-1">
-                          <button *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openTipoModal(item)"
+                          <button aria-label="Editar tipo de empleado" *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openTipoModal(item)"
                             class="p-2 rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all active:scale-90">
                             <app-vet-icon name="lapiz" class="text-sm" />
                           </button>
@@ -386,7 +386,7 @@
                       </div>
                     </div>
                     <div class="flex items-center justify-end gap-1 mt-3 pt-3 border-t border-slate-100">
-                      <button *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openTipoModal(item)"
+                      <button aria-label="Editar tipo de empleado" *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openTipoModal(item)"
                         class="p-2 rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all active:scale-90">
                         <app-vet-icon name="lapiz" class="text-sm" />
                       </button>
@@ -483,7 +483,7 @@
                       </td>
                       <td class="px-6 py-2 text-right">
                         <div class="flex items-center justify-end gap-1">
-                          <button *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openServicioModal(item)"
+                          <button aria-label="Editar servicio" *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openServicioModal(item)"
                             class="p-2 rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all active:scale-90">
                             <app-vet-icon name="lapiz" class="text-sm" />
                           </button>
@@ -544,7 +544,7 @@
                       </div>
                     </div>
                     <div class="flex items-center justify-end gap-1 mt-3 pt-3 border-t border-slate-100">
-                      <button *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openServicioModal(item)"
+                      <button aria-label="Editar servicio" *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openServicioModal(item)"
                         class="p-2 rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all active:scale-90">
                         <app-vet-icon name="lapiz" class="text-sm" />
                       </button>
@@ -621,7 +621,7 @@
                       </td>
                       <td class="px-6 py-2">
                         <div class="flex items-center gap-1">
-                          <button *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openVacunaModal(item)"
+                          <button aria-label="Editar vacuna" *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openVacunaModal(item)"
                             class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all active:scale-95">
                             <app-vet-icon name="lapiz" class="text-sm" />
                           </button>
@@ -665,7 +665,7 @@
                       </div>
                     </div>
                     <div class="flex items-center justify-end gap-1 mt-3 pt-3 border-t border-slate-100">
-                      <button *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openVacunaModal(item)"
+                      <button aria-label="Editar vacuna" *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openVacunaModal(item)"
                         class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all active:scale-95">
                         <app-vet-icon name="lapiz" class="text-sm" />
                       </button>
@@ -736,7 +736,7 @@
                       </td>
                       <td class="px-6 py-2">
                         <div class="flex items-center gap-1">
-                          <button *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openDesparasitanteModal(item)"
+                          <button aria-label="Editar desparasitante" *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openDesparasitanteModal(item)"
                             class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all active:scale-95">
                             <app-vet-icon name="lapiz" class="text-sm" />
                           </button>
@@ -780,7 +780,7 @@
                       </div>
                     </div>
                     <div class="flex items-center justify-end gap-1 mt-3 pt-3 border-t border-slate-100">
-                      <button *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openDesparasitanteModal(item)"
+                      <button aria-label="Editar desparasitante" *appHasPermission="'VISTA_COMPLEMENTARIO:modificar'" (click)="openDesparasitanteModal(item)"
                         class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all active:scale-95">
                         <app-vet-icon name="lapiz" class="text-sm" />
                       </button>

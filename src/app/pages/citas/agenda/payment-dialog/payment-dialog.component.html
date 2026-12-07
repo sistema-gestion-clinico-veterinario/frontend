@@ -6,7 +6,7 @@
                                           <h2 class="text-base font-bold text-slate-900">Registrar pago</h2>
                                           <p class="text-xs text-slate-500 mt-0.5">{{ cita().fechaHoraInicio | date:'dd/MM/yyyy · HH:mm' }}</p>
                                         </div>
-                                        <button (click)="closed.emit()"
+                                        <button aria-label="Cerrar" (click)="closed.emit()"
                                           class="w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
                                           <app-vet-icon name="cerrar" class="text-sm" />
                                         </button>

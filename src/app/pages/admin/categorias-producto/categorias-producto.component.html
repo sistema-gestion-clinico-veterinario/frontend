@@ -303,7 +303,7 @@
     <div class="flex max-h-[95dvh] w-full max-w-sm flex-col rounded-t-2xl bg-white sm:rounded-lg">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 rounded-t-lg">
         <h2 class="text-lg font-bold text-slate-800">{{ editingCategoria() ? 'Modificar categoría' : 'Nueva categoría' }}</h2>
-        <button (click)="showCategoriaModal.set(false)" class="text-slate-400 hover:text-slate-600 transition-colors p-2">
+        <button aria-label="Cerrar" (click)="showCategoriaModal.set(false)" class="text-slate-400 hover:text-slate-600 transition-colors p-2">
           <app-vet-icon name="cerrar" />
         </button>
       </div>
@@ -359,7 +359,7 @@
     <div class="flex max-h-[95dvh] w-full max-w-sm flex-col rounded-t-2xl bg-white sm:rounded-lg">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 rounded-t-lg">
         <h2 class="text-lg font-bold text-slate-800">{{ editingUnidad() ? 'Modificar unidad' : 'Nueva unidad' }}</h2>
-        <button (click)="showUnidadModal.set(false)" class="text-slate-400 hover:text-slate-600 transition-colors p-2">
+        <button aria-label="Cerrar" (click)="showUnidadModal.set(false)" class="text-slate-400 hover:text-slate-600 transition-colors p-2">
           <app-vet-icon name="cerrar" />
         </button>
       </div>
