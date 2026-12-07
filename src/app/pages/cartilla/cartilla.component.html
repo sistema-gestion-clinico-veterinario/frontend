@@ -20,7 +20,7 @@
       <header class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div class="flex items-center gap-3">
           @if (mascotaSel()) {
-            <button type="button" (click)="volver()"
+            <button aria-label="Volver" type="button" (click)="volver()"
               class="w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 hover:text-blue-500 hover:border-blue-500 shrink-0">
               <app-vet-icon name="flecha-izq" class="text-sm" />
             </button>
@@ -203,7 +203,7 @@
                       <td class="px-5 py-2 text-right">
                         <div class="flex items-center justify-end gap-1.5">
                           @if (m.controlPendienteNombre && m.apoderadoTelefono) {
-                            <button type="button"
+                            <button aria-label="Enviar recordatorio WhatsApp" type="button"
                               (click)="abrirWhatsAppMascota(m)"
                               pTooltip="Enviar recordatorio WhatsApp"
                               class="inline-flex items-center gap-1.5 rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-bold text-green-700 transition-colors hover:bg-green-100">
@@ -292,8 +292,8 @@
                         @if (control.estado !== 'CANCELADO') {
                           <div class="mt-2 flex w-full gap-2 md:mt-0 md:w-auto">
                             <button type="button" (click)="prepararAplicacion(control)" class="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-blue-500 px-3 text-xs font-bold text-white transition-colors hover:bg-blue-600 md:flex-none md:px-4"><app-vet-icon name="check-circulo" /> Aplicar ahora</button>
-                            <button type="button" (click)="iniciarReprogramacion(control)" pTooltip="Reprogramar" class="grid size-10 place-items-center rounded-xl border border-slate-200 text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700"><app-vet-icon name="calendario" /></button>
-                            <button type="button" (click)="solicitarCancelarControl(control)" pTooltip="Cancelar control" class="grid size-10 place-items-center rounded-xl border border-slate-200 text-slate-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"><app-vet-icon name="cerrar" /></button>
+                            <button aria-label="Reprogramar" type="button" (click)="iniciarReprogramacion(control)" pTooltip="Reprogramar" class="grid size-10 place-items-center rounded-xl border border-slate-200 text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700"><app-vet-icon name="calendario" /></button>
+                            <button aria-label="Cancelar control" type="button" (click)="solicitarCancelarControl(control)" pTooltip="Cancelar control" class="grid size-10 place-items-center rounded-xl border border-slate-200 text-slate-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"><app-vet-icon name="cerrar" /></button>
                           </div>
                         }
                       </div>
@@ -340,11 +340,11 @@
                       </td>
                       <td class="px-5 py-2 text-right">
                         <div class="flex items-center justify-end gap-1">
-                          <button type="button" (click)="editarAplicacion(aplicacion)" pTooltip="Editar"
+                          <button aria-label="Editar" type="button" (click)="editarAplicacion(aplicacion)" pTooltip="Editar"
                             class="grid size-8 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-500">
                             <app-vet-icon name="lapiz" class="text-xs" />
                           </button>
-                          <button type="button" (click)="confirmarToggleEstado(aplicacion)" [pTooltip]="aplicacion.activo === false ? 'Activar' : 'Desactivar'"
+                          <button [attr.aria-label]="aplicacion.activo === false ? 'Activar' : 'Desactivar'" type="button" (click)="confirmarToggleEstado(aplicacion)" [pTooltip]="aplicacion.activo === false ? 'Activar' : 'Desactivar'"
                             class="grid size-8 place-items-center rounded-lg transition-colors"
                             [ngClass]="aplicacion.activo === false ? 'text-slate-400 hover:bg-green-50 hover:text-green-600' : 'text-slate-400 hover:bg-red-50 hover:text-red-600'">
                             <i class="text-xs" [ngClass]="aplicacion.activo === false ? 'pi pi-check-circle' : 'pi pi-times-circle'"></i>
@@ -368,7 +368,7 @@
           </header>
           <div class="space-y-4 p-4">
             @if (controlActivo()) {
-              <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5"><div><small class="block text-[9px] font-bold uppercase text-slate-500">Control seleccionado</small><strong class="text-xs text-slate-800">{{ controlActivo()!.nombreControl }}</strong></div><button (click)="controlActivo.set(null)" class="text-slate-400 hover:text-slate-600"><app-vet-icon name="cerrar" /></button></div>
+              <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5"><div><small class="block text-[9px] font-bold uppercase text-slate-500">Control seleccionado</small><strong class="text-xs text-slate-800">{{ controlActivo()!.nombreControl }}</strong></div><button aria-label="Cerrar" (click)="controlActivo.set(null)" class="text-slate-400 hover:text-slate-600"><app-vet-icon name="cerrar" /></button></div>
             }
             <label class="block"><span class="mb-1.5 block text-xs font-bold text-slate-700">{{ modo() === 'VACUNACION' ? 'Vacuna' : 'Desparasitante' }} *</span>
             @if (modo() === 'VACUNACION') {

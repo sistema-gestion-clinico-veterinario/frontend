@@ -2,7 +2,7 @@
 
   <div class="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
     <div class="flex min-w-0 items-center gap-3">
-      <button (click)="volver()"
+      <button aria-label="Volver" (click)="volver()"
         class="w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 hover:text-blue-500 hover:border-blue-500 shrink-0">
         <app-vet-icon name="flecha-izq" class="text-sm" />
       </button>
@@ -714,7 +714,7 @@
               </div>
             </div>
             <div class="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-2">
-              <button (click)="calendarioMesAnterior()"
+              <button aria-label="Anterior" (click)="calendarioMesAnterior()"
                 class="grid size-7 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-500 hover:border-blue-500 hover:text-blue-500">
                 <app-vet-icon name="chevron-izq" class="text-[10px]" />
               </button>
@@ -723,7 +723,7 @@
                   class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-extrabold text-slate-700 outline-none focus:border-blue-500" />
                 <button type="button" (click)="irAHoy()" class="text-[10px] font-bold text-blue-500 hover:underline">Ir a hoy</button>
               </div>
-              <button (click)="calendarioMesSiguiente()"
+              <button aria-label="Siguiente" (click)="calendarioMesSiguiente()"
                 class="grid size-7 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-500 hover:border-blue-500 hover:text-blue-500">
                 <app-vet-icon name="chevron-der" class="text-[10px]" />
               </button>

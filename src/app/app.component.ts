@@ -12,6 +12,7 @@ import { environment } from '../environments/environment';
 import { SOFTVET_FAVICON_URL, SOFTVET_NAME } from './core/constants/branding.constants';
 import { AhorroEnergiaService } from './core/services/ahorro-energia.service';
 import { BrandThemeService } from './core/services/brand-theme.service';
+import { EtiquetasAccesiblesService } from './core/services/etiquetas-accesibles.service';
 import { SessionService } from './core/services/session.service';
 import { ThemeService } from './core/services/theme.service';
 
@@ -29,10 +30,12 @@ export class AppComponent {
   private readonly sessionService = inject(SessionService);
   private readonly themeService = inject(ThemeService);
   private readonly ahorro = inject(AhorroEnergiaService);
+  private readonly etiquetas = inject(EtiquetasAccesiblesService);
   private readonly defaultFavicon = SOFTVET_FAVICON_URL;
 
   constructor() {
     this.sessionService.listenForCrossTabEvents();
+    this.etiquetas.iniciar();
 
     effect(() => {
       const empresa = this.authStore.selectedEnterprise();

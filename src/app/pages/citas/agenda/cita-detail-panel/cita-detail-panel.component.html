@@ -16,7 +16,7 @@
           [class]="statusClass()">{{ statusLabel() }}</span>
       </div>
     </div>
-    <button (click)="closed.emit()"
+    <button aria-label="Cerrar" (click)="closed.emit()"
       class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
       <app-vet-icon name="cerrar" class="text-sm" />
     </button>

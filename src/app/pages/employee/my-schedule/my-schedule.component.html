@@ -48,7 +48,7 @@
       <div class="flex flex-col w-full sm:w-56 md:w-64">
         <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Período</label>
         <div class="flex items-center bg-slate-50 rounded-lg border border-slate-200 h-9 overflow-hidden">
-          <button (click)="prev()" class="px-2 h-full text-slate-500 hover:bg-white hover:text-blue-500 flex-shrink-0 transition-colors">
+          <button aria-label="Anterior" (click)="prev()" class="px-2 h-full text-slate-500 hover:bg-white hover:text-blue-500 flex-shrink-0 transition-colors">
             <app-vet-icon name="chevron-izq" class="text-[10px]" />
           </button>
           @if (viewMode === 'month') {
@@ -66,7 +66,7 @@
               {{ currentDate.getDate() }} {{ monthNames[currentDate.getMonth()] }}
             </span>
           }
-          <button (click)="next()" class="px-2 h-full text-slate-500 hover:bg-white hover:text-blue-500 flex-shrink-0 transition-colors">
+          <button aria-label="Siguiente" (click)="next()" class="px-2 h-full text-slate-500 hover:bg-white hover:text-blue-500 flex-shrink-0 transition-colors">
             <app-vet-icon name="chevron-der" class="text-[10px]" />
           </button>
         </div>

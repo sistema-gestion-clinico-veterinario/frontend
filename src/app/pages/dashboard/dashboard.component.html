@@ -193,18 +193,18 @@
         }
         <!-- Citas Hoy (destacada) -->
         @if (canViewCitas()) {
-          <div class="patron-huellas patron-huellas-claro bg-blue-500 rounded-2xl p-4 sm:p-5 flex items-center gap-4 sm:gap-4">
+          <div class="patron-huellas patron-huellas-claro bg-blue-600 rounded-2xl p-4 sm:p-5 flex items-center gap-4 sm:gap-4">
             <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
               <app-vet-icon name="calendario" class="text-xl text-white" />
             </div>
             <div class="min-w-0">
-              <p class="text-[10px] sm:text-[10px] font-extrabold text-blue-200 uppercase tracking-widest leading-none mb-1 sm:mb-1">
+              <p class="text-[10px] sm:text-[10px] font-extrabold text-blue-50 uppercase tracking-widest leading-none mb-1 sm:mb-1">
                 Citas Hoy
               </p>
               <p class="text-2xl sm:text-2xl font-black text-white leading-none">
                 {{ stats()?.totalCitasHoy ?? '—' }}
               </p>
-              <p class="text-[11px] sm:text-[11px] text-blue-200 font-medium mt-1 sm:mt-1">programadas {{ scopeDescription }}</p>
+              <p class="text-[11px] sm:text-[11px] text-blue-50 font-medium mt-1 sm:mt-1">programadas {{ scopeDescription }}</p>
             </div>
           </div>
         }
@@ -250,13 +250,13 @@
               <app-vet-icon name="clinica" class="text-xl text-white" />
             </div>
             <div class="min-w-0">
-              <p class="text-[10px] sm:text-[10px] font-extrabold text-slate-500 uppercase tracking-widest leading-none mb-1 sm:mb-1">
+              <p class="text-[10px] sm:text-[10px] font-extrabold text-slate-300 uppercase tracking-widest leading-none mb-1 sm:mb-1">
                 Empresas
               </p>
               <p class="text-2xl sm:text-2xl font-black text-white leading-none">
                 {{ stats()?.totalEmpresas ?? '—' }}
               </p>
-              <p class="text-[11px] sm:text-[11px] text-slate-500 font-medium mt-1 sm:mt-1">registradas</p>
+              <p class="text-[11px] sm:text-[11px] text-slate-300 font-medium mt-1 sm:mt-1">registradas</p>
             </div>
           </div>
         }

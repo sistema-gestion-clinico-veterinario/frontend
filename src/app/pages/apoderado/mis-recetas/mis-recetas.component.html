@@ -89,7 +89,7 @@
                   <p class="text-[13px] text-slate-600 font-medium">{{ receta.veterinarioNombre || '-' }}</p>
                   <p class="text-[12px] text-slate-500 font-medium">{{ formatFecha(receta.fechaCreacion || receta.fechaInicio) }}</p>
                   <div class="flex md:justify-end">
-                    <button type="button"
+                    <button type="button" aria-label="Ver receta"
                       class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-200 bg-white text-slate-400 hover:border-blue-500/40 hover:text-blue-500 hover:bg-blue-50 transition-all">
                       <app-vet-icon name="ojo" class="text-sm" />
                     </button>
