@@ -2,7 +2,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../models/response/api-response';
-import { EstadoSolicitudDerecho, SolicitudDerechoDatos, TipoDerechoDatos } from '../../models/privacy/derechos-datos.model';
+import {
+  EstadoSolicitudDerecho,
+  ResumenPlazosDerechos,
+  SolicitudDerechoDatos,
+  TipoDerechoDatos
+} from '../../models/privacy/derechos-datos.model';
 
 @Injectable({ providedIn: 'root' })
 export class DerechosDatosService {
@@ -18,6 +23,7 @@ export class DerechosDatosService {
     const params = estado ? new HttpParams().set('estado', estado) : undefined;
     return this.http.get<ApiResponse<SolicitudDerechoDatos[]>>(this.admin, { params });
   }
+  plazos() { return this.http.get<ApiResponse<ResumenPlazosDerechos>>(`${this.admin}/plazos`); }
   actualizar(id: number, estado: EstadoSolicitudDerecho, respuesta: string | null, motivoRechazo: string | null) {
     return this.http.put<ApiResponse<SolicitudDerechoDatos>>(`${this.admin}/${id}`, { estado, respuesta, motivoRechazo });
   }

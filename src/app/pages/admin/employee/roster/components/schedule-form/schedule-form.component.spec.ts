@@ -28,6 +28,44 @@ describe('ScheduleFormComponent', () => {
     fixture.detectChanges();
   });
 
+  describe('asignación sin días seleccionados', () => {
+    function asignarSinDias(operatingHours: unknown[]) {
+      const empleado = TestBed.inject(EmpleadoService);
+      const asignar = spyOn(empleado, 'assignBulkSchedule').and.returnValue(of({ success: true, message: '', data: undefined }));
+      const confirmacion = TestBed.inject(ConfirmationService);
+      spyOn(confirmacion, 'confirm').and.callFake((opciones: { accept?: () => void }) => {
+        opciones.accept?.();
+        return confirmacion;
+      });
+      component.employeeId = 7;
+      component.companyInfo.set({ operatingHours } as never);
+      component.scheduleForm.patchValue({
+        fechaInicio: '2026-12-08', fechaFin: '2026-12-12', horaInicio: '08:00', horaFin: '16:00',
+        dias: [], editMode: 'single'
+      });
+      component.selectedStartDate.set('2026-12-08');
+      component.selectedEndDate.set('2026-12-12');
+      component.onSave();
+      return asignar;
+    }
+
+    it('envía un turno con día de semana por cada día del rango, nunca uno sin día ni fecha', () => {
+      const asignar = asignarSinDias([]);
+
+      const pedido = asignar.calls.mostRecent().args[1] as { shifts: { diaSemana: string | null }[] };
+      expect(pedido.shifts.map(t => t.diaSemana))
+        .toEqual(['MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO']);
+    });
+
+    it('omite los días en que la clínica está cerrada', () => {
+      const asignar = asignarSinDias([{ diaSemana: 'SABADO', isOpen: false }]);
+
+      const pedido = asignar.calls.mostRecent().args[1] as { shifts: { diaSemana: string | null }[] };
+      expect(pedido.shifts.map(t => t.diaSemana)).not.toContain('SABADO');
+      expect(pedido.shifts.length).toBe(4);
+    });
+  });
+
   describe('availableDays', () => {
     it('returns all 7 days when no start or end date is set', () => {
       component.selectedStartDate.set('');

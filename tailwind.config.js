@@ -20,6 +20,26 @@ module.exports = {
           950: 'rgb(var(--brand-950) / <alpha-value>)',
         },
       },
+      textColor: {
+        slate: {
+          400: '#5f6f86',
+          500: '#516074',
+        },
+        rose: {
+          500: '#e11d48',
+        },
+        red: {
+          500: '#c81e1e',
+        },
+        cyan: {
+          600: '#0e7490',
+        },
+      },
+      placeholderColor: {
+        slate: {
+          400: '#5f6f86',
+        },
+      },
       fontSize: {
         base: ['15px', '1.5'],
       },

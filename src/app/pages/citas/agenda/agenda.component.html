@@ -198,7 +198,7 @@
       @if (vistaActual() !== 'lista') {
         <div
           class="bg-white border border-slate-200 rounded-xl px-3 sm:px-4 py-3 flex items-center justify-between gap-2 sm:gap-3">
-          <button (click)="navegarCalendario(-1)"
+          <button aria-label="Anterior" (click)="navegarCalendario(-1)"
             class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-blue-500 transition-all">
             <app-vet-icon name="chevron-izq" class="text-sm" />
           </button>
@@ -222,12 +222,12 @@
                   <div class="w-64">
                     <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Seleccionar mes</p>
                     <div class="flex items-center justify-between mb-2">
-                      <button type="button" (click)="pickerYearPrev()"
+                      <button aria-label="Anterior" type="button" (click)="pickerYearPrev()"
                         class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 hover:text-blue-500 transition-colors">
                         <app-vet-icon name="chevron-izq" class="text-xs" />
                       </button>
                       <span class="text-sm font-extrabold text-slate-800">{{ pickerYear() }}</span>
-                      <button type="button" (click)="pickerYearNext()"
+                      <button aria-label="Siguiente" type="button" (click)="pickerYearNext()"
                         class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 hover:text-blue-500 transition-colors">
                         <app-vet-icon name="chevron-der" class="text-xs" />
                       </button>
@@ -263,7 +263,7 @@
               </div>
             }
           </div>
-          <button (click)="navegarCalendario(1)"
+          <button aria-label="Siguiente" (click)="navegarCalendario(1)"
             class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-blue-500 transition-all">
             <app-vet-icon name="chevron-der" class="text-sm" />
           </button>
@@ -436,7 +436,7 @@
                           </span>
                           <div class="shrink-0" (click)="$event.stopPropagation()">
                             <p-menu #citaMenuMobile [model]="citaActionItems(cita)" [popup]="true" appendTo="body"></p-menu>
-                            <button type="button" (click)="citaMenuMobile.toggle($event)" pTooltip="Acciones" tooltipPosition="top"
+                            <button aria-label="Acciones" type="button" (click)="citaMenuMobile.toggle($event)" pTooltip="Acciones" tooltipPosition="top"
                               class="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 transition-all hover:bg-blue-50 hover:text-blue-500 active:scale-95">
                               <app-vet-icon name="puntos" class="text-base" />
                             </button>
@@ -492,7 +492,7 @@
                         </span>
                         <div class="shrink-0" (click)="$event.stopPropagation()">
                           <p-menu #citaMenu [model]="citaActionItems(cita)" [popup]="true" appendTo="body"></p-menu>
-                          <button type="button" (click)="citaMenu.toggle($event)" pTooltip="Acciones" tooltipPosition="top"
+                          <button aria-label="Acciones" type="button" (click)="citaMenu.toggle($event)" pTooltip="Acciones" tooltipPosition="top"
                             class="inline-flex size-9 items-center justify-center rounded-lg text-slate-500 transition-all hover:bg-blue-50 hover:text-blue-500 active:scale-95">
                             <app-vet-icon name="puntos" class="text-base" />
                           </button>

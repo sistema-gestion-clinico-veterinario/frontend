@@ -17,4 +17,25 @@ export interface SolicitudDerechoDatos {
   resueltaAt: string | null;
   titular: string | null;
   correoTitular: string | null;
+  diasHabilesRestantes: number | null;
+  proximaAVencer: boolean;
+}
+
+export interface PlazosDerechos {
+  abiertas: number;
+  proximasAVencer: number;
+  vencidas: number;
+  resueltas: number;
+  resueltasEnPlazo: number;
+  porcentajeEnPlazo: number | null;
+  cumpleMeta: boolean | null;
+}
+
+export interface ResumenPlazosDerechos {
+  acceso: PlazosDerechos;
+  cancelacion: PlazosDerechos;
+  total: PlazosDerechos;
+  metaPorcentaje: number;
+  diasHabilesParaAlertar: number;
+  medidoDesde: string;
 }

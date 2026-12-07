@@ -19,7 +19,7 @@ describe('DerechosDatosComponent', () => {
     id: 7, tipo: 'ACCESO', estado: 'EN_REVISION', descripcion: 'Quiero conocer mis datos', datoRectificar: null,
     identidadVerificada: true, metodoVerificacion: 'SESION', creadaAt: '2026-10-01T10:00:00', fechaLimite: '2026-10-21',
     vencida: false, respuesta: null, motivoRechazo: null, resueltaAt: null, titular: 'Ana Torres', correoTitular: 'ana@clinica.test',
-    ...parcial
+    diasHabilesRestantes: 7, proximaAVencer: false, ...parcial
   });
 
   function crear(lista: SolicitudDerechoDatos[] = []): void {

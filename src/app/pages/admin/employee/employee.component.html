@@ -344,7 +344,7 @@
         <h2 class="text-lg font-bold text-slate-800">
           {{ isEdit() ? 'Modificar Registro de Personal' : 'Registro de Nuevo Empleado' }}
         </h2>
-        <button (click)="displayModal.set(false)" class="text-slate-400 hover:text-slate-600 transition-colors p-2">
+        <button aria-label="Cerrar" (click)="displayModal.set(false)" class="text-slate-400 hover:text-slate-600 transition-colors p-2">
           <app-vet-icon name="cerrar" />
         </button>
       </div>

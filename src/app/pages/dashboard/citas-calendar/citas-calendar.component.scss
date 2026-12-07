@@ -26,7 +26,11 @@
 .calendar-nav-button:focus-visible {
   color: rgb(var(--brand-500));
   background: #f8fafc;
-  outline: none;
+}
+
+.calendar-nav-button:focus-visible {
+  outline: 2px solid rgb(var(--brand-500));
+  outline-offset: -2px;
 }
 
 .calendar-nav-button .pi {
@@ -47,7 +51,11 @@
 .calendar-month-title:hover,
 .calendar-month-title:focus-visible {
   color: rgb(var(--brand-500));
-  outline: none;
+}
+
+.calendar-month-title:focus-visible {
+  outline: 2px solid rgb(var(--brand-500));
+  outline-offset: -2px;
 }
 
 :host ::ng-deep .dashboard-calendar-shell {
@@ -106,7 +114,7 @@
   }
 
   .fc-day-today .fc-daygrid-day-number {
-    background: #2f80c8;
+    background: #1f6fb5;
     color: #fff;
     font-weight: 700;
   }
@@ -116,7 +124,7 @@
   }
 
   .fc-daygrid-day.fc-day-other .fc-daygrid-day-number {
-    color: #94a3b8;
+    color: #64748b;
   }
 
   .fc-daygrid-day-events {

@@ -16,7 +16,7 @@ describe('SolicitudesCancelacionComponent', () => {
     id, estado: 'PENDIENTE', canal: 'TITULAR', identidadVerificada: true, metodoVerificacion: 'Contraseña y código',
     motivoTitular: null, creadaAt: '2026-10-11T10:00:00', fechaLimite: '2026-10-23', vencida: false, resueltaAt: null,
     motivoResolucion: null, titularNombre: `Titular ${id}`, titularCorreo: `t${id}@correo.test`, titularDocumento: `4500000${id}`,
-    puedeEjecutarse: true, impedimento: null, ...parcial
+    puedeEjecutarse: true, impedimento: null, diasHabilesRestantes: 8, proximaAVencer: false, ...parcial
   });
   const respuesta = <T>(data: T) => of({ success: true, message: 'ok', data });
   const html = () => fixture.nativeElement as HTMLElement;
@@ -72,6 +72,13 @@ describe('SolicitudesCancelacionComponent', () => {
 
     expect(texto()).toContain('1 con el plazo vencido');
     expect(texto()).toContain('Plazo vencido');
+  });
+
+  it('avisa de las solicitudes próximas a vencer con los días hábiles que faltan', async () => {
+    await crear([solicitud(1, { proximaAVencer: true, diasHabilesRestantes: 2 }), solicitud(2)]);
+
+    expect(texto()).toContain('1 próximas a vencer');
+    expect(texto()).toContain('faltan 2 días hábiles');
   });
 
   it('si hay un impedimento lo explica y no deja ejecutar', async () => {

@@ -4,7 +4,7 @@ import { MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
 import { DerechosAdminComponent } from './derechos-admin.component';
 import { DerechosDatosService } from '../../../../core/services/derechos-datos.service';
-import { SolicitudDerechoDatos } from '../../../../models/privacy/derechos-datos.model';
+import { ResumenPlazosDerechos, SolicitudDerechoDatos } from '../../../../models/privacy/derechos-datos.model';
 
 describe('DerechosAdminComponent', () => {
   let fixture: ComponentFixture<DerechosAdminComponent>;
@@ -19,12 +19,21 @@ describe('DerechosAdminComponent', () => {
     id: 1, tipo: 'ACCESO', estado: 'RECIBIDA', descripcion: 'Quiero conocer mis datos', datoRectificar: null,
     identidadVerificada: true, metodoVerificacion: 'SESION', creadaAt: '2026-10-01T10:00:00', fechaLimite: '2026-10-21',
     vencida: false, respuesta: null, motivoRechazo: null, resueltaAt: null, titular: 'Ana Torres', correoTitular: 'ana@clinica.test',
-    ...parcial
+    diasHabilesRestantes: 7, proximaAVencer: false, ...parcial
   });
 
-  function crear(lista: SolicitudDerechoDatos[] = [solicitud()]): void {
-    servicio = jasmine.createSpyObj<DerechosDatosService>('DerechosDatosService', ['listar', 'actualizar']);
+  const plazos = (parcial: Partial<ResumenPlazosDerechos['acceso']> = {}) => ({
+    abiertas: 3, proximasAVencer: 1, vencidas: 1, resueltas: 10, resueltasEnPlazo: 9, porcentajeEnPlazo: 90, cumpleMeta: false,
+    ...parcial
+  });
+  const resumen = (acceso = plazos()): ResumenPlazosDerechos => ({
+    acceso, cancelacion: plazos(), total: acceso, metaPorcentaje: 95, diasHabilesParaAlertar: 3, medidoDesde: '2025-12-01'
+  });
+
+  function crear(lista: SolicitudDerechoDatos[] = [solicitud()], resumenDePlazos: ResumenPlazosDerechos = resumen()): void {
+    servicio = jasmine.createSpyObj<DerechosDatosService>('DerechosDatosService', ['listar', 'actualizar', 'plazos']);
     servicio.listar.and.returnValue(respuesta(lista));
+    servicio.plazos.and.returnValue(respuesta(resumenDePlazos));
     servicio.actualizar.and.returnValue(respuesta(solicitud({ estado: 'ATENDIDA' })));
 
     TestBed.configureTestingModule({
@@ -70,6 +79,50 @@ describe('DerechosAdminComponent', () => {
 
     expect(html().querySelectorAll('article')[0].textContent).toContain('Vencida');
     expect(html().querySelectorAll('article')[1].textContent).not.toContain('Vencida');
+  });
+
+  it('muestra el resumen de plazos y si se cumple la meta del 95 %', () => {
+    crear();
+
+    expect(texto()).toContain('Cumplimiento de plazos');
+    expect(texto()).toContain('Próximas a vencer (3 días hábiles)');
+    expect(texto()).toContain('meta 95 %');
+    expect(texto()).toContain('90 % no cumple');
+  });
+
+  it('indica cuando aún no hay solicitudes resueltas que medir', () => {
+    crear([solicitud()], resumen(plazos({ resueltas: 0, resueltasEnPlazo: 0, porcentajeEnPlazo: null, cumpleMeta: null })));
+
+    expect(texto()).toContain('Sin solicitudes resueltas');
+  });
+
+  it('si el resumen falla, la lista de solicitudes sigue disponible', () => {
+    crear();
+    servicio.plazos.and.returnValue(throwError(() => ({ error: { message: 'x' } })));
+
+    component.cargar();
+    fixture.detectChanges();
+
+    expect(texto()).not.toContain('Cumplimiento de plazos');
+    expect(texto()).toContain('Acceso · Ana Torres');
+  });
+
+  it('marca las próximas a vencer con los días hábiles restantes', () => {
+    crear([solicitud({ proximaAVencer: true, diasHabilesRestantes: 2 }), solicitud({ id: 2, proximaAVencer: true, diasHabilesRestantes: 0 })]);
+
+    expect(texto()).toContain('Vence en 2 días hábiles');
+    expect(texto()).toContain('Vence hoy');
+  });
+
+  it('ordena primero las vencidas, luego las próximas, luego el resto y al final las resueltas', () => {
+    crear([
+      solicitud({ id: 1, titular: 'Resuelta', estado: 'ATENDIDA', fechaLimite: '2026-01-01' }),
+      solicitud({ id: 2, titular: 'Normal', fechaLimite: '2026-11-30' }),
+      solicitud({ id: 3, titular: 'Proxima', proximaAVencer: true, fechaLimite: '2026-12-09' }),
+      solicitud({ id: 4, titular: 'Vencida', vencida: true, fechaLimite: '2026-12-01' })
+    ]);
+
+    expect(component.solicitudes().map(s => s.titular)).toEqual(['Vencida', 'Proxima', 'Normal', 'Resuelta']);
   });
 
   it('una solicitud recibida empieza en revisión y las resueltas no se pueden modificar', () => {

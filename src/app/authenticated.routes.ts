@@ -85,6 +85,11 @@ export const AUTHENTICATED_ROUTES: Routes = [
         loadComponent: () => import('./pages/admin/privacidad/derechos/derechos-admin.component').then((m) => m.DerechosAdminComponent)
       },
       {
+        path: 'admin/privacidad/descargas',
+        data: { ventana: 'VISTA_COMPANY', permiso: 'leer', purposes: ['COMPANY_ADMIN'] },
+        loadComponent: () => import('./pages/admin/privacidad/descargas/descargas-masivas.component').then((m) => m.DescargasMasivasComponent)
+      },
+      {
         path: 'admin/privacidad/configuracion',
         data: { ventana: 'VISTA_COMPANY', permiso: 'leer', purposes: ['COMPANY_ADMIN'] },
         loadComponent: () => import('./pages/admin/privacidad/configuracion/cumplimiento-clinica.component').then((m) => m.CumplimientoClinicaComponent)

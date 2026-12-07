@@ -37,8 +37,12 @@
           }
         </button>
       }
-      @if (vencidas() > 0) {
-        <span class="ml-auto self-center text-xs font-bold text-slate-700">{{ vencidas() }} con el plazo vencido</span>
+      @if (vencidas() > 0 || proximas() > 0) {
+        <span class="ml-auto self-center text-xs font-bold text-slate-700">
+          @if (vencidas() > 0) { {{ vencidas() }} con el plazo vencido }
+          @if (vencidas() > 0 && proximas() > 0) { · }
+          @if (proximas() > 0) { {{ proximas() }} próximas a vencer }
+        </span>
       }
     </nav>
 
@@ -80,6 +84,11 @@
                 <dd>
                   @if (solicitud.estado === 'PENDIENTE') {
                     {{ solicitud.fechaLimite | date: 'dd/MM/yyyy' }}
+                    @if (solicitud.vencida) {
+                      <span class="font-bold text-rose-700"> · vencida</span>
+                    } @else if (solicitud.proximaAVencer) {
+                      <span class="font-bold text-slate-800"> · {{ solicitud.diasHabilesRestantes === 0 ? 'vence hoy' : 'faltan ' + solicitud.diasHabilesRestantes + (solicitud.diasHabilesRestantes === 1 ? ' día hábil' : ' días hábiles') }}</span>
+                    }
                   } @else {
                     {{ solicitud.resueltaAt | date: 'dd/MM/yyyy HH:mm' }}
                   }

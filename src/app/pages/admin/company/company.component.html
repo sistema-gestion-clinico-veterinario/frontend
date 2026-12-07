@@ -136,21 +136,21 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-4 sm:px-6 py-2 border-t border-slate-100">
           <p class="text-xs text-slate-400">Mostrando {{ companies.length }} de {{ totalRecords }} empresas</p>
           <div class="flex items-center gap-1">
-            <button
+            <button aria-label="Primera página"
               class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 text-xs transition-colors">
               <app-vet-icon name="doble-izq" />
             </button>
-            <button
+            <button aria-label="Anterior"
               class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 text-xs transition-colors">
               <app-vet-icon name="chevron-izq" />
             </button>
             <button
             class="w-7 h-7 flex items-center justify-center rounded-lg bg-blue-500 text-white text-xs font-medium">1</button>
-            <button
+            <button aria-label="Siguiente"
               class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 text-xs transition-colors">
               <app-vet-icon name="chevron-der" />
             </button>
-            <button
+            <button aria-label="Última página"
               class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 text-xs transition-colors">
               <app-vet-icon name="doble-der" />
             </button>

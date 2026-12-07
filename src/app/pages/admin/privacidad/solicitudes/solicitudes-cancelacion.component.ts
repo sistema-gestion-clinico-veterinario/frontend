@@ -52,6 +52,7 @@ export class SolicitudesCancelacionComponent implements OnInit {
     }
   });
   readonly vencidas = computed(() => this.pendientes().filter(s => s.vencida).length);
+  readonly proximas = computed(() => this.pendientes().filter(s => !s.vencida && s.proximaAVencer).length);
   readonly rechazoValido = computed(() => this.motivoRechazo().trim().length >= 10);
   readonly registroValido = computed(() =>
     this.clienteElegido() !== null && this.metodoVerificacion().trim().length >= 5);
