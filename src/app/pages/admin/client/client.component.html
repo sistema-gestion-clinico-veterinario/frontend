@@ -533,7 +533,7 @@
                       <span [class]="statusChipClass(client)" class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                         <span [class]="statusDotClass(client)" class="h-1.5 w-1.5 rounded-full"></span>{{ statusLabel(client) }}
                       </span>
-                      @if (client.cuentaPendiente) { <span class="text-[10px] font-semibold text-amber-600">Acceso pendiente</span> }
+                      @if (client.cuentaPendiente) { <span class="text-[10px] font-semibold text-amber-700">Acceso pendiente</span> }
                       <span class="text-[10px] font-semibold normal-case tracking-normal" [class]="portalAccessClass(client)">
                         {{ portalAccessLabel(client) }}
                       </span>

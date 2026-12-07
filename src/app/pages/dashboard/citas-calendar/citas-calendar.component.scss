@@ -123,6 +123,10 @@
     background: #f1f5f9;
   }
 
+  .fc-daygrid-day.fc-day-other .fc-daygrid-day-top {
+    opacity: 1;
+  }
+
   .fc-daygrid-day.fc-day-other .fc-daygrid-day-number {
     color: #64748b;
   }

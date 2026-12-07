@@ -165,7 +165,7 @@
               <button
                 type="button"
                 (click)="showPassword = !showPassword"
-                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-blue-500"
+                class="absolute right-[11px] top-1/2 -translate-y-1/2 p-[3px] text-slate-400 transition hover:text-blue-500"
                 [title]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
                 >
                 @if (!showPassword) {
@@ -197,7 +197,7 @@
           <button
             type="submit"
             [disabled]="isSubmitting"
-            [style.background]="colorPrimario"
+            style="background: var(--brand-primary)"
             class="flex h-12 w-full items-center justify-center gap-2 rounded-lg text-sm font-bold text-white transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
             {{ isSubmitting ? 'Verificando...' : 'Ingresar' }}
@@ -211,7 +211,7 @@
             class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl" (click)="$event.stopPropagation()">
             <h2 id="login-notice-title" class="text-base font-bold text-slate-900">{{ noticeTitle }}</h2>
             <p class="mt-2 text-sm leading-6 text-slate-600">{{ authNotice }}</p>
-            <button type="button" autofocus (click)="closeNotice()" [style.background]="colorPrimario"
+            <button type="button" autofocus (click)="closeNotice()" style="background: var(--brand-primary)"
               class="mt-6 flex h-11 w-full items-center justify-center rounded-lg text-sm font-bold text-white transition active:scale-[0.99]">
               Continuar
             </button>
@@ -230,7 +230,7 @@
             @if (fechaLimiteDeReactivacion) {
               <p class="mt-2 text-xs leading-5 text-slate-500">Puedes hacerlo hasta el {{ fechaLimiteDeReactivacion }}.</p>
             }
-            <button type="button" autofocus (click)="reactivar()" [disabled]="reactivando" [style.background]="colorPrimario"
+            <button type="button" autofocus (click)="reactivar()" [disabled]="reactivando" style="background: var(--brand-primary)"
               class="mt-6 flex h-11 w-full items-center justify-center rounded-lg text-sm font-bold text-white transition active:scale-[0.99] disabled:opacity-60">
               {{ reactivando ? 'Reactivando...' : 'Reactivar mi cuenta' }}
             </button>
