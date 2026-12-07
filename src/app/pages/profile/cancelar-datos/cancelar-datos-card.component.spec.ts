@@ -18,7 +18,7 @@ describe('CancelarDatosCardComponent', () => {
     id: 1, estado: 'PENDIENTE', canal: 'TITULAR', identidadVerificada: true, metodoVerificacion: 'Contraseña y código',
     motivoTitular: null, creadaAt: '2026-10-11T10:00:00', fechaLimite: '2026-10-23', vencida: false, resueltaAt: null,
     motivoResolucion: null, titularNombre: null, titularCorreo: null, titularDocumento: null, puedeEjecutarse: false,
-    impedimento: null, ...parcial
+    impedimento: null, diasHabilesRestantes: 8, proximaAVencer: false, ...parcial
   });
   const estado = (parcial: Partial<CancelacionDatosElegibilidad> = {}): CancelacionDatosElegibilidad =>
     ({ puedeSolicitar: true, motivoBloqueo: null, requierePassword: true, solicitudVigente: null, ...parcial });
