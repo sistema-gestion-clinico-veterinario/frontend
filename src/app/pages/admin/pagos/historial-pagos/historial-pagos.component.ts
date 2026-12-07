@@ -11,12 +11,14 @@ import { PagoService } from '../../../../core/services/pago.service';
 import { PagoListResponse } from '../../../../models/response/pago-response';
 import { AuthStore } from '../../../../store/auth.store';
 import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
+import { OperacionComprobanteComponent } from '../../../../shared/components/operacion-comprobante/operacion-comprobante.component';
+import { HistorialVentasComponent } from '../historial-ventas/historial-ventas.component';
 
 @Component({
   selector: 'app-historial-pagos',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [VetIconComponent, CommonModule, FormsModule, TableModule, ToastModule, PaginatorModule, SkeletonModule],
+  imports: [VetIconComponent, OperacionComprobanteComponent, HistorialVentasComponent, CommonModule, FormsModule, TableModule, ToastModule, PaginatorModule, SkeletonModule],
   providers: [MessageService],
   templateUrl: './historial-pagos.component.html',
   styleUrl: './historial-pagos.component.scss'
@@ -34,6 +36,9 @@ export class HistorialPagosComponent implements OnInit {
   // Panel derecho
   selectedPago   = signal<PagoListResponse | null>(null);
   showPanel      = signal<boolean>(false);
+
+  pestana        = signal<'CITAS' | 'PRODUCTOS'>('CITAS');
+  comprobantePagoId = signal<number | null>(null);
 
   filtroEstado   = signal<string>('');
   filtroMetodo   = signal<string>('');
@@ -77,6 +82,20 @@ export class HistorialPagosComponent implements OnInit {
   verDetalle(pago: PagoListResponse) {
     this.selectedPago.set(pago);
     this.showPanel.set(true);
+  }
+
+  abrirComprobante(pago: PagoListResponse, evento?: Event) {
+    evento?.stopPropagation();
+    this.comprobantePagoId.set(pago.id);
+  }
+
+  comprobantePendiente(pago: PagoListResponse): boolean {
+    return pago.receiptStatus === 'PENDING';
+  }
+
+  cerrarComprobante() {
+    this.comprobantePagoId.set(null);
+    this.cargar();
   }
 
   cerrarPanel() {

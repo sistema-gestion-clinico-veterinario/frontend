@@ -27,6 +27,7 @@ export interface PagoListResponse {
   cambio: number | null;
   fechaPago: string;
   estado: string;
+  receiptStatus?: 'NOT_TRACKED' | 'PENDING' | 'GENERATED' | null;
   mascotaNombre: string | null;
   servicioNombre: string | null;
   veterinarioNombre: string | null;

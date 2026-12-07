@@ -377,4 +377,29 @@ describe('ClientComponent', () => {
       expect(component.displayDetailModal()).toBeTrue();
     });
   });
+
+  describe('fecha de nacimiento al editar', () => {
+    it('un cliente antiguo llega sin fecha y el formulario la exige antes de guardar', () => {
+      spyOn((component as any).apoderadoService, 'getById').and.returnValue(of({ success: true, data: { id: 5, nombre: 'Luis', apellido: 'Rojas', fechaNacimiento: null } } as any));
+      spyOn(component, 'loadClientRoles');
+
+      component.editClient({ id: 5 } as any);
+
+      const control = component.clientForm.get('fechaNacimiento')!;
+      expect(control.errors?.['required']).toBeTrue();
+      expect(component.fechaNacimientoErrorMsg).toContain('obligatoria');
+    });
+
+    it('rechaza una fecha de menor y acepta la de un adulto', () => {
+      const control = component.clientForm.get('fechaNacimiento')!;
+      const anio = new Date().getFullYear();
+
+      control.setValue(`${anio - 10}-06-15`);
+      expect(control.errors?.['menorDeEdad']).toBeTrue();
+      expect(component.fechaNacimientoErrorMsg).toContain('mayor de edad');
+
+      control.setValue(`${anio - 40}-06-15`);
+      expect(control.valid).toBeTrue();
+    });
+  });
 });

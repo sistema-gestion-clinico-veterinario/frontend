@@ -49,4 +49,24 @@ describe('HistorialPagosComponent', () => {
     );
     metodoRequest.flush({ success: true, message: 'ok', data: { content: [], totalElements: 0 } });
   });
+
+  it('marca como pendiente solo el pago cuyo comprobante no se generó', () => {
+    expect(component.comprobantePendiente({ receiptStatus: 'PENDING' } as any)).toBeTrue();
+    expect(component.comprobantePendiente({ receiptStatus: 'GENERATED' } as any)).toBeFalse();
+    expect(component.comprobantePendiente({ receiptStatus: null } as any)).toBeFalse();
+  });
+
+  it('abrir el comprobante no abre además el panel de la fila y al cerrarlo recarga la lista', () => {
+    const evento = jasmine.createSpyObj<Event>('Event', ['stopPropagation']);
+
+    component.abrirComprobante({ id: 91 } as any, evento);
+    expect(evento.stopPropagation).toHaveBeenCalled();
+    expect(component.comprobantePagoId()).toBe(91);
+
+    component.cerrarComprobante();
+    expect(component.comprobantePagoId()).toBeNull();
+    httpMock.expectOne((request) => request.url.endsWith('/payments/history')).flush({
+      success: true, message: 'ok', data: { content: [], totalElements: 0 }
+    });
+  });
 });

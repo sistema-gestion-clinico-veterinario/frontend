@@ -6,6 +6,8 @@ export interface VentaLibreDetalleResponse {
   subtotal: number;
 }
 
+export type VentaLibreResumenResponse = Omit<VentaLibreResponse, 'items'> & { items?: VentaLibreDetalleResponse[] | null };
+
 export interface VentaLibreResponse {
   id: number;
   numeroVenta: string;

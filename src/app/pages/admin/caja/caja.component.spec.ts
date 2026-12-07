@@ -294,5 +294,85 @@ describe('CajaComponent', () => {
       expect(component.esperadoModal).toBe(150);
       expect(component.diferenciaModal()).toBe(0);
     });
+
+    it('el modal de cierre queda por encima del historial de sesiones', () => {
+      component.sesionCaja.set({ id: 10, estado: 'ABIERTA', efectivoEsperado: 70 } as any);
+      component.showHistorialSesiones.set(true);
+      component.cerrarSesionAjena({ id: 11, efectivoEsperado: 150 } as any);
+      fixture.detectChanges();
+
+      const capas = Array.from(fixture.nativeElement.querySelectorAll('div.fixed.inset-0') as NodeListOf<HTMLElement>);
+      const nivel = (el: HTMLElement) => Number(/z-(?:\[(\d+)\]|(\d+))/.exec(el.className)?.slice(1).find(Boolean) ?? 0);
+      const historial = capas.find(c => c.textContent?.includes('Historial de caja'));
+      const cierre = capas.find(c => c.textContent?.includes('Cerrar caja') && c.textContent?.includes('Efectivo contado'));
+      expect(historial).toBeDefined();
+      expect(cierre).toBeDefined();
+      expect(nivel(cierre!)).toBeGreaterThan(nivel(historial!));
+    });
+  });
+
+  describe('detalle de los movimientos', () => {
+    const movimiento = (parcial: any) => ({ id: 5, tipo: 'INGRESO', concepto: 'PAGO_CITA', monto: 50, ...parcial });
+
+    it('solo los ingresos por cita o por venta de productos tienen detalle', () => {
+      expect(component.tieneDetalle(movimiento({}) as any)).toBeTrue();
+      expect(component.tieneDetalle(movimiento({ concepto: 'VENTA_PRODUCTO' }) as any)).toBeTrue();
+      expect(component.tieneDetalle(movimiento({ tipo: 'EGRESO', concepto: 'GASTO_OPERATIVO' }) as any)).toBeFalse();
+      expect(component.tieneDetalle(movimiento({ tipo: 'DEVOLUCION', concepto: 'CANCELACION_DEVOLUCION' }) as any)).toBeFalse();
+    });
+
+    it('el botón Ver de un movimiento abre el detalle con su identificador', () => {
+      component.movimientos.set([movimiento({ id: 77, fecha: '2026-12-06T10:00:00', descripcion: 'Pago', metodoPago: 'EFECTIVO' }) as any]);
+      fixture.detectChanges();
+
+      const boton = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+        .find(b => b.textContent?.trim() === 'Ver');
+      expect(boton).toBeDefined();
+      boton!.click();
+
+      expect(component.movimientoDetalleId()).toBe(77);
+    });
+  });
+
+  describe('productos repetidos en la cuenta de una cita', () => {
+    const producto = (parcial: any = {}) => ({
+      id: 9, nombre: 'Allercalm Shampoo', precio: 105, stock: 10, activo: true, categoriaNombre: 'Medicamento',
+      aplicacionEspecie: 'ESPECIES_ESPECIFICAS', especies: ['PERRO'], ...parcial
+    }) as any;
+    const cuenta = (detalles: any[]) => ({ citaId: 30, especie: 'GATO', mascotaNombre: 'Luna', detalles }) as any;
+    let agregar: jasmine.Spy;
+
+    beforeEach(() => {
+      agregar = spyOn(component as any, 'agregarProductoACuenta');
+    });
+
+    it('un producto ya cargado en la cuenta se envía directo, sin volver a pedir la justificación por especie', () => {
+      component.cuentaSeleccionada.set(cuenta([{ id: 1, productoId: 9, esServicioBase: false }]));
+
+      component.agregarProductoOperacion(producto());
+
+      expect(agregar).toHaveBeenCalledTimes(1);
+      expect(component.productoUsoExcepcional()).toBeNull();
+    });
+
+    it('un producto nuevo de otra especie sigue pidiendo la justificación', () => {
+      (component as any).authStore.setAuth({ roles: ['ROLE_ADMIN'], companyId: 7, activeRolePurpose: 'COMPANY_ADMIN', menu: [] } as any);
+      spyOn(component, 'puedeAutorizarUsoExcepcional').and.returnValue(true);
+      component.cuentaSeleccionada.set(cuenta([{ id: 1, productoId: 3, esServicioBase: false }]));
+
+      component.agregarProductoOperacion(producto());
+
+      expect(agregar).not.toHaveBeenCalled();
+      expect(component.productoUsoExcepcional()?.id).toBe(9);
+    });
+
+    it('el servicio base no cuenta como producto ya cargado', () => {
+      spyOn(component, 'puedeAutorizarUsoExcepcional').and.returnValue(true);
+      component.cuentaSeleccionada.set(cuenta([{ id: 1, productoId: 9, esServicioBase: true }]));
+
+      component.agregarProductoOperacion(producto());
+
+      expect(component.productoUsoExcepcional()?.id).toBe(9);
+    });
   });
 });
