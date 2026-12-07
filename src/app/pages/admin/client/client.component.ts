@@ -30,6 +30,7 @@ import { InputFilterDirective } from '../../../core/directives/input-filter.dire
 import { noLeadingTrailingSpaceValidator } from '../../../core/validators/no-leading-trailing-space.validator';
 import { lowercaseEmailValidator } from '../../../core/validators/lowercase-email.validator';
 import { textContentValidator } from '../../../core/validators/text-content.validator';
+import { fechaMaximaPropietario, fechaMinimaPropietario, mensajeFechaNacimientoPropietario, propietarioMayorDeEdadValidator } from '../../../core/validators/propietario-mayor-de-edad.validator';
 import { normalizeText } from '../../../core/utils/normalize-text.util';
 import { Role } from '../../../models/response/permission';
 import { PrivacidadService } from '../../../core/services/privacidad.service';
@@ -314,11 +315,24 @@ export class ClientComponent implements OnInit {
     companyId: [null],
     roleIds: [[], [(control: AbstractControl) => control.value?.length ? null : { required: true }]],
     genero: ['MASCULINO', [Validators.required]],
+    fechaNacimiento: ['', [Validators.required, propietarioMayorDeEdadValidator()]],
     referencias: ['', [Validators.maxLength(500), noLeadingTrailingSpaceValidator(), textContentValidator()]],
     observaciones: ['', [Validators.maxLength(500), noLeadingTrailingSpaceValidator(), textContentValidator()]],
     avisoInformado: [false],
     consentimientoRecordatorios: [null]
   });
+
+  readonly fechaNacimientoMax = fechaMaximaPropietario();
+  readonly fechaNacimientoMin = fechaMinimaPropietario();
+
+  get fechaNacimientoInvalida(): boolean {
+    const control = this.clientForm.get('fechaNacimiento');
+    return !!control && control.invalid && (control.touched || control.dirty);
+  }
+
+  get fechaNacimientoErrorMsg(): string {
+    return mensajeFechaNacimientoPropietario(this.clientForm.get('fechaNacimiento')?.errors);
+  }
 
   get documentoErrorMsg(): string {
     const tipo = this.clientForm.get('tipoDocumento')?.value;

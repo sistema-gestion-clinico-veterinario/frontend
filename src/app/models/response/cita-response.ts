@@ -24,6 +24,10 @@ export interface CitaResponse {
   notas?: string;
   consultaId?: number;
   esEmergencia: boolean;
+  fueraDeHorario?: boolean;
+  datosPendientes?: boolean;
+  reservaNombreContacto?: string | null;
+  reservaTelefono?: string | null;
   totalServicio?: number;
   montoPagado?: number;
   controlPreventivoIds?: number[];

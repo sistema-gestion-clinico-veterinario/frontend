@@ -114,4 +114,44 @@ describe('ClientOnboardingComponent', () => {
     component.breedForm.setValue({ nombre: 'Perro 123', descripcion: '' });
     expect(component.breedFieldError('nombre')).toContain('sin números ni símbolos');
   });
+
+  describe('fecha de nacimiento del propietario', () => {
+    const haceAnios = (anios: number, dias = 0) => {
+      const f = new Date();
+      f.setFullYear(f.getFullYear() - anios);
+      f.setDate(f.getDate() + dias);
+      const mes = String(f.getMonth() + 1).padStart(2, '0');
+      const dia = String(f.getDate()).padStart(2, '0');
+      return `${f.getFullYear()}-${mes}-${dia}`;
+    };
+
+    it('es obligatoria', () => {
+      const component = crear();
+      const control = component.clientForm.controls.fechaNacimiento;
+
+      expect(control.errors?.['required']).toBeTrue();
+      expect(component.fechaNacimientoErrorMsg).toContain('obligatoria');
+    });
+
+    it('rechaza a un menor de 18 años con el motivo y acepta a quien cumple 18 hoy', () => {
+      const component = crear();
+      const control = component.clientForm.controls.fechaNacimiento;
+
+      control.setValue(haceAnios(18, 1));
+      expect(control.errors?.['menorDeEdad']).toBeTrue();
+      expect(component.fechaNacimientoErrorMsg).toContain('mayor de edad');
+
+      control.setValue(haceAnios(18));
+      expect(control.valid).toBeTrue();
+    });
+
+    it('el campo de fecha limita en el calendario la edad mínima de 18 años', () => {
+      const fixture = TestBed.createComponent(ClientOnboardingComponent);
+      fixture.detectChanges();
+
+      const input = (fixture.nativeElement as HTMLElement).querySelector('input[formControlName="fechaNacimiento"]') as HTMLInputElement;
+      expect(input).not.toBeNull();
+      expect(input.max).toBe(fixture.componentInstance.fechaNacimientoMax);
+    });
+  });
 });

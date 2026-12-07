@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { CitaReprogramacionRequest, CitaRequest } from '../../models/request/cita-request';
+import { CitaReprogramacionRequest, CitaRequest, ReservaRapidaRequest } from '../../models/request/cita-request';
 import { CitaResponse } from '../../models/response/cita-response';
 import { Page } from '../../models/response/page';
 import { ApiResponse } from '../../models/response/api-response';
@@ -53,6 +53,14 @@ export class CitaService {
 
   crear(data: CitaRequest) {
     return this.http.post<ApiResponse<CitaResponse>>(this.apiUrl, data);
+  }
+
+  reservaRapida(data: ReservaRapidaRequest) {
+    return this.http.post<ApiResponse<CitaResponse>>(`${this.apiUrl}/quick-booking`, data);
+  }
+
+  vincularPaciente(id: number, mascotaId: number) {
+    return this.http.patch<ApiResponse<CitaResponse>>(`${this.apiUrl}/${id}/link-patient`, { mascotaId });
   }
 
   actualizar(id: number, data: CitaRequest) {

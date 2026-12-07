@@ -7,6 +7,7 @@ import { MovimientoCajaResponse, ResumenCajaResponse, SesionCajaResponse } from 
 import { EstadoEquipo, PuntoCobro } from '../../models/response/punto-cobro';
 import { MovimientoEgresoRequest } from '../../models/request/movimiento-egreso-request';
 import { CuentaCitaResponse, DetalleCuentaRequest } from '../../models/response/cuenta-cita-response';
+import { ComprobanteOperacionResponse } from '../../models/response/comprobante-operacion-response';
 import { SKIP_GLOBAL_LOADING } from '../interceptors/api.interceptor';
 
 @Injectable({ providedIn: 'root' })
@@ -19,6 +20,10 @@ export class CajaService {
     if (desde) params = params.set('desde', desde);
     if (hasta) params = params.set('hasta', hasta);
     return this.http.get<ApiResponse<Page<MovimientoCajaResponse>>>(this.apiUrl, { params });
+  }
+
+  comprobanteDeMovimiento(movimientoId: number) {
+    return this.http.get<ApiResponse<ComprobanteOperacionResponse>>(`${this.apiUrl}/movimientos/${movimientoId}/comprobante`);
   }
 
   resumen(companyId: number, desde?: string, hasta?: string) {

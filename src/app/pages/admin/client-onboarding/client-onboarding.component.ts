@@ -11,6 +11,7 @@ import { normalizeText } from '../../../core/utils/normalize-text.util';
 import { lowercaseEmailValidator } from '../../../core/validators/lowercase-email.validator';
 import { noLeadingTrailingSpaceValidator } from '../../../core/validators/no-leading-trailing-space.validator';
 import { textContentValidator } from '../../../core/validators/text-content.validator';
+import { fechaMaximaPropietario, fechaMinimaPropietario, mensajeFechaNacimientoPropietario, propietarioMayorDeEdadValidator } from '../../../core/validators/propietario-mayor-de-edad.validator';
 import { RazaRequest } from '../../../models/request/raza-request';
 import { AvisoPublico } from '../../../models/privacy/privacidad.model';
 import { AuthStore } from '../../../store/auth.store';
@@ -58,6 +59,13 @@ export class ClientOnboardingComponent implements OnInit {
     OTRO: { min: 0.01, max: 120 }
   };
 
+  readonly fechaNacimientoMax = fechaMaximaPropietario();
+  readonly fechaNacimientoMin = fechaMinimaPropietario();
+
+  get fechaNacimientoErrorMsg(): string {
+    return mensajeFechaNacimientoPropietario(this.clientForm.get('fechaNacimiento')?.errors);
+  }
+
   readonly canCreatePet = computed(() => this.authStore.hasAccess('VISTA_MASCOTAS', 'escribir'));
 
   readonly clientForm = this.fb.group({
@@ -66,6 +74,7 @@ export class ClientOnboardingComponent implements OnInit {
     tipoDocumento: ['DNI', Validators.required],
     numeroDocumento: ['', [Validators.required, this.documentValidator.bind(this)]],
     genero: ['MASCULINO', Validators.required],
+    fechaNacimiento: ['', [Validators.required, propietarioMayorDeEdadValidator()]],
     email: ['', [Validators.required, Validators.email, lowercaseEmailValidator(), Validators.maxLength(100)]],
     username: ['', [Validators.maxLength(50), Validators.pattern(/^[a-zA-Z0-9._-]+$/), noLeadingTrailingSpaceValidator()]],
     telefono: ['', [Validators.required, Validators.pattern(/^\d{9}$/)]],
@@ -174,6 +183,7 @@ export class ClientOnboardingComponent implements OnInit {
       tipoDocumento: client.tipoDocumento!,
       numeroDocumento: client.numeroDocumento!.trim().toUpperCase(),
       genero: client.genero!,
+      fechaNacimiento: client.fechaNacimiento!,
       email: client.email!.trim().toLowerCase(),
       username: this.portalEnabledForRegistration() ? client.username!.trim().toLowerCase() : undefined,
       telefono: client.telefono!.trim(),

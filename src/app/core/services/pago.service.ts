@@ -6,6 +6,7 @@ import { PagoRequest } from '../../models/request/pago-request';
 import { PagoListResponse, PagoResponse } from '../../models/response/pago-response';
 import { PagoPortalResponse } from '../../models/response/pago-portal-response';
 import { Page } from '../../models/response/page';
+import { ComprobanteOperacionResponse } from '../../models/response/comprobante-operacion-response';
 
 @Injectable({
   providedIn: 'root'
@@ -24,6 +25,10 @@ export class PagoService {
       generated,
       error: error?.slice(0, 500)
     });
+  }
+
+  comprobanteDePago(pagoId: number) {
+    return this.http.get<ApiResponse<ComprobanteOperacionResponse>>(`${this.url}/${pagoId}/comprobante`);
   }
 
   listarHistorialPorEmpresa(

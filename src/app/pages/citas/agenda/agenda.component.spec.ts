@@ -102,6 +102,53 @@ describe('AgendaComponent', () => {
     });
   });
 
+  describe('cancelación de citas', () => {
+    const citaEn = (minutos: number, estado = 'PROGRAMADA') => ({
+      id: 1, estado, mascotaNombre: 'Luna', montoPagado: 0,
+      fechaHoraInicio: new Date(Date.now() + minutos * 60_000).toISOString()
+    }) as any;
+
+    it('permite cancelar una cita que empieza en menos de 1 hora', () => {
+      expect(component.canCancel(citaEn(20))).toBeTrue();
+    });
+
+    it('permite cancelar una cita cuya hora ya pasó', () => {
+      expect(component.canCancel(citaEn(-30))).toBeTrue();
+    });
+
+    it('no permite cancelar una cita completada', () => {
+      expect(component.canCancel(citaEn(120, 'COMPLETADA'))).toBeFalse();
+    });
+
+    it('exige motivo solo cuando falta menos de 1 hora o ya pasó', () => {
+      expect(component.requiereMotivoCancelacion(citaEn(20))).toBeTrue();
+      expect(component.requiereMotivoCancelacion(citaEn(-30))).toBeTrue();
+      expect(component.requiereMotivoCancelacion(citaEn(180))).toBeFalse();
+    });
+
+    it('no envía la cancelación sin motivo cuando es obligatorio', () => {
+      const cancelar = spyOn(component['citaService'], 'cancelarCita');
+      component.citaPorCancelar.set(citaEn(20));
+      component.motivoCancelacion.set('   ');
+
+      component.confirmarCancelacion();
+
+      expect(cancelar).not.toHaveBeenCalled();
+    });
+
+    it('envía la cancelación con el motivo indicado', () => {
+      const cancelar = spyOn(component['citaService'], 'cancelarCita').and.returnValue(of({ data: {} } as any));
+      spyOn(component, 'loadCitas');
+      component.citaPorCancelar.set(citaEn(20));
+      component.motivoCancelacion.set(' El cliente no llegó ');
+
+      component.confirmarCancelacion();
+
+      expect(cancelar).toHaveBeenCalledWith(1, 'El cliente no llegó');
+      expect(component.citaPorCancelar()).toBeNull();
+    });
+  });
+
   describe('carga eficiente de catálogos', () => {
     it('carga los dueños al abrir el formulario, reutiliza el resultado y no carga las mascotas de toda la clínica', () => {
       const apoderados = TestBed.inject(ApoderadoService);
