@@ -5,4 +5,6 @@ export interface PagoRequest {
   metodoPago: MetodoPago;
   monto?: number;
   montoRecibido?: number;
+  referenciaOperacion?: string;
+  ultimosDigitos?: string;
 }

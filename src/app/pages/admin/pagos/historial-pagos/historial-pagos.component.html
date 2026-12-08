@@ -121,6 +121,12 @@
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Método</p>
                         <p class="text-sm font-semibold text-slate-700">{{ metodoPagoLabel(selectedPago()!.metodoPago) }}</p>
                       </div>
+                      @if (referenciaDelPago(selectedPago()!); as referencia) {
+                        <div>
+                          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Referencia</p>
+                          <p class="text-sm font-semibold text-slate-700">{{ referencia }}</p>
+                        </div>
+                      }
                       @if (selectedPago()!.montoRecibido) {
                         <div>
                           <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Recibido</p>
@@ -280,7 +286,12 @@
                       <p class="text-[11px] text-slate-400 mt-0.5">{{ pago.clienteNombre || '—' }}</p>
                     </td>
                     <td class="px-4 py-2 text-xs text-slate-600 max-w-[160px] truncate">{{ pago.servicioNombre || '—' }}</td>
-                    <td class="px-4 py-2 text-xs text-slate-600">{{ metodoPagoLabel(pago.metodoPago) }}</td>
+                    <td class="px-4 py-2 text-xs text-slate-600">
+                      {{ metodoPagoLabel(pago.metodoPago) }}
+                      @if (referenciaDelPago(pago); as referencia) {
+                        <p class="text-[11px] text-slate-400 mt-0.5">{{ referencia }}</p>
+                      }
+                    </td>
                     <td class="px-4 py-2 text-xs font-bold text-slate-800 text-right">{{ formatMonto(pago.monto) }}</td>
                     <td class="px-4 py-2">
                       <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"

@@ -15,6 +15,8 @@ export interface VentaLibreResponse {
   items: VentaLibreDetalleResponse[];
   total: number;
   metodoPago: string;
+  referenciaOperacion?: string | null;
+  ultimosDigitos?: string | null;
   montoRecibido?: number;
   cambio?: number;
   fecha: string;

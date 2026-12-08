@@ -1,0 +1,57 @@
+<div class="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/40 p-4" role="dialog" aria-modal="true" aria-labelledby="tituloDevolucion">
+  <div class="flex max-h-full w-full max-w-lg flex-col rounded-2xl border border-slate-200 bg-white">
+    <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+      <div>
+        <h2 id="tituloDevolucion" class="text-sm font-extrabold text-slate-900">Devolución de pago</h2>
+        <p class="mt-0.5 text-xs text-slate-500">La cita de {{ cita().mascotaNombre }} se canceló. Devuelve cada importe por el mismo medio con el que se pagó.</p>
+      </div>
+      <button type="button" (click)="closed.emit()" aria-label="Cerrar"
+        class="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+        <app-vet-icon name="cerrar" class="text-sm" />
+      </button>
+    </div>
+
+    <div class="space-y-3 overflow-y-auto px-5 py-4">
+      @if (cargando()) {
+        <p class="text-xs text-slate-500">Preparando la devolución...</p>
+      } @else if (pendiente(); as detalle) {
+        @for (fila of detalle.porMetodo; track fila.metodoPago) {
+          <div class="rounded-xl border border-slate-200 px-3 py-3">
+            <div class="flex items-center justify-between gap-3">
+              <p class="text-xs font-bold text-slate-800">{{ etiqueta(fila) }}</p>
+              <p class="text-sm font-extrabold text-slate-900">S/ {{ fila.monto.toFixed(2) }}</p>
+            </div>
+            <p class="mt-1 text-[11px] leading-4 text-slate-500">{{ indicacion(fila) }}</p>
+            @if (fila.exigeReferencia) {
+              <div class="mt-2 flex flex-col gap-1.5">
+                <label [for]="'devRef' + fila.metodoPago" class="text-xs font-semibold text-slate-600">{{ etiquetaDeLaReferencia(fila) }}</label>
+                <input [id]="'devRef' + fila.metodoPago" type="text" maxlength="30" autocomplete="off"
+                  [ngModel]="referencias()[fila.metodoPago] || ''" (ngModelChange)="cambiarReferencia(fila, $event)"
+                  class="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold outline-none focus:border-blue-500">
+                @if (referencias()[fila.metodoPago] && erroresPorMetodo()[fila.metodoPago]) {
+                  <p class="text-[11px] text-rose-600">{{ erroresPorMetodo()[fila.metodoPago] }}</p>
+                }
+              </div>
+            }
+          </div>
+        }
+        <div class="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+          <span class="font-semibold text-slate-600">Total a devolver</span>
+          <span class="text-base font-extrabold text-slate-900">S/ {{ detalle.total.toFixed(2) }}</span>
+        </div>
+      }
+      @if (error()) {
+        <p class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700" role="alert">{{ error() }}</p>
+      }
+    </div>
+
+    <div class="flex justify-end gap-2 border-t border-slate-100 px-5 py-4">
+      <button type="button" (click)="closed.emit()"
+        class="rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-500 hover:bg-slate-100">Omitir por ahora</button>
+      <button type="button" (click)="registrar()" [disabled]="!puedeRegistrar()"
+        class="rounded-xl bg-slate-800 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-900 disabled:opacity-50">
+        {{ enviando() ? 'Registrando...' : 'Registrar devolución' }}
+      </button>
+    </div>
+  </div>
+</div>

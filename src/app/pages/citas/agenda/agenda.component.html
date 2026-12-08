@@ -746,5 +746,9 @@
                                             </div>
                                           </div>
                                         }
+                                        @if (citaConDevolucion(); as citaDevolucion) {
+                                          <app-devolucion-pago-dialog [cita]="citaDevolucion"
+                                            (closed)="citaConDevolucion.set(null)" (registrada)="alRegistrarDevolucion($event)" />
+                                        }
                                         <p-toast position="bottom-right"></p-toast>
                                         

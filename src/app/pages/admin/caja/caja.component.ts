@@ -8,7 +8,7 @@ import { PaginatorModule } from 'primeng/paginator';
 import { MessageService } from 'primeng/api';
 import { CajaService } from '../../../core/services/caja.service';
 import { AuthStore } from '../../../store/auth.store';
-import { MovimientoCajaResponse, ResumenCajaResponse, SesionCajaResponse } from '../../../models/response/movimiento-caja-response';
+import { ArqueoMetodo, MetodoDigital, MovimientoCajaResponse, ResumenCajaResponse, SesionCajaResponse } from '../../../models/response/movimiento-caja-response';
 import { EstadoEquipo, PuntoCobro } from '../../../models/response/punto-cobro';
 import { hasMeaningfulText, isDateRangeValid } from '../../../core/utils/input-validation.util';
 import { normalizeText } from '../../../core/utils/normalize-text.util';
@@ -29,6 +29,9 @@ import { VentaLibreService } from '../../../core/services/venta-libre.service';
 import { VentaLibreItemRequest } from '../../../models/request/venta-libre-request';
 import { etiquetaAplicacionEspecie, EtiquetaAplicacionEspecie, productoCompatibleConEspecie } from '../../../shared/utils/especie-producto.util';
 import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
+import {
+  errorDeReferencia, etiquetaReferencia, exigeReferencia, referenciaParaEnviar, resumenDeReferencia
+} from '../../../shared/utils/referencia-pago.util';
 
 @Component({
   selector: 'app-caja',
@@ -92,6 +95,8 @@ export class CajaComponent implements OnInit, OnDestroy {
   notaVentaPreview = signal<(NotaVentaPreview & { safeUrl: SafeResourceUrl }) | null>(null);
   sesionForm = { monto: null as number | null, observaciones: '' };
   esperadoModal = 0;
+  metodosModal: ArqueoMetodo[] = [];
+  declarados: Record<string, number | null> = {};
 
   filtroDesde = '';
   filtroHasta = '';
@@ -159,8 +164,10 @@ export class CajaComponent implements OnInit, OnDestroy {
     metodoPago: MetodoPago;
     monto: number;
     montoRecibido: number | null;
+    referenciaOperacion: string;
+    ultimosDigitos: string;
   } = {
-    metodoPago: 'EFECTIVO', monto: 0, montoRecibido: null
+    metodoPago: 'EFECTIVO', monto: 0, montoRecibido: null, referenciaOperacion: '', ultimosDigitos: ''
   };
 
   get companyId(): number {
@@ -344,6 +351,27 @@ export class CajaComponent implements OnInit, OnDestroy {
     this.pagoForm.metodoPago = metodo;
     this.pagoForm.montoRecibido = metodo === 'EFECTIVO' ? this.totalOperacion() : null;
     this.pagoForm.monto = this.totalOperacion();
+    this.pagoForm.referenciaOperacion = '';
+    this.pagoForm.ultimosDigitos = '';
+  }
+
+  exigeReferenciaPago(): boolean {
+    return exigeReferencia(this.pagoForm.metodoPago);
+  }
+
+  etiquetaReferenciaPago(): string {
+    return etiquetaReferencia(this.pagoForm.metodoPago);
+  }
+
+  private avisarSiFaltaReferencia(): boolean {
+    const error = errorDeReferencia(this.pagoForm.metodoPago, this.pagoForm.referenciaOperacion, this.pagoForm.ultimosDigitos);
+    if (!error) return false;
+    this.messageService.add({ severity: 'warn', summary: 'Falta la referencia del pago', detail: error });
+    return true;
+  }
+
+  referenciaDelMovimiento(movimiento: MovimientoCajaResponse): string | null {
+    return resumenDeReferencia(movimiento.metodoPago, movimiento.referenciaOperacion, movimiento.ultimosDigitos);
   }
 
   limpiarOperacion() {
@@ -351,7 +379,7 @@ export class CajaComponent implements OnInit, OnDestroy {
     this.carritoVentaRapida.set([]);
     this.clienteSeleccionado = null;
     this.clienteNombreLibre = '';
-    this.pagoForm = { metodoPago: 'EFECTIVO', monto: 0, montoRecibido: null };
+    this.pagoForm = { metodoPago: 'EFECTIVO', monto: 0, montoRecibido: null, referenciaOperacion: '', ultimosDigitos: '' };
     this.mobileStep.set('SELECCION');
   }
 
@@ -423,6 +451,7 @@ export class CajaComponent implements OnInit, OnDestroy {
         return;
       }
     }
+    if (this.avisarSiFaltaReferencia()) return;
 
     const items: VentaLibreItemRequest[] = carrito.map(l => ({ productoId: l.producto.id, cantidad: l.cantidad }));
 
@@ -433,7 +462,8 @@ export class CajaComponent implements OnInit, OnDestroy {
       clienteNombre: this.clienteSeleccionado ? undefined : (this.clienteNombreLibre.trim() || undefined),
       items,
       metodoPago: this.pagoForm.metodoPago,
-      montoRecibido: this.pagoForm.metodoPago === 'EFECTIVO' ? Number(this.pagoForm.montoRecibido) : undefined
+      montoRecibido: this.pagoForm.metodoPago === 'EFECTIVO' ? Number(this.pagoForm.montoRecibido) : undefined,
+      ...referenciaParaEnviar(this.pagoForm.metodoPago, this.pagoForm.referenciaOperacion, this.pagoForm.ultimosDigitos)
     }).subscribe({
       next: r => {
         this.guardandoVentaRapida.set(false);
@@ -441,6 +471,7 @@ export class CajaComponent implements OnInit, OnDestroy {
         this.messageService.add({ severity: 'success', summary: 'Venta registrada', detail: `Total: S/ ${Number(r.data?.total ?? 0).toFixed(2)}` });
         this.cargarProductos();
         this.cargar();
+        this.cargarSesion();
         if (r.data) {
           void this.encabezadoPdf.obtener(this.companyId)
             .then(({ empresa, logoDataUrl }) => this.notaVentaPdf.mostrarVentaLibre(r.data!, empresa, logoDataUrl))
@@ -521,7 +552,9 @@ export class CajaComponent implements OnInit, OnDestroy {
     this.pagoForm = {
       metodoPago: 'EFECTIVO',
       monto: Number(cuenta.saldoPendiente),
-      montoRecibido: Number(cuenta.saldoPendiente)
+      montoRecibido: Number(cuenta.saldoPendiente),
+      referenciaOperacion: '',
+      ultimosDigitos: ''
     };
   }
 
@@ -604,6 +637,7 @@ export class CajaComponent implements OnInit, OnDestroy {
         return;
       }
     }
+    if (this.avisarSiFaltaReferencia()) return;
 
     this.savingPago.set(true);
     this.paymentIdempotencyKey ??= this.createPaymentIdempotencyKey(cuenta.citaId);
@@ -611,7 +645,8 @@ export class CajaComponent implements OnInit, OnDestroy {
       citaId: cuenta.citaId,
       metodoPago: this.pagoForm.metodoPago,
       monto,
-      ...(this.pagoForm.metodoPago === 'EFECTIVO' ? { montoRecibido: Number(this.pagoForm.montoRecibido) } : {})
+      ...(this.pagoForm.metodoPago === 'EFECTIVO' ? { montoRecibido: Number(this.pagoForm.montoRecibido) } : {}),
+      ...referenciaParaEnviar(this.pagoForm.metodoPago, this.pagoForm.referenciaOperacion, this.pagoForm.ultimosDigitos)
     }, this.paymentIdempotencyKey).subscribe({
       next: r => {
         this.savingPago.set(false);
@@ -648,6 +683,7 @@ export class CajaComponent implements OnInit, OnDestroy {
         }
         this.cargarPendientes();
         this.cargar();
+        this.cargarSesion();
       },
       error: err => {
         this.savingPago.set(false);
@@ -827,6 +863,7 @@ export class CajaComponent implements OnInit, OnDestroy {
     this.sesionAjenaId.set(sesion.id);
     this.esperadoModal = Number(sesion.efectivoEsperado ?? 0);
     this.sesionForm.monto = this.esperadoModal;
+    this.metodosModal = sesion.metodos ?? [];
   }
 
   abrirHistorialSesiones() {
@@ -885,6 +922,8 @@ export class CajaComponent implements OnInit, OnDestroy {
     }
     this.sesionAjenaId.set(null);
     this.esperadoModal = Number(this.sesionCaja()?.efectivoEsperado ?? 0);
+    this.metodosModal = tipo === 'ABRIR' ? [] : (this.sesionCaja()?.metodos ?? []);
+    this.declarados = {};
     this.sesionForm = {
       monto: tipo === 'ABRIR' ? 0 : this.esperadoModal,
       observaciones: ''
@@ -898,9 +937,51 @@ export class CajaComponent implements OnInit, OnDestroy {
     return Math.round((Number(monto) - this.esperadoModal) * 100) / 100;
   }
 
+  private declaradoDe(fila: ArqueoMetodo): number | null {
+    const crudo = this.declarados[fila.metodoPago];
+    if (crudo === null || crudo === undefined || (crudo as unknown) === '') return null;
+    const monto = Number(crudo);
+    return Number.isFinite(monto) ? monto : null;
+  }
+
+  private diferenciaDigital(fila: ArqueoMetodo): number | null {
+    const declarado = this.declaradoDe(fila);
+    return declarado === null ? null : Math.round((declarado - Number(fila.esperado)) * 100) / 100;
+  }
+
+  hayDiferenciaDigital(fila: ArqueoMetodo): boolean {
+    const diferencia = this.diferenciaDigital(fila);
+    return diferencia !== null && diferencia !== 0;
+  }
+
+  textoDiferenciaDigital(fila: ArqueoMetodo): string {
+    const diferencia = this.diferenciaDigital(fila);
+    if (diferencia === null) return '';
+    return diferencia === 0 ? 'Coincide' : this.formatMonto(diferencia);
+  }
+
   cierreExigeObservaciones(): boolean {
+    if (this.showSesionModal() !== 'CERRAR') return false;
     const diferencia = this.diferenciaModal();
-    return this.showSesionModal() === 'CERRAR' && diferencia !== null && diferencia !== 0;
+    return (diferencia !== null && diferencia !== 0) || this.metodosModal.some(fila => this.hayDiferenciaDigital(fila));
+  }
+
+  private montosDigitalesDelModal(): Partial<Record<MetodoDigital, number>> | null {
+    const montos: Partial<Record<MetodoDigital, number>> = {};
+    for (const fila of this.metodosModal) {
+      const declarado = this.declaradoDe(fila);
+      const conDosDecimales = declarado !== null && Math.abs(declarado * 100 - Math.round(declarado * 100)) < 1e-6;
+      if (declarado === null || declarado < 0 || declarado > 100000 || !conDosDecimales) {
+        this.messageService.add({
+          severity: 'warn',
+          summary: 'Falta contrastar un pago digital',
+          detail: `Indica cuánto muestra ${this.metodoPagoLabel(fila.metodoPago)} (máximo 2 decimales). Si no hubo movimiento, escribe 0.`
+        });
+        return null;
+      }
+      montos[fila.metodoPago] = declarado;
+    }
+    return montos;
   }
 
   guardarSesion() {
@@ -920,16 +1001,19 @@ export class CajaComponent implements OnInit, OnDestroy {
       this.messageService.add({
         severity: 'warn',
         summary: 'Falta explicar la diferencia',
-        detail: 'El efectivo contado no coincide con lo esperado. Indica el motivo en las observaciones.'
+        detail: 'Lo contado o declarado no coincide con lo esperado. Indica el motivo en las observaciones.'
       });
       return;
     }
+    const montosDigitales = tipo === 'ABRIR' ? {} : this.montosDigitalesDelModal();
+    if (montosDigitales === null) return;
     this.savingSesion.set(true);
     const request = tipo === 'ABRIR'
       ? this.cajaService.abrirCaja(this.companyId, monto)
       : tipo === 'ARQUEO'
-        ? this.cajaService.arquearCaja(this.companyId, monto, normalizeText(this.sesionForm.observaciones))
-        : this.cajaService.cerrarCaja(this.companyId, monto, normalizeText(this.sesionForm.observaciones), this.sesionAjenaId() ?? undefined);
+        ? this.cajaService.arquearCaja(this.companyId, monto, normalizeText(this.sesionForm.observaciones), montosDigitales)
+        : this.cajaService.cerrarCaja(this.companyId, monto, normalizeText(this.sesionForm.observaciones),
+          this.sesionAjenaId() ?? undefined, montosDigitales);
     const cierraLaDeOtra = tipo === 'CERRAR' && this.sesionAjenaId() !== null;
     request.subscribe({
       next: r => {
@@ -1033,6 +1117,7 @@ export class CajaComponent implements OnInit, OnDestroy {
         this.showEgresoModal.set(false);
         this.savingEgreso.set(false);
         this.cargar();
+        this.cargarSesion();
       },
       error: (err) => {
         this.messageService.add({ severity: 'error', summary: 'Error', detail: err?.error?.message ?? 'No se pudo registrar.' });
