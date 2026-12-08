@@ -12,4 +12,6 @@ export interface VentaLibreRequest {
   items: VentaLibreItemRequest[];
   metodoPago: MetodoPago;
   montoRecibido?: number;
+  referenciaOperacion?: string;
+  ultimosDigitos?: string;
 }

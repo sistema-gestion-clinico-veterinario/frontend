@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CajaComponent } from './caja.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { PuntoCobro } from '../../../models/response/punto-cobro';
 
 describe('CajaComponent', () => {
@@ -212,7 +212,7 @@ describe('CajaComponent', () => {
       component.cerrarSesionAjena({ id: 11, efectivoEsperado: 150 } as any);
       component.guardarSesion();
 
-      expect(cerrar).toHaveBeenCalledWith(7, 150, '', 11);
+      expect(cerrar).toHaveBeenCalledWith(7, 150, '', 11, {});
       expect(component.sesionCaja()).toBe(propia);
       expect(component.sesionAjenaId()).toBeNull();
     });
@@ -225,7 +225,7 @@ describe('CajaComponent', () => {
       component.abrirModalSesion('CERRAR');
       component.guardarSesion();
 
-      expect(cerrar).toHaveBeenCalledWith(7, 70, '', undefined);
+      expect(cerrar).toHaveBeenCalledWith(7, 70, '', undefined, {});
       expect(component.sesionCaja()).toBeNull();
     });
 
@@ -283,7 +283,7 @@ describe('CajaComponent', () => {
 
       component.sesionForm.observaciones = 'Vuelto de menos';
       component.guardarSesion();
-      expect(cerrar).toHaveBeenCalledWith(7, 65, 'Vuelto de menos', undefined);
+      expect(cerrar).toHaveBeenCalledWith(7, 65, 'Vuelto de menos', undefined, {});
     });
 
     it('al cerrar la caja de otra persona el esperado mostrado es el de esa sesión', () => {
@@ -373,6 +373,161 @@ describe('CajaComponent', () => {
       component.agregarProductoOperacion(producto());
 
       expect(component.productoUsoExcepcional()?.id).toBe(9);
+    });
+  });
+  describe('pagos digitales con referencia y arqueo por método', () => {
+    let aviso: jasmine.Spy;
+
+    beforeEach(() => {
+      (component as any).authStore.setAuth({ roles: ['ROLE_ADMIN'], companyId: 7, activeRolePurpose: 'COMPANY_ADMIN', menu: [] } as any);
+      aviso = spyOn((component as any).messageService, 'add');
+      component.sesionCaja.set({ id: 10, estado: 'ABIERTA', efectivoEsperado: 70 } as any);
+    });
+
+    const cuenta = () => component.cuentaSeleccionada.set({ citaId: 5, saldoPendiente: 50 } as any);
+
+    it('un pago por Yape sin número de operación no se envía', () => {
+      cuenta();
+      const registrar = spyOn((component as any).pagoService, 'registrar');
+      component.pagoForm = { metodoPago: 'YAPE', monto: 50, montoRecibido: null, referenciaOperacion: '', ultimosDigitos: '' };
+
+      component.registrarPago();
+
+      expect(registrar).not.toHaveBeenCalled();
+      expect(aviso.calls.mostRecent().args[0].summary).toBe('Falta la referencia del pago');
+    });
+
+    it('un pago por Yape con número de operación lo envía limpio', () => {
+      cuenta();
+      const registrar = spyOn((component as any).pagoService, 'registrar').and.returnValue(NEVER);
+      component.pagoForm = { metodoPago: 'YAPE', monto: 50, montoRecibido: null, referenciaOperacion: ' 12345678 ', ultimosDigitos: '4242' };
+
+      component.registrarPago();
+
+      expect(registrar).toHaveBeenCalledWith(
+        { citaId: 5, metodoPago: 'YAPE', monto: 50, referenciaOperacion: '12345678' }, jasmine.any(String));
+    });
+
+    it('un pago con tarjeta exige los últimos 4 dígitos además de la autorización', () => {
+      cuenta();
+      const registrar = spyOn((component as any).pagoService, 'registrar').and.returnValue(NEVER);
+      component.pagoForm = { metodoPago: 'TARJETA', monto: 50, montoRecibido: null, referenciaOperacion: 'A1B2C3', ultimosDigitos: '12' };
+
+      component.registrarPago();
+      expect(registrar).not.toHaveBeenCalled();
+
+      component.pagoForm.ultimosDigitos = '4242';
+      component.registrarPago();
+      expect(registrar).toHaveBeenCalledWith(
+        { citaId: 5, metodoPago: 'TARJETA', monto: 50, referenciaOperacion: 'A1B2C3', ultimosDigitos: '4242' }, jasmine.any(String));
+    });
+
+    it('el efectivo no pide ni envía referencia', () => {
+      cuenta();
+      const registrar = spyOn((component as any).pagoService, 'registrar').and.returnValue(NEVER);
+      component.pagoForm = { metodoPago: 'EFECTIVO', monto: 50, montoRecibido: 50, referenciaOperacion: '999999', ultimosDigitos: '' };
+
+      component.registrarPago();
+
+      expect(registrar).toHaveBeenCalledWith({ citaId: 5, metodoPago: 'EFECTIVO', monto: 50, montoRecibido: 50 }, jasmine.any(String));
+    });
+
+    it('la venta directa por Plin también exige y envía el número de operación', () => {
+      component.carritoVentaRapida.set([{ producto: { id: 3, precio: 20, nombre: 'Collar' } as any, cantidad: 1 }]);
+      const registrar = spyOn((component as any).ventaLibreService, 'registrar').and.returnValue(NEVER);
+      component.pagoForm = { metodoPago: 'PLIN', monto: 20, montoRecibido: null, referenciaOperacion: '', ultimosDigitos: '' };
+
+      component.cobrarVentaRapida();
+      expect(registrar).not.toHaveBeenCalled();
+
+      component.pagoForm.referenciaOperacion = '98765432';
+      component.cobrarVentaRapida();
+      expect(registrar.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({
+        metodoPago: 'PLIN', referenciaOperacion: '98765432' }));
+    });
+
+    it('cambiar de método descarta la referencia escrita', () => {
+      component.pagoForm = { metodoPago: 'YAPE', monto: 50, montoRecibido: null, referenciaOperacion: '12345678', ultimosDigitos: '' };
+
+      component.seleccionarMetodoPago('PLIN');
+
+      expect(component.pagoForm.referenciaOperacion).toBe('');
+    });
+
+    it('el movimiento digital muestra su referencia', () => {
+      expect(component.referenciaDelMovimiento({ metodoPago: 'YAPE', referenciaOperacion: '12345678' } as any)).toBe('Op. 12345678');
+      expect(component.referenciaDelMovimiento({ metodoPago: 'TARJETA', referenciaOperacion: 'A1B2C3', ultimosDigitos: '4242' } as any))
+        .toBe('Aut. A1B2C3 · ****4242');
+      expect(component.referenciaDelMovimiento({ metodoPago: 'EFECTIVO' } as any)).toBeNull();
+    });
+
+    describe('cierre con pagos digitales', () => {
+      let cerrar: jasmine.Spy;
+
+      beforeEach(() => {
+        component.sesionCaja.set({
+          id: 10, estado: 'ABIERTA', efectivoEsperado: 70,
+          metodos: [{ metodoPago: 'YAPE', esperado: 80, declarado: null, diferencia: null }]
+        } as any);
+        cerrar = spyOn((component as any).cajaService, 'cerrarCaja')
+          .and.returnValue(of({ success: true, message: 'ok', data: { id: 10, estado: 'CERRADA' } }));
+        spyOn(component, 'cargar');
+      });
+
+      it('no cierra mientras falte lo que muestra la app de un método con movimientos', () => {
+        component.abrirModalSesion('CERRAR');
+        component.sesionForm.monto = 70;
+
+        component.guardarSesion();
+
+        expect(cerrar).not.toHaveBeenCalled();
+        expect(aviso.calls.mostRecent().args[0].summary).toBe('Falta contrastar un pago digital');
+      });
+
+      it('cierra enviando lo declarado cuando coincide con lo registrado', () => {
+        component.abrirModalSesion('CERRAR');
+        component.sesionForm.monto = 70;
+        component.declarados['YAPE'] = 80;
+
+        component.guardarSesion();
+
+        expect(cerrar).toHaveBeenCalledWith(7, 70, '', undefined, { YAPE: 80 });
+      });
+
+      it('una diferencia digital exige explicarla antes de cerrar', () => {
+        component.abrirModalSesion('CERRAR');
+        component.sesionForm.monto = 70;
+        component.declarados['YAPE'] = 75;
+
+        expect(component.cierreExigeObservaciones()).toBeTrue();
+        expect(component.textoDiferenciaDigital(component.metodosModal[0])).toBe('S/ -5.00');
+        component.guardarSesion();
+        expect(cerrar).not.toHaveBeenCalled();
+        expect(aviso.calls.mostRecent().args[0].summary).toBe('Falta explicar la diferencia');
+
+        component.sesionForm.observaciones = 'Yape reportó una anulación';
+        component.guardarSesion();
+        expect(cerrar).toHaveBeenCalledWith(7, 70, 'Yape reportó una anulación', undefined, { YAPE: 75 });
+      });
+
+      it('al cerrar la caja de otra persona se contrastan los métodos de esa sesión', () => {
+        component.cerrarSesionAjena({
+          id: 11, efectivoEsperado: 150,
+          metodos: [{ metodoPago: 'PLIN', esperado: 30, declarado: null, diferencia: null }]
+        } as any);
+
+        expect(component.metodosModal.map(fila => fila.metodoPago)).toEqual(['PLIN']);
+      });
+
+      it('sin movimientos digitales no se pide nada más', () => {
+        component.sesionCaja.set({ id: 10, estado: 'ABIERTA', efectivoEsperado: 70, metodos: [] } as any);
+        component.abrirModalSesion('CERRAR');
+        component.sesionForm.monto = 70;
+
+        component.guardarSesion();
+
+        expect(cerrar).toHaveBeenCalledWith(7, 70, '', undefined, {});
+      });
     });
   });
 });

@@ -56,6 +56,13 @@ describe('HistorialPagosComponent', () => {
     expect(component.comprobantePendiente({ receiptStatus: null } as any)).toBeFalse();
   });
 
+  it('muestra la referencia solo cuando el pago la tiene', () => {
+    expect(component.referenciaDelPago({ metodoPago: 'YAPE', referenciaOperacion: '12345678' } as any)).toBe('Op. 12345678');
+    expect(component.referenciaDelPago({ metodoPago: 'TARJETA', referenciaOperacion: 'A1B2C3', ultimosDigitos: '4242' } as any))
+      .toBe('Aut. A1B2C3 · ****4242');
+    expect(component.referenciaDelPago({ metodoPago: 'EFECTIVO', referenciaOperacion: null } as any)).toBeNull();
+  });
+
   it('abrir el comprobante no abre además el panel de la fila y al cerrarlo recarga la lista', () => {
     const evento = jasmine.createSpyObj<Event>('Event', ['stopPropagation']);
 

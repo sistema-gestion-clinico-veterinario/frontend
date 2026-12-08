@@ -13,7 +13,6 @@ import { ToastModule } from 'primeng/toast';
 import { MessageService, ConfirmationService, MenuItem } from 'primeng/api';
 import { CitaService } from '../../../core/services/cita.service';
 import { AgendaCounters } from '../../../models/response/agenda-counters-response';
-import { CajaService } from '../../../core/services/caja.service';
 import { EmpleadoService } from '../../../core/services/empleado.service';
 import { ApoderadoService } from '../../../core/services/apoderado.service';
 import { MascotaService } from '../../../core/services/mascota.service';
@@ -59,6 +58,7 @@ import { PaymentDialogComponent } from './payment-dialog/payment-dialog.componen
 import { AppointmentFormPanelComponent } from './appointment-form-panel/appointment-form-panel.component';
 import { ReservaRapidaDialogComponent } from './reserva-rapida-dialog/reserva-rapida-dialog.component';
 import { VincularPacienteDialogComponent } from './vincular-paciente-dialog/vincular-paciente-dialog.component';
+import { DevolucionPagoDialogComponent } from './devolucion-pago-dialog/devolucion-pago-dialog.component';
 import type { AppointmentFormContext } from './appointment-form-panel/appointment-form-context';
 import { TAMANO_MAXIMO_PAGINA } from '../../../core/constants/paginacion.constants';
 import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
@@ -105,7 +105,8 @@ interface HorarioResumen {
     PaymentDialogComponent,
     AppointmentFormPanelComponent,
     ReservaRapidaDialogComponent,
-    VincularPacienteDialogComponent
+    VincularPacienteDialogComponent,
+    DevolucionPagoDialogComponent
   ],
   providers: [MessageService],
   templateUrl: './agenda.component.html',
@@ -117,6 +118,7 @@ export class AgendaComponent implements OnInit, OnDestroy {
   readonly mostrarReservaRapida = signal(false);
   readonly citaPorVincular = signal<CitaResponse | null>(null);
   readonly citaPorCancelar = signal<CitaResponse | null>(null);
+  readonly citaConDevolucion = signal<CitaResponse | null>(null);
   readonly motivoCancelacion = signal('');
   private readonly citaActionItemsCache = new WeakMap<CitaResponse, MenuItem[]>();
 
@@ -130,7 +132,6 @@ export class AgendaComponent implements OnInit, OnDestroy {
   private readonly servicioService   = inject(ServicioService);
   private readonly preventivoService = inject(ControlPreventivoService);
   private readonly pagoService       = inject(PagoService);
-  private readonly cajaService       = inject(CajaService);
   private readonly realtimeStompService = inject(RealtimeStompService);
   private readonly privacidadService = inject(PrivacidadService);
   private readonly messageService    = inject(MessageService);
@@ -1608,16 +1609,7 @@ export class AgendaComponent implements OnInit, OnDestroy {
         this.loadCitas();
         if (this.vistaActual() !== 'lista') this.loadCitasCalendario();
         if ((cita.montoPagado ?? 0) > 0) {
-          setTimeout(() => {
-            this.confirmationService.confirm({
-              message: `Esta cita tenía S/ ${(cita.montoPagado ?? 0).toFixed(2)} pagado. ¿Registrar la devolución en caja?`,
-              header: 'Devolución de pago',
-              icon: 'pi pi-wallet',
-              acceptLabel: 'Sí, registrar devolución',
-              rejectLabel: 'No, omitir',
-              accept: () => this.registrarDevolucionCita(cita)
-            });
-          }, 400);
+          setTimeout(() => this.citaConDevolucion.set(cita), 400);
         }
       },
       error: (err) => {
@@ -1665,15 +1657,9 @@ export class AgendaComponent implements OnInit, OnDestroy {
     });
   }
 
-  private registrarDevolucionCita(cita: CitaResponse) {
-    this.cajaService.registrarDevolucion(cita.id).subscribe({
-      next: () => {
-        this.messageService.add({ severity: 'success', summary: 'Devolución registrada', detail: `Se registró la devolución de S/ ${(cita.montoPagado ?? 0).toFixed(2)} en caja.` });
-      },
-      error: (err) => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: err?.error?.message || 'No se pudo registrar la devolución.' });
-      }
-    });
+  alRegistrarDevolucion(total: number) {
+    this.citaConDevolucion.set(null);
+    this.messageService.add({ severity: 'success', summary: 'Devolución registrada', detail: `Se registró la devolución de S/ ${total.toFixed(2)} en caja.` });
   }
 
   continuarConsulta(cita: CitaResponse, soloLectura = false) {

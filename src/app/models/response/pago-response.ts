@@ -3,6 +3,8 @@ export interface PagoResponse {
   citaId: number;
   numeroCita: string;
   metodoPago: string;
+  referenciaOperacion?: string | null;
+  ultimosDigitos?: string | null;
   monto: number;
   montoRecibido?: number;
   cambio?: number;
@@ -22,6 +24,8 @@ export interface PagoListResponse {
   citaId: number;
   numeroCita: string;
   metodoPago: string;
+  referenciaOperacion?: string | null;
+  ultimosDigitos?: string | null;
   monto: number;
   montoRecibido: number | null;
   cambio: number | null;
