@@ -3,7 +3,9 @@ import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../models/response/api-response';
 import { Page } from '../../models/response/page';
-import { MovimientoCajaResponse, ResumenCajaResponse, SesionCajaResponse } from '../../models/response/movimiento-caja-response';
+import {
+  DevolucionPendienteResponse, MetodoDigital, MovimientoCajaResponse, ResumenCajaResponse, SesionCajaResponse
+} from '../../models/response/movimiento-caja-response';
 import { EstadoEquipo, PuntoCobro } from '../../models/response/punto-cobro';
 import { MovimientoEgresoRequest } from '../../models/request/movimiento-egreso-request';
 import { CuentaCitaResponse, DetalleCuentaRequest } from '../../models/response/cuenta-cita-response';
@@ -37,8 +39,12 @@ export class CajaService {
     return this.http.post<ApiResponse<MovimientoCajaResponse>>(`${this.apiUrl}/egreso`, request);
   }
 
-  registrarDevolucion(citaId: number) {
-    return this.http.post<ApiResponse<MovimientoCajaResponse>>(`${this.apiUrl}/devolucion/${citaId}`, {});
+  devolucionPendiente(citaId: number) {
+    return this.http.get<ApiResponse<DevolucionPendienteResponse>>(`${this.apiUrl}/devolucion/${citaId}`);
+  }
+
+  registrarDevolucion(citaId: number, referencias: Partial<Record<MetodoDigital, string>> = {}) {
+    return this.http.post<ApiResponse<MovimientoCajaResponse[]>>(`${this.apiUrl}/devolucion/${citaId}`, { referencias });
   }
 
   obtenerSesion(companyId: number) {
@@ -50,13 +56,16 @@ export class CajaService {
     return this.http.post<ApiResponse<SesionCajaResponse>>(`${this.apiUrl}/sesion/abrir`, { companyId, montoApertura });
   }
 
-  arquearCaja(companyId: number, efectivoContado: number, observaciones?: string) {
-    return this.http.post<ApiResponse<SesionCajaResponse>>(`${this.apiUrl}/sesion/arqueo`, { companyId, efectivoContado, observaciones });
+  arquearCaja(companyId: number, efectivoContado: number, observaciones?: string,
+              montosDigitales: Partial<Record<MetodoDigital, number>> = {}) {
+    return this.http.post<ApiResponse<SesionCajaResponse>>(`${this.apiUrl}/sesion/arqueo`,
+      { companyId, efectivoContado, observaciones, montosDigitales });
   }
 
-  cerrarCaja(companyId: number, efectivoContado: number, observaciones?: string, sesionId?: number) {
+  cerrarCaja(companyId: number, efectivoContado: number, observaciones?: string, sesionId?: number,
+             montosDigitales: Partial<Record<MetodoDigital, number>> = {}) {
     return this.http.post<ApiResponse<SesionCajaResponse>>(`${this.apiUrl}/sesion/cerrar`,
-      { companyId, efectivoContado, observaciones, ...(sesionId ? { sesionId } : {}) });
+      { companyId, efectivoContado, observaciones, montosDigitales, ...(sesionId ? { sesionId } : {}) });
   }
 
   esteEquipo(companyId: number) {

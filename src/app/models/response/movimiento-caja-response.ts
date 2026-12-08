@@ -5,12 +5,29 @@ export interface MovimientoCajaResponse {
   monto: number;
   citaId: number | null;
   metodoPago: 'EFECTIVO' | 'YAPE' | 'PLIN' | 'TARJETA' | 'TRANSFERENCIA' | null;
+  referenciaOperacion?: string | null;
+  ultimosDigitos?: string | null;
   descripcion: string | null;
   fecha: string;
   registradoPor: string | null;
   registradoPorNombre?: string | null;
   puntoCobro?: string | null;
   companyId: number;
+}
+
+export type MetodoDigital = 'YAPE' | 'PLIN' | 'TARJETA';
+
+export interface ArqueoMetodo {
+  metodoPago: MetodoDigital;
+  esperado: number;
+  declarado: number | null;
+  diferencia: number | null;
+}
+
+export interface DevolucionPendienteResponse {
+  citaId: number;
+  total: number;
+  porMetodo: { metodoPago: 'EFECTIVO' | 'YAPE' | 'PLIN' | 'TARJETA'; monto: number; exigeReferencia: boolean }[];
 }
 
 export interface SesionCajaResponse {
@@ -28,6 +45,7 @@ export interface SesionCajaResponse {
   cerradaPor: string | null;
   cerradaPorNombre?: string | null;
   cajaNombre?: string | null;
+  metodos?: ArqueoMetodo[];
   observaciones: string | null;
 }
 

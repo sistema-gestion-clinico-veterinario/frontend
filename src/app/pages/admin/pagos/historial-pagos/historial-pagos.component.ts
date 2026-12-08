@@ -9,6 +9,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { MessageService } from 'primeng/api';
 import { PagoService } from '../../../../core/services/pago.service';
 import { PagoListResponse } from '../../../../models/response/pago-response';
+import { resumenDeReferencia } from '../../../../shared/utils/referencia-pago.util';
 import { AuthStore } from '../../../../store/auth.store';
 import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
 import { OperacionComprobanteComponent } from '../../../../shared/components/operacion-comprobante/operacion-comprobante.component';
@@ -179,6 +180,10 @@ export class HistorialPagosComponent implements OnInit {
   formatMonto(monto: number | null): string {
     if (monto == null) return '—';
     return `S/ ${Number(monto).toFixed(2)}`;
+  }
+
+  referenciaDelPago(pago: PagoListResponse): string | null {
+    return resumenDeReferencia(pago.metodoPago, pago.referenciaOperacion, pago.ultimosDigitos);
   }
 
   metodoPagoLabel(m: string | null): string {
