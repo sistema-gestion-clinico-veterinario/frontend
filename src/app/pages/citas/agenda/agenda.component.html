@@ -349,7 +349,7 @@
                   @if (canViewAllCitas()) {
                     <div class="flex flex-col gap-1.5">
                       <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                        <app-vet-icon name="usuario" class="text-[10px]" /> Veterinario
+                        <app-vet-icon name="usuario" class="text-[10px]" /> Profesional
                       </label>
                       <div class="relative" (click)="$event.stopPropagation()">
                         <button type="button" (click)="showVeterinarioFilter.set(!showVeterinarioFilter())"
@@ -362,7 +362,7 @@
                             class="absolute z-50 mt-1 w-full bg-white border border-slate-200  rounded-xl max-h-48 overflow-y-auto">
                             <button (click)="setVeterinarioFilter(null)" type="button"
                             class="w-full text-left px-4 py-2.5 text-sm text-slate-400 italic hover:bg-slate-50">Todos</button>
-                            @for (vet of veterinarios(); track vet) {
+                            @for (vet of profesionales(); track vet) {
                               <button (click)="setVeterinarioFilter(vet.value)" type="button"
                                 class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 hover:text-blue-700 border-t border-slate-50 transition-colors">
                                 {{ vet.label }}

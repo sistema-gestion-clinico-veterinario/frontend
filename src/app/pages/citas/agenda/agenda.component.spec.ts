@@ -201,13 +201,13 @@ describe('AgendaComponent', () => {
       expect(component.filteredMascotas()).toEqual([]);
     });
 
-    it('obtiene empleados una sola vez y expone como veterinarios solo los habilitados', () => {
+    it('obtiene empleados una sola vez y ofrece como profesionales a todo el personal activo', () => {
       const empleados = TestBed.inject(EmpleadoService);
       spyOn(empleados, 'listar').and.returnValue(of({
         data: {
           content: [
             { id: 1, nombre: 'Ana', apellido: 'Vet', activo: true, tiposEmpleado: ['Veterinario'], esVeterinario: true },
-            { id: 2, nombre: 'Luis', apellido: 'Admin', activo: true, tiposEmpleado: ['ADMINISTRATIVO'] },
+            { id: 2, nombre: 'Luis', apellido: 'Groomer', activo: true, tiposEmpleado: ['GROOMER'] },
             { id: 3, nombre: 'Eva', apellido: 'Inactiva', activo: false, tiposEmpleado: ['Veterinario'], esVeterinario: true }
           ]
         }
@@ -216,7 +216,10 @@ describe('AgendaComponent', () => {
       component.loadVeterinarios();
 
       expect(component.todosEmpleados().map(e => e.id)).toEqual([1, 2]);
-      expect(component.veterinarios()).toEqual([{ label: 'Ana Vet', value: 1 }]);
+      expect(component.profesionales()).toEqual([
+        { label: 'Ana Vet', value: 1 },
+        { label: 'Luis Groomer', value: 2 }
+      ]);
     });
   });
 });
