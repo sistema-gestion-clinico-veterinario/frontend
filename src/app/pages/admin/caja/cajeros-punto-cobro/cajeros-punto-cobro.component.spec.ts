@@ -31,7 +31,7 @@ describe('CajerosPuntoCobroComponent', () => {
   it('separa a los asignados del resto del personal', () => {
     expect(component.asignados().map(c => c.usuarioId)).toEqual([21]);
     expect(component.disponibles().map(c => c.usuarioId)).toEqual([22, 24]);
-    expect(texto()).toContain('Asignados (1)');
+    expect(texto()).toContain('1 cajero asignado');
   });
 
   it('asignar y quitar mueven a la persona entre las listas', () => {
@@ -65,10 +65,41 @@ describe('CajerosPuntoCobroComponent', () => {
     expect(component.hayCambios()).toBeFalse();
   });
 
-  it('guarda la selección, avisa y cierra', () => {
+  it('alternar con la casilla asigna y quita a la persona', () => {
+    const casilla = (nombre: string) => Array.from(fixture.nativeElement.querySelectorAll('li') as NodeListOf<HTMLElement>)
+      .find(li => li.textContent?.includes(nombre))!.querySelector('input') as HTMLInputElement;
+
+    expect(casilla('Ana Pérez').checked).toBeTrue();
+    expect(casilla('Luis Rojas').checked).toBeFalse();
+
+    casilla('Luis Rojas').click();
+    expect(component.seleccion()).toEqual([21, 22]);
+    casilla('Ana Pérez').click();
+    expect(component.seleccion()).toEqual([22]);
+  });
+
+  it('lista a todo el personal, también al ya asignado, y la búsqueda filtra', () => {
+    expect(component.visibles().map(c => c.usuarioId)).toEqual([21, 22, 24]);
+    component.busqueda.set('diaz');
+    expect(component.visibles().map(c => c.usuarioId)).toEqual([24]);
+  });
+
+  it('los botones de guardar y descartar aparecen solo con cambios', () => {
+    const botones = () => Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).map(b => b.textContent?.trim());
+    expect(botones()).toEqual([]);
+
+    component.asignar(22);
+    fixture.detectChanges();
+    expect(botones()).toEqual(['Descartar', 'Guardar cajeros']);
+
+    component.descartar();
+    fixture.detectChanges();
+    expect(component.seleccion()).toEqual([21]);
+    expect(botones()).toEqual([]);
+  });
+
+  it('guarda la selección, avisa y deja lo guardado como nuevo punto de partida', () => {
     const guardar = spyOn(cajaService, 'asignarCajeros').and.returnValue(of({ success: true, message: 'ok', data: { asignados: [], disponibles: [] } }));
-    let cerrado = false;
-    component.cerrar.subscribe(() => (cerrado = true));
     component.asignar(22);
     component.quitar(21);
 
@@ -76,20 +107,19 @@ describe('CajerosPuntoCobroComponent', () => {
 
     expect(guardar).toHaveBeenCalledOnceWith(3, 7, [22]);
     expect(aviso).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'success' }));
-    expect(cerrado).toBeTrue();
+    expect(component.hayCambios()).toBeFalse();
+    expect(component.guardando()).toBeFalse();
   });
 
   it('muestra el error del servidor y no cierra si falla al guardar', () => {
     spyOn(cajaService, 'asignarCajeros').and.returnValue(throwError(() => ({ error: { message: 'Solo se puede asignar personal activo de esta sede' } })));
-    let cerrado = false;
-    component.cerrar.subscribe(() => (cerrado = true));
     component.asignar(22);
 
     component.guardar();
     fixture.detectChanges();
 
     expect(texto()).toContain('Solo se puede asignar personal activo de esta sede');
-    expect(cerrado).toBeFalse();
+    expect(component.hayCambios()).toBeTrue();
     expect(component.guardando()).toBeFalse();
   });
 });
