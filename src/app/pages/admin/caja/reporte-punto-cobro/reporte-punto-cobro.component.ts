@@ -84,6 +84,12 @@ export class ReportePuntoCobroComponent implements OnInit {
     });
   }
 
+  cambiarFecha(campo: 'desde' | 'hasta', valor: string): void {
+    if (campo === 'desde') this.desde = valor;
+    else this.hasta = valor;
+    this.cargar();
+  }
+
   elegirPunto(id: number | string): void {
     this.puntoId.set(Number(id));
     this.cargar();

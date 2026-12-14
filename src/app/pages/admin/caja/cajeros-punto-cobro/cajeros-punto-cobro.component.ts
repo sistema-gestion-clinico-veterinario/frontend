@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { CajaService } from '../../../../core/services/caja.service';
@@ -20,7 +20,6 @@ export class CajerosPuntoCobroComponent implements OnInit {
 
   readonly companyId = input.required<number>();
   readonly punto = input.required<{ id: number; nombre: string }>();
-  readonly cerrar = output<void>();
 
   readonly cargando = signal(true);
   readonly guardando = signal(false);
@@ -28,7 +27,7 @@ export class CajerosPuntoCobroComponent implements OnInit {
   readonly personal = signal<CajeroDePunto[]>([]);
   readonly seleccion = signal<number[]>([]);
   readonly busqueda = signal('');
-  private original: number[] = [];
+  private readonly original = signal<number[]>([]);
 
   readonly asignados = computed(() => this.personal().filter(p => this.seleccion().includes(p.usuarioId)));
   readonly disponibles = computed(() => {
@@ -36,9 +35,13 @@ export class CajerosPuntoCobroComponent implements OnInit {
     return this.personal().filter(p => !this.seleccion().includes(p.usuarioId)
       && (!texto || sinTildes(`${p.nombre} ${p.email ?? ''}`).includes(texto)));
   });
+  readonly visibles = computed(() => {
+    const texto = sinTildes(this.busqueda());
+    return this.personal().filter(p => !texto || sinTildes(`${p.nombre} ${p.email ?? ''}`).includes(texto));
+  });
   readonly hayCambios = computed(() => {
     const actual = [...this.seleccion()].sort((a, b) => a - b);
-    const base = [...this.original].sort((a, b) => a - b);
+    const base = [...this.original()].sort((a, b) => a - b);
     return actual.length !== base.length || actual.some((id, i) => id !== base[i]);
   });
 
@@ -48,8 +51,8 @@ export class CajerosPuntoCobroComponent implements OnInit {
         const datos = res.data;
         const lista = [...(datos?.asignados ?? []), ...(datos?.disponibles ?? [])];
         this.personal.set(lista);
-        this.original = (datos?.asignados ?? []).map(c => c.usuarioId);
-        this.seleccion.set([...this.original]);
+        this.original.set((datos?.asignados ?? []).map(c => c.usuarioId));
+        this.seleccion.set([...this.original()]);
         this.cargando.set(false);
       },
       error: err => {
@@ -57,6 +60,20 @@ export class CajerosPuntoCobroComponent implements OnInit {
         this.error.set(err?.error?.message ?? 'No se pudo cargar el personal.');
       }
     });
+  }
+
+  estaAsignado(id: number): boolean {
+    return this.seleccion().includes(id);
+  }
+
+  alternar(id: number): void {
+    if (this.estaAsignado(id)) this.quitar(id);
+    else this.asignar(id);
+  }
+
+  descartar(): void {
+    this.seleccion.set([...this.original()]);
+    this.error.set(null);
   }
 
   asignar(id: number): void {
@@ -74,8 +91,8 @@ export class CajerosPuntoCobroComponent implements OnInit {
     this.cajaService.asignarCajeros(this.punto().id, this.companyId(), this.seleccion()).subscribe({
       next: () => {
         this.guardando.set(false);
+        this.original.set([...this.seleccion()]);
         this.messageService.add({ severity: 'success', summary: 'Cajeros actualizados', detail: `Se guardó la asignación de «${this.punto().nombre}».` });
-        this.cerrar.emit();
       },
       error: err => {
         this.guardando.set(false);
