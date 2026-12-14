@@ -62,6 +62,7 @@ import { DevolucionPagoDialogComponent } from './devolucion-pago-dialog/devoluci
 import type { AppointmentFormContext } from './appointment-form-panel/appointment-form-context';
 import { TAMANO_MAXIMO_PAGINA } from '../../../core/constants/paginacion.constants';
 import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
+import { personalDelServicio } from '../../../shared/utils/personal-del-servicio.util';
 export type Vista = 'lista' | 'dia' | 'semana' | 'mes';
 export type PeriodoAgenda = '' | 'hoy' | '7dias' | '30dias' | 'personalizado';
 
@@ -866,16 +867,7 @@ export class AgendaComponent implements OnInit, OnDestroy {
   private filterEmpleadosByServicio(servicioId: number | null) {
     if (!servicioId) { this.empleadosDelServicio.set([]); return; }
     const servicio = this.serviciosConDetalle().find(s => s.id === servicioId);
-    const todos = this.todosEmpleados();
-    if (!servicio?.tipoEmpleadoId) {
-      this.empleadosDelServicio.set(todos.map(e => ({ label: `${e.nombre} ${e.apellido}`, value: e.id })));
-      return;
-    }
-    const filtered = todos.filter(e =>
-      e.tipoEmpleadoIds.includes(servicio.tipoEmpleadoId!)
-      && (!servicio.especialidadId || e.especialidadIds.includes(servicio.especialidadId))
-    );
-    this.empleadosDelServicio.set(filtered.map(e => ({ label: `${e.nombre} ${e.apellido}`, value: e.id })));
+    this.empleadosDelServicio.set(personalDelServicio(this.todosEmpleados(), servicio));
   }
 
   onFechaCitaChange(event: Event) {

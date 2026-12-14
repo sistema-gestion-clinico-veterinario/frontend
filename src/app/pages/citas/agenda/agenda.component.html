@@ -705,7 +705,7 @@
                                           }
                                         }
                                         @if (mostrarReservaRapida()) {
-                                          <app-reserva-rapida-dialog [veterinarios]="veterinarios()" [servicios]="serviciosConDetalle()"
+                                          <app-reserva-rapida-dialog [empleados]="todosEmpleados()" [servicios]="serviciosConDetalle()"
                                             (closed)="mostrarReservaRapida.set(false)" (reservado)="alReservarRapido()" />
                                         }
                                         @if (citaPorVincular(); as citaVincular) {

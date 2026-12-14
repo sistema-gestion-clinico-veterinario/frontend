@@ -14,16 +14,6 @@
     <div class="space-y-4 overflow-y-auto px-5 py-4">
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div class="flex flex-col gap-1.5">
-          <label for="rrVeterinario" class="text-xs font-semibold text-slate-600">Veterinario <span class="text-rose-500">*</span></label>
-          <select id="rrVeterinario" [ngModel]="veterinarioId()" (ngModelChange)="elegirVeterinario($event)"
-            class="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold outline-none focus:border-blue-500">
-            <option [ngValue]="null">Selecciona</option>
-            @for (vet of veterinarios(); track vet.value) {
-              <option [ngValue]="vet.value">{{ vet.label }}</option>
-            }
-          </select>
-        </div>
-        <div class="flex flex-col gap-1.5">
           <label for="rrServicio" class="text-xs font-semibold text-slate-600">Servicio <span class="text-rose-500">*</span></label>
           <select id="rrServicio" [ngModel]="servicioId()" (ngModelChange)="elegirServicio($event)"
             class="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold outline-none focus:border-blue-500">
@@ -32,6 +22,19 @@
               <option [ngValue]="servicio.id">{{ servicio.nombre }}</option>
             }
           </select>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="rrPersonal" class="text-xs font-semibold text-slate-600">Profesional <span class="text-rose-500">*</span></label>
+          <select id="rrPersonal" [ngModel]="veterinarioId()" (ngModelChange)="elegirVeterinario($event)" [disabled]="!servicioId()"
+            class="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold outline-none focus:border-blue-500 disabled:bg-slate-50 disabled:text-slate-400">
+            <option [ngValue]="null">{{ servicioId() ? 'Selecciona' : 'Elige primero el servicio' }}</option>
+            @for (persona of personalDisponible(); track persona.value) {
+              <option [ngValue]="persona.value">{{ persona.label }}</option>
+            }
+          </select>
+          @if (servicioId() && personalDisponible().length === 0) {
+            <p class="text-[11px] text-rose-500">No hay personal habilitado para este servicio.</p>
+          }
         </div>
       </div>
 
@@ -57,7 +60,7 @@
             @if (cargandoHorarios()) {
               <p class="text-xs text-slate-500">Buscando horarios...</p>
             } @else if (horarios().length === 0) {
-              <p class="text-xs font-semibold text-slate-600">No hay horarios libres ese día. Prueba otra fecha u otro veterinario.</p>
+              <p class="text-xs font-semibold text-slate-600">No hay horarios libres ese día. Prueba otra fecha u otro profesional.</p>
             } @else {
               <div class="flex flex-wrap gap-1.5" role="group" aria-label="Horarios disponibles">
                 @for (slot of horarios(); track slot) {
