@@ -73,6 +73,47 @@ describe('CajaComponent', () => {
       expect(listar).not.toHaveBeenCalled();
     });
 
+    it('el administrador abre cajeros y reporte de un punto desde el modal', () => {
+      component.puntos.set([punto({ id: 4, nombre: 'Mostrador 4' })]);
+      component.showPuntos.set(true);
+      fixture.detectChanges();
+      const boton = (nombre: string) => Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+        .find(b => b.textContent?.trim() === nombre);
+
+      boton('Reporte')!.click();
+      expect(component.reporteAbierto()).toBeTrue();
+      expect(component.reportePuntoInicial()).toBe(4);
+
+      component.cerrarReporte();
+      expect(component.reporteAbierto()).toBeFalse();
+
+      boton('Cajeros')!.click();
+      expect(component.puntoDeCajeros()?.id).toBe(4);
+    });
+
+    it('un cajero con puntos asignados ve el reporte de sus cajas; sin asignación no', () => {
+      (component as any).authStore.setAuth({ roles: ['ROLE_CAJERO'], companyId: 7, activeRolePurpose: 'CUSTOM', menu: [] } as any);
+      spyOn(cajaService, 'misPuntosCobro').and.returnValues(
+        of({ success: true, message: 'ok', data: [{ id: 4, nombre: 'Mostrador 4', activa: true }] }),
+        of({ success: true, message: 'ok', data: [] }));
+      const botonReporte = () => Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+        .find(b => b.textContent?.includes('Reporte de mis cajas'));
+
+      (component as any).cargarPuntosAsignados();
+      fixture.detectChanges();
+      expect(botonReporte()).toBeDefined();
+
+      (component as any).cargarPuntosAsignados();
+      fixture.detectChanges();
+      expect(botonReporte()).toBeUndefined();
+    });
+
+    it('el administrador no consulta sus puntos asignados', () => {
+      const mios = spyOn(cajaService, 'misPuntosCobro');
+      (component as any).cargarPuntosAsignados();
+      expect(mios).not.toHaveBeenCalled();
+    });
+
     it('muestra Puntos de cobro a un administrador de empresa', () => {
       fixture.detectChanges();
 

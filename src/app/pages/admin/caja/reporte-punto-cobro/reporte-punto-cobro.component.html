@@ -1,0 +1,161 @@
+<div class="fixed inset-0 z-[210] flex items-center justify-center bg-slate-900/50 p-4">
+  <div class="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white" role="dialog" aria-label="Reporte del punto de cobro">
+    <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+      <div>
+        <h2 class="font-bold text-slate-900">Reporte del punto de cobro</h2>
+        <p class="text-xs text-slate-500">Ingresos, egresos, ventas y turnos de cada caja.</p>
+      </div>
+      <button aria-label="Cerrar" type="button" (click)="cerrar.emit()" class="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100"><app-vet-icon name="cerrar" class="text-xs" /></button>
+    </div>
+
+    @if (cargandoPuntos()) {
+      <p class="px-5 py-10 text-center text-sm text-slate-400">Cargando...</p>
+    } @else if (puntos().length === 0) {
+      <p class="px-5 py-10 text-center text-sm text-slate-500">No tienes puntos de cobro asignados. Pide a un administrador que te asigne uno.</p>
+    } @else {
+      <div class="flex flex-wrap items-end gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3">
+        <label class="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Punto de cobro
+          <select id="reportePunto" [ngModel]="puntoId()" (ngModelChange)="elegirPunto($event)" class="h-9 min-w-[180px] rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium normal-case tracking-normal text-slate-700">
+            @for (punto of puntos(); track punto.id) { <option [ngValue]="punto.id">{{ punto.nombre }}{{ punto.activa ? '' : ' (desactivado)' }}</option> }
+          </select>
+        </label>
+        <div class="flex flex-wrap gap-1" role="group" aria-label="Periodo">
+          @for (opcion of periodos; track opcion.valor) {
+            <button type="button" (click)="elegirPeriodo(opcion.valor)" [attr.aria-pressed]="periodo() === opcion.valor"
+              class="h-9 rounded-lg border px-3 text-xs font-bold"
+              [class]="periodo() === opcion.valor ? 'border-blue-500 bg-blue-500 text-white' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'">{{ opcion.etiqueta }}</button>
+          }
+        </div>
+        @if (periodo() === 'RANGO') {
+          <label class="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Desde
+            <input id="reporteDesde" type="date" [(ngModel)]="desde" class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm normal-case tracking-normal text-slate-700" />
+          </label>
+          <label class="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Hasta
+            <input id="reporteHasta" type="date" [(ngModel)]="hasta" class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm normal-case tracking-normal text-slate-700" />
+          </label>
+          <button type="button" (click)="cargar()" [disabled]="!rangoValido || cargando()" class="h-9 rounded-lg bg-blue-500 px-4 text-xs font-bold text-white hover:bg-blue-600 disabled:opacity-50">Ver reporte</button>
+        }
+      </div>
+
+      <div class="space-y-5 overflow-y-auto px-5 py-4">
+        @if (error()) {
+          <p class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">{{ error() }}</p>
+        }
+        @if (cargando()) {
+          <p class="py-10 text-center text-sm text-slate-400">Cargando reporte...</p>
+        } @else if (reporte(); as r) {
+          <p class="text-xs text-slate-500">{{ r.nombre }} · del {{ fechaCorta(r.desde) }} al {{ fechaCorta(r.hasta) }}</p>
+
+          <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div class="rounded-xl border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Ingresos</p><p class="text-lg font-bold text-emerald-600">{{ monto(r.totales.ingresos) }}</p></div>
+            <div class="rounded-xl border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Egresos</p><p class="text-lg font-bold text-rose-600">{{ monto(r.totales.egresos) }}</p></div>
+            <div class="rounded-xl border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Devoluciones</p><p class="text-lg font-bold text-slate-700">{{ monto(r.totales.devoluciones) }}</p></div>
+            <div class="rounded-xl border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Saldo</p><p class="text-lg font-bold text-blue-600">{{ monto(r.totales.saldo) }}</p></div>
+            <div class="rounded-xl border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Cobros</p><p class="text-lg font-bold text-slate-800">{{ r.totales.cobros }}</p><p class="text-[11px] text-slate-500">{{ r.totales.ventasDeProductos }} de productos · {{ r.totales.cobrosDeCitas }} de citas</p></div>
+            <div class="rounded-xl border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Ticket promedio</p><p class="text-lg font-bold text-slate-800">{{ monto(r.totales.ticketPromedio) }}</p></div>
+            <div class="rounded-xl border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Unidades vendidas</p><p class="text-lg font-bold text-slate-800">{{ r.totales.unidadesVendidas }}</p></div>
+            <div class="rounded-xl border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Vueltos entregados</p><p class="text-lg font-bold text-slate-800">{{ monto(r.vueltos.totalVuelto) }}</p><p class="text-[11px] text-slate-500">{{ r.vueltos.operacionesConVuelto }} {{ r.vueltos.operacionesConVuelto === 1 ? 'operación' : 'operaciones' }}</p></div>
+          </div>
+
+          <section>
+            <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Ingresos por método de pago</h3>
+            @if (metodos().length === 0) {
+              <p class="text-sm text-slate-400">Sin ingresos en este periodo.</p>
+            } @else {
+              <div class="flex flex-wrap gap-2">
+                @for (m of metodos(); track m.etiqueta) { <span class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-600">{{ m.etiqueta }}: <b class="text-slate-800">{{ monto(m.total) }}</b></span> }
+              </div>
+            }
+          </section>
+
+          <section>
+            <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Cajeros asignados</h3>
+            @if (r.asignados.length === 0) {
+              <p class="text-sm text-slate-400">Este punto no tiene cajeros asignados.</p>
+            } @else {
+              <div class="flex flex-wrap gap-2">
+                @for (c of r.asignados; track c.usuarioId) { <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{{ c.nombre }}</span> }
+              </div>
+            }
+          </section>
+
+          <section>
+            <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Ventas por cajero</h3>
+            @if (r.vendedores.length === 0) {
+              <p class="text-sm text-slate-400">Nadie registró cobros en este periodo.</p>
+            } @else {
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-400"><tr><th class="px-3 py-2">Cajero</th><th class="px-3 py-2 text-right">Cobros</th><th class="px-3 py-2 text-right">Ingresos</th></tr></thead>
+                  <tbody>
+                    @for (v of r.vendedores; track v.nombre; let primero = $first) {
+                      <tr class="border-t border-slate-100"><td class="px-3 py-2 font-semibold text-slate-700">{{ v.nombre }}@if (primero && r.vendedores.length > 1) { <span class="ml-2 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-600">Mayor venta</span> }</td><td class="px-3 py-2 text-right">{{ v.cobros }}</td><td class="px-3 py-2 text-right font-semibold">{{ monto(v.ingresos) }}</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+
+          <div class="grid gap-5 lg:grid-cols-2">
+            <section>
+              <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Productos más vendidos</h3>
+              @if (r.masVendidos.length === 0) {
+                <p class="text-sm text-slate-400">No se vendieron productos en este periodo.</p>
+              } @else {
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-400"><tr><th class="px-3 py-2">Producto</th><th class="px-3 py-2 text-right">Cant.</th><th class="px-3 py-2 text-right">Monto</th></tr></thead>
+                    <tbody>@for (p of r.masVendidos; track p.productoId) { <tr class="border-t border-slate-100"><td class="px-3 py-2 text-slate-700">{{ p.nombre }}</td><td class="px-3 py-2 text-right">{{ p.cantidad }}</td><td class="px-3 py-2 text-right font-semibold">{{ monto(p.monto) }}</td></tr> }</tbody>
+                  </table>
+                </div>
+              }
+            </section>
+            <section>
+              <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Productos menos vendidos</h3>
+              @if (r.menosVendidos.length === 0) {
+                <p class="text-sm text-slate-400">No se vendieron productos en este periodo.</p>
+              } @else {
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-400"><tr><th class="px-3 py-2">Producto</th><th class="px-3 py-2 text-right">Cant.</th><th class="px-3 py-2 text-right">Monto</th></tr></thead>
+                    <tbody>@for (p of r.menosVendidos; track p.productoId) { <tr class="border-t border-slate-100"><td class="px-3 py-2 text-slate-700">{{ p.nombre }}</td><td class="px-3 py-2 text-right">{{ p.cantidad }}</td><td class="px-3 py-2 text-right font-semibold">{{ monto(p.monto) }}</td></tr> }</tbody>
+                  </table>
+                </div>
+              }
+              <p class="mt-1 text-[11px] text-slate-400">Entre los productos que sí se vendieron en el periodo.</p>
+            </section>
+          </div>
+
+          <section>
+            <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Turnos</h3>
+            @if (r.turnos.length === 0) {
+              <p class="text-sm text-slate-400">Esta caja no tuvo turnos en este periodo.</p>
+            } @else {
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-400"><tr><th class="px-3 py-2">Cajero</th><th class="px-3 py-2">Apertura</th><th class="px-3 py-2">Cierre</th><th class="px-3 py-2 text-right">Cobros</th><th class="px-3 py-2 text-right">Ingresos</th><th class="px-3 py-2 text-right">Egresos</th><th class="px-3 py-2 text-right">Devol.</th><th class="px-3 py-2 text-right">Contado</th><th class="px-3 py-2 text-right">Diferencia</th></tr></thead>
+                  <tbody>
+                    @for (t of r.turnos; track t.sesionId) {
+                      <tr class="border-t border-slate-100">
+                        <td class="px-3 py-2"><p class="font-semibold text-slate-700">{{ t.abiertaPor || '—' }}</p>@if (t.cerradaPor && t.cerradaPor !== t.abiertaPor) { <p class="text-[10px] text-slate-400">Cerró: {{ t.cerradaPor }}</p> }</td>
+                        <td class="px-3 py-2 text-slate-600">{{ fecha(t.abiertaAt) }}</td>
+                        <td class="px-3 py-2 text-slate-600">@if (t.abierta) { <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Abierta</span> } @else { {{ fecha(t.cerradaAt) }} }</td>
+                        <td class="px-3 py-2 text-right">{{ t.cobros }}</td>
+                        <td class="px-3 py-2 text-right font-semibold">{{ monto(t.ingresos) }}</td>
+                        <td class="px-3 py-2 text-right">{{ monto(t.egresos) }}</td>
+                        <td class="px-3 py-2 text-right">{{ monto(t.devoluciones) }}</td>
+                        <td class="px-3 py-2 text-right">{{ monto(t.efectivoContado) }}</td>
+                        <td class="px-3 py-2 text-right font-bold" [class.text-rose-600]="(t.diferencia ?? 0) < 0" [class.text-emerald-600]="(t.diferencia ?? 0) > 0">{{ monto(t.diferencia) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+        }
+      </div>
+    }
+  </div>
+</div>

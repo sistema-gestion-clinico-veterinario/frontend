@@ -13,6 +13,9 @@
         @if (puedeGestionarPuntos()) {
           <button type="button" (click)="abrirPuntos()" class="flex h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-white lg:h-[50px] lg:px-4"><app-vet-icon name="escritorio" class="text-slate-400" />Puntos de cobro</button>
         }
+        @if (tienePuntosAsignados()) {
+          <button type="button" (click)="abrirReporte()" class="flex h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-white lg:h-[50px] lg:px-4"><app-vet-icon name="historial" class="text-slate-400" />Reporte de mis cajas</button>
+        }
         @if (sesionCaja(); as sesion) {
           <div class="col-span-2 flex h-[50px] min-w-[200px] items-center justify-center gap-3 rounded-xl px-4 text-left lg:col-span-1 lg:justify-start border border-emerald-200 bg-emerald-50">
             <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-emerald-600"><app-vet-icon name="candado-abierto" class="text-sm" /></span>
@@ -363,6 +366,8 @@
                 @if (punto.vinculada) {
                   <button type="button" (click)="desvincularPunto(punto)" [disabled]="trabajandoPuntos() || punto.sesionAbierta" class="h-8 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50">Quitar equipo</button>
                 }
+                <button type="button" (click)="puntoDeCajeros.set(punto)" [disabled]="trabajandoPuntos()" class="h-8 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50">Cajeros</button>
+                <button type="button" (click)="abrirReporte(punto)" [disabled]="trabajandoPuntos()" class="h-8 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50">Reporte</button>
                 <button type="button" (click)="cambiarActividadPunto(punto)" [disabled]="trabajandoPuntos() || punto.sesionAbierta" class="h-8 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50">{{ punto.activa ? 'Desactivar' : 'Activar' }}</button>
               </div>
             }
@@ -398,4 +403,12 @@
       <div class="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4"><button type="button" (click)="cancelarVinculacion()" [disabled]="trabajandoPuntos()" class="h-10 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-600 disabled:opacity-40">Cancelar</button><button type="button" (click)="vincularPunto()" [disabled]="trabajandoPuntos()" class="h-10 rounded-lg bg-blue-500 px-4 text-sm font-bold text-white hover:bg-blue-600 disabled:opacity-50">{{ trabajandoPuntos() ? 'Registrando...' : 'Registrar equipo' }}</button></div>
     </div>
   </div>
+}
+
+@if (reporteAbierto()) {
+  <app-reporte-punto-cobro [companyId]="companyId" [puntoInicialId]="reportePuntoInicial()" (cerrar)="cerrarReporte()" />
+}
+
+@if (puntoDeCajeros(); as puntoElegido) {
+  <app-cajeros-punto-cobro [companyId]="companyId" [punto]="puntoElegido" (cerrar)="puntoDeCajeros.set(null)" />
 }

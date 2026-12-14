@@ -10,6 +10,8 @@ import { CajaService } from '../../../core/services/caja.service';
 import { AuthStore } from '../../../store/auth.store';
 import { ArqueoMetodo, MetodoDigital, MovimientoCajaResponse, ResumenCajaResponse, SesionCajaResponse } from '../../../models/response/movimiento-caja-response';
 import { EstadoEquipo, PuntoCobro } from '../../../models/response/punto-cobro';
+import { ReportePuntoCobroComponent } from './reporte-punto-cobro/reporte-punto-cobro.component';
+import { CajerosPuntoCobroComponent } from './cajeros-punto-cobro/cajeros-punto-cobro.component';
 import { hasMeaningfulText, isDateRangeValid } from '../../../core/utils/input-validation.util';
 import { normalizeText } from '../../../core/utils/normalize-text.util';
 import { PagoService } from '../../../core/services/pago.service';
@@ -36,7 +38,7 @@ import {
 @Component({
   selector: 'app-caja',
   standalone: true,
-  imports: [VetIconComponent, FormsModule, ToastModule, PaginatorModule, OperacionComprobanteComponent],
+  imports: [VetIconComponent, FormsModule, ToastModule, PaginatorModule, OperacionComprobanteComponent, ReportePuntoCobroComponent, CajerosPuntoCobroComponent],
   providers: [MessageService],
   templateUrl: './caja.component.html',
   styleUrl: './caja.component.scss'
@@ -76,6 +78,10 @@ export class CajaComponent implements OnInit, OnDestroy {
   editandoPuntoId = signal<number | null>(null);
   puntoAVincular = signal<PuntoCobro | null>(null);
   sesionAjenaId = signal<number | null>(null);
+  reporteAbierto = signal(false);
+  reportePuntoInicial = signal<number | null>(null);
+  puntoDeCajeros = signal<PuntoCobro | null>(null);
+  tienePuntosAsignados = signal(false);
   nuevoPuntoNombre = '';
   nombreEditado = '';
   nombreEquipo = '';
@@ -199,6 +205,25 @@ export class CajaComponent implements OnInit, OnDestroy {
     this.cargarEstadoEquipo();
     this.conectarActualizacionCaja();
     this.cargarProductos();
+    this.cargarPuntosAsignados();
+  }
+
+  private cargarPuntosAsignados() {
+    if (this.puedeGestionarPuntos() || !this.companyId) return;
+    this.cajaService.misPuntosCobro(this.companyId).subscribe({
+      next: res => this.tienePuntosAsignados.set((res.data ?? []).length > 0),
+      error: () => this.tienePuntosAsignados.set(false)
+    });
+  }
+
+  abrirReporte(punto?: PuntoCobro) {
+    this.reportePuntoInicial.set(punto?.id ?? null);
+    this.reporteAbierto.set(true);
+  }
+
+  cerrarReporte() {
+    this.reporteAbierto.set(false);
+    this.reportePuntoInicial.set(null);
   }
 
   private cargarProductos() {
