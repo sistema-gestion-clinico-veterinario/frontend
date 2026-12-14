@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { ReportePuntoCobroComponent, fechaIso } from './reporte-punto-cobro.component';
 import { CajaService } from '../../../../core/services/caja.service';
 import { ReportePuntoCobro } from '../../../../models/response/reporte-punto-cobro';
@@ -118,14 +118,12 @@ describe('ReportePuntoCobroComponent', () => {
     component.elegirPeriodo('RANGO');
     expect(pedir).not.toHaveBeenCalled();
 
-    component.desde = '2026-12-10';
-    component.hasta = '2026-12-01';
-    component.cargar();
+    component.cambiarFecha('hasta', '2026-12-01');
+    component.cambiarFecha('desde', '2026-12-10');
     expect(pedir).not.toHaveBeenCalled();
     expect(component.rangoValido).toBeFalse();
 
-    component.hasta = '2026-12-12';
-    component.cargar();
+    component.cambiarFecha('hasta', '2026-12-12');
     expect(pedir).toHaveBeenCalledOnceWith(1, 7, '2026-12-10', '2026-12-12');
   });
 
@@ -155,6 +153,28 @@ describe('ReportePuntoCobroComponent', () => {
     expect(component.metodos().find(m => m.etiqueta === 'Efectivo')!.porcentaje).toBe(45);
     expect(component.vendedores()[0].porcentaje).toBe(100);
     expect(component.vendedores()[1].porcentaje).toBe(75);
+  });
+
+  it('mientras recarga mantiene el reporte anterior a la vista, atenuado, sin pantalla de carga', () => {
+    const respuesta = new Subject<any>();
+    const pedir = spyOn(cajaService, 'reportePuntoCobro').and.returnValue(of({ success: true, message: 'ok', data: reporte() }));
+    crear([{ id: 1, nombre: 'Caja 1', activa: true }, { id: 2, nombre: 'Caja 2', activa: true }]);
+    pedir.and.returnValue(respuesta);
+
+    component.elegirPunto('2');
+    fixture.detectChanges();
+
+    expect(component.cargando()).toBeTrue();
+    expect(texto()).toContain('S/ 350.00');
+    expect(texto()).toContain('Actualizando');
+    expect(texto()).not.toContain('Cargando');
+    expect((fixture.nativeElement as HTMLElement).querySelector('[aria-busy="true"]')).not.toBeNull();
+
+    respuesta.next({ success: true, message: 'ok', data: reporte({ nombre: 'Caja 2' }) });
+    respuesta.complete();
+    fixture.detectChanges();
+    expect(texto()).not.toContain('Actualizando');
+    expect((fixture.nativeElement as HTMLElement).querySelector('[aria-busy="true"]')).toBeNull();
   });
 
   it('el botón Volver a caja emite el cierre', () => {

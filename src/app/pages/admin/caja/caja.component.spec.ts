@@ -73,17 +73,16 @@ describe('CajaComponent', () => {
       expect(listar).not.toHaveBeenCalled();
     });
 
-    it('cada punto muestra solo Ver reporte y Configurar hasta que se despliega', () => {
+    it('cada punto muestra solo dos botones hasta que se despliega', () => {
       component.puntos.set([punto({ id: 4, nombre: 'Mostrador 4' })]);
       component.showPuntos.set(true);
       fixture.detectChanges();
-      const botones = () => Array.from(fixture.nativeElement.querySelectorAll('[role="dialog"] button') as NodeListOf<HTMLButtonElement>)
-        .map(b => b.textContent?.trim());
+      const botones = () => Array.from(fixture.nativeElement.querySelectorAll('[role="dialog"] .rounded-xl button') as NodeListOf<HTMLButtonElement>)
+        .map(b => b.textContent?.trim()).filter(texto => texto !== 'Agregar');
 
       expect(botones()).toContain('Ver reporte');
-      expect(botones()).toContain('Configurar');
-      expect(botones()).not.toContain('Cambiar nombre');
-      expect(botones()).not.toContain('Desactivar');
+      expect(botones().length).toBe(2);
+      expect(botones()).not.toContain('Guardar');
       expect(fixture.nativeElement.querySelector('app-cajeros-punto-cobro')).toBeNull();
     });
 
@@ -95,8 +94,8 @@ describe('CajaComponent', () => {
 
       component.alternarConfiguracion(component.puntos()[0]);
       fixture.detectChanges();
-      expect(texto()).toContain('Cambiar nombre');
-      expect(texto()).toContain('Desactivar');
+      expect(texto()).toContain('Punto activo');
+      expect(fixture.nativeElement.querySelector('[role="switch"]')).not.toBeNull();
       expect(fixture.nativeElement.querySelectorAll('app-cajeros-punto-cobro').length).toBe(1);
 
       component.alternarConfiguracion(component.puntos()[1]);
