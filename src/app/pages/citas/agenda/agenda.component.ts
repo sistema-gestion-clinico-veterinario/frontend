@@ -227,7 +227,7 @@ export class AgendaComponent implements OnInit, OnDestroy {
   originalCitaEdit = signal<CitaResponse | null>(null);
   isEditing = computed(() => !!this.citaForm?.get('id')?.value && !this.isReprogramando());
   
-  veterinarios     = signal<{ label: string; value: number }[]>([]);
+  profesionales    = signal<{ label: string; value: number }[]>([]);
   clientes         = signal<{ label: string; value: number }[]>([]);
   filteredMascotas = signal<{ label: string; value: number }[]>([]);
   empresas         = signal<{ label: string; value: number }[]>([]);
@@ -465,7 +465,7 @@ export class AgendaComponent implements OnInit, OnDestroy {
 
   getVeterinarioFilterLabel(): string {
     if (!this.filterVeterinarioId) return 'Todos';
-    return this.veterinarios().find(v => v.value === this.filterVeterinarioId)?.label ?? 'Todos';
+    return this.profesionales().find(v => v.value === this.filterVeterinarioId)?.label ?? 'Todos';
   }
 
   setVeterinarioFilter(value: number | null) {
@@ -716,10 +716,8 @@ export class AgendaComponent implements OnInit, OnDestroy {
             especialidadIds: e.especialidadIds ?? []
           }))
         );
-        this.veterinarios.set(
-          empleadosActivos
-            .filter((e: any) => !!e.esVeterinario)
-            .map((e: any) => ({ label: `${e.nombre} ${e.apellido}`, value: e.id }))
+        this.profesionales.set(
+          empleadosActivos.map((e: any) => ({ label: `${e.nombre} ${e.apellido}`, value: e.id }))
         );
       }
     });
