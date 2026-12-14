@@ -80,7 +80,7 @@ export class CajaComponent implements OnInit, OnDestroy {
   sesionAjenaId = signal<number | null>(null);
   reporteAbierto = signal(false);
   reportePuntoInicial = signal<number | null>(null);
-  puntoDeCajeros = signal<PuntoCobro | null>(null);
+  puntoConfigurandoId = signal<number | null>(null);
   tienePuntosAsignados = signal(false);
   nuevoPuntoNombre = '';
   nombreEditado = '';
@@ -219,6 +219,16 @@ export class CajaComponent implements OnInit, OnDestroy {
   abrirReporte(punto?: PuntoCobro) {
     this.reportePuntoInicial.set(punto?.id ?? null);
     this.reporteAbierto.set(true);
+  }
+
+  verReporteDe(punto: PuntoCobro) {
+    this.showPuntos.set(false);
+    this.abrirReporte(punto);
+  }
+
+  alternarConfiguracion(punto: PuntoCobro) {
+    this.editandoPuntoId.set(null);
+    this.puntoConfigurandoId.set(this.puntoConfigurandoId() === punto.id ? null : punto.id);
   }
 
   cerrarReporte() {
@@ -772,6 +782,7 @@ export class CajaComponent implements OnInit, OnDestroy {
 
   abrirPuntos() {
     if (!this.puedeGestionarPuntos()) return;
+    this.puntoConfigurandoId.set(null);
     this.showPuntos.set(true);
     this.cargarPuntos();
   }

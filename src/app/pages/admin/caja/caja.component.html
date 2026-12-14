@@ -1,6 +1,9 @@
 <p-toast position="top-right" />
 
 <main class="mx-auto min-h-screen max-w-full space-y-4 overflow-x-hidden bg-blue-50">
+@if (reporteAbierto()) {
+  <app-reporte-punto-cobro [companyId]="companyId" [puntoInicialId]="reportePuntoInicial()" (cerrar)="cerrarReporte()" />
+} @else {
   <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
     <div class="flex items-center gap-3">
       <app-vet-icon name="cartera" class="shrink-0 text-2xl text-blue-500" />
@@ -253,6 +256,7 @@
       @if (totalRecords() > 0) { <div class="border-t border-slate-200"><p-paginator [first]="currentPage() * pageSize()" [rows]="pageSize()" [rowsPerPageOptions]="[10, 20, 50, 100]" [totalRecords]="totalRecords()" [showCurrentPageReport]="true" currentPageReportTemplate="{first}–{last} de {totalRecords}" styleClass="!border-none !bg-transparent !py-3" (onPageChange)="cargar($event)" /></div> }
     </section>
   }
+}
 </main>
 
 @if (productoUsoExcepcional(); as producto) {
@@ -336,53 +340,67 @@
 
 @if (showPuntos() && puedeGestionarPuntos()) {
   <div class="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/50 p-4">
-    <div class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <div class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white" role="dialog" aria-label="Puntos de cobro">
       <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-        <div><h2 class="font-bold text-slate-900">Puntos de cobro</h2><p class="text-xs text-slate-500">Cada punto tiene su propia caja. Registra el equipo de cada mostrador para que trabaje con la suya.</p></div>
+        <div><h2 class="font-bold text-slate-900">Puntos de cobro</h2><p class="text-xs text-slate-500">Cada punto tiene su propia caja, su equipo y sus cajeros.</p></div>
         <button aria-label="Cerrar" type="button" (click)="showPuntos.set(false)" class="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100"><app-vet-icon name="cerrar" class="text-xs" /></button>
       </div>
-      <div class="space-y-3 overflow-y-auto px-5 py-4">
+      <div class="space-y-2 overflow-y-auto px-5 py-4">
         @for (punto of puntos(); track punto.id) {
-          <div class="rounded-xl border border-slate-200 p-4" [class.opacity-60]="!punto.activa">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              @if (editandoPuntoId() === punto.id) {
-                <div class="flex items-center gap-2"><input [(ngModel)]="nombreEditado" maxlength="80" class="h-9 rounded-lg border border-slate-300 px-3 text-sm" /><button type="button" (click)="guardarNombrePunto(punto)" class="h-9 rounded-lg bg-blue-500 px-3 text-xs font-bold text-white">Guardar</button><button type="button" (click)="editandoPuntoId.set(null)" class="h-9 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-600">Cancelar</button></div>
-              } @else {
-                <p class="font-bold text-slate-800">{{ punto.nombre }}@if (punto.esEsteEquipo) { <span class="ml-2 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-600">Este equipo</span> }@if (!punto.activa) { <span class="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">Desactivado</span> }</p>
-              }
-              @if (puedeGestionarPuntos() && editandoPuntoId() !== punto.id) {
-                <button type="button" (click)="empezarARenombrar(punto)" class="text-xs font-semibold text-blue-600 hover:underline">Cambiar nombre</button>
-              }
+          @let abierto = puntoConfigurandoId() === punto.id;
+          <div class="rounded-xl border" [class]="abierto ? 'border-blue-300' : 'border-slate-200'" [class.opacity-60]="!punto.activa && !abierto">
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3">
+              <div class="min-w-0">
+                <p class="flex flex-wrap items-center gap-2 font-bold text-slate-800">{{ punto.nombre }}@if (punto.esEsteEquipo) { <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-600">Este equipo</span> }@if (!punto.activa) { <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">Desactivado</span> }</p>
+                <p class="mt-0.5 truncate text-xs text-slate-500"><i class="pi mr-1 text-[10px]" [class]="punto.sesionAbierta ? 'pi-lock-open text-emerald-600' : 'pi-lock text-slate-400'"></i>{{ punto.sesionAbierta ? 'Abierta por ' + (punto.abiertaPorNombre || 'otra persona') : 'Cerrada' }} · {{ punto.dispositivoNombre || 'Sin equipo registrado' }}</p>
+              </div>
+              <div class="flex shrink-0 gap-2">
+                <button type="button" (click)="verReporteDe(punto)" [disabled]="trabajandoPuntos()" class="h-8 rounded-lg border border-blue-500 px-3 text-xs font-bold text-blue-600 hover:bg-blue-50 disabled:opacity-50">Ver reporte</button>
+                <button type="button" (click)="alternarConfiguracion(punto)" [attr.aria-expanded]="abierto" class="h-8 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50">{{ abierto ? 'Cerrar' : 'Configurar' }}</button>
+              </div>
             </div>
-            <div class="mt-3 grid gap-2 rounded-lg bg-slate-50 px-3 py-2 sm:grid-cols-2">
-              <div class="flex min-w-0 items-start gap-2"><app-vet-icon name="escritorio" class="mt-0.5 text-xs text-blue-500" /><div class="min-w-0"><p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Equipo físico</p><p class="truncate text-xs font-bold text-slate-700">{{ punto.dispositivoNombre || 'Sin equipo registrado' }}</p>@if (punto.dispositivoInfo) { <p class="truncate text-[10px] text-slate-400">{{ punto.dispositivoInfo }}</p> }</div></div>
-              <div class="flex min-w-0 items-start gap-2"><i class="pi mt-0.5 text-xs" [class]="punto.sesionAbierta ? 'pi-lock-open text-emerald-600' : 'pi-lock text-slate-400'"></i><div class="min-w-0"><p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Estado de caja</p><p class="truncate text-xs font-bold text-slate-700">{{ punto.sesionAbierta ? 'Abierta por ' + (punto.abiertaPorNombre || 'otra persona') : 'Cerrada' }}</p></div></div>
-            </div>
-            @if (puedeGestionarPuntos()) {
-              <div class="mt-3 flex flex-wrap gap-2">
-                @if (punto.activa) {
-                  <button type="button" (click)="prepararVinculacion(punto)" [disabled]="trabajandoPuntos() || punto.sesionAbierta" class="h-8 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50">{{ punto.esEsteEquipo ? 'Renombrar este equipo' : punto.vinculada ? 'Reemplazar equipo' : 'Registrar este equipo aquí' }}</button>
-                }
-                @if (punto.vinculada) {
-                  <button type="button" (click)="desvincularPunto(punto)" [disabled]="trabajandoPuntos() || punto.sesionAbierta" class="h-8 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50">Quitar equipo</button>
-                }
-                <button type="button" (click)="puntoDeCajeros.set(punto)" [disabled]="trabajandoPuntos()" class="h-8 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50">Cajeros</button>
-                <button type="button" (click)="abrirReporte(punto)" [disabled]="trabajandoPuntos()" class="h-8 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50">Reporte</button>
-                <button type="button" (click)="cambiarActividadPunto(punto)" [disabled]="trabajandoPuntos() || punto.sesionAbierta" class="h-8 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50">{{ punto.activa ? 'Desactivar' : 'Activar' }}</button>
+            @if (abierto) {
+              <div class="space-y-3 border-t border-slate-200 bg-slate-50 p-3">
+                <div class="grid items-center gap-2 sm:grid-cols-[96px_1fr]">
+                  <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Nombre</p>
+                  @if (editandoPuntoId() === punto.id) {
+                    <div class="flex flex-wrap items-center gap-2"><input [(ngModel)]="nombreEditado" maxlength="80" aria-label="Nombre del punto de cobro" class="h-9 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm" /><button type="button" (click)="guardarNombrePunto(punto)" class="h-9 rounded-lg bg-blue-500 px-3 text-xs font-bold text-white">Guardar</button><button type="button" (click)="editandoPuntoId.set(null)" class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-600">Cancelar</button></div>
+                  } @else {
+                    <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-sm text-slate-700">{{ punto.nombre }}</p><button type="button" (click)="empezarARenombrar(punto)" class="h-8 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-600 hover:bg-slate-50">Cambiar nombre</button></div>
+                  }
+                </div>
+                <div class="grid items-center gap-2 sm:grid-cols-[96px_1fr]">
+                  <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Equipo</p>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0"><p class="truncate text-sm text-slate-700">{{ punto.dispositivoNombre || 'Sin equipo registrado' }}</p>@if (punto.dispositivoInfo) { <p class="truncate text-[11px] text-slate-400">{{ punto.dispositivoInfo }}</p> }</div>
+                    <div class="flex gap-2">
+                      @if (punto.activa) {
+                        <button type="button" (click)="prepararVinculacion(punto)" [disabled]="trabajandoPuntos() || punto.sesionAbierta" class="h-8 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50">{{ punto.esEsteEquipo ? 'Renombrar equipo' : punto.vinculada ? 'Reemplazar equipo' : 'Registrar este equipo' }}</button>
+                      }
+                      @if (punto.vinculada) {
+                        <button type="button" (click)="desvincularPunto(punto)" [disabled]="trabajandoPuntos() || punto.sesionAbierta" class="h-8 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50">Quitar</button>
+                      }
+                    </div>
+                  </div>
+                </div>
+                <div class="grid items-center gap-2 sm:grid-cols-[96px_1fr]">
+                  <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Estado</p>
+                  <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-sm text-slate-700">{{ punto.activa ? 'Activo' : 'Desactivado' }}</p><button type="button" (click)="cambiarActividadPunto(punto)" [disabled]="trabajandoPuntos() || punto.sesionAbierta" class="h-8 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50">{{ punto.activa ? 'Desactivar' : 'Activar' }}</button></div>
+                </div>
+                <div>
+                  <p class="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">Cajeros</p>
+                  <app-cajeros-punto-cobro [companyId]="companyId" [punto]="punto" (cerrar)="puntoConfigurandoId.set(null)" />
+                </div>
               </div>
             }
           </div>
         } @empty {
           <p class="py-6 text-center text-sm text-slate-400">{{ trabajandoPuntos() ? 'Cargando...' : 'Aún no hay puntos de cobro.' }}</p>
         }
-        @if (puedeGestionarPuntos()) {
-          <div class="flex items-center gap-2 rounded-xl border border-dashed border-slate-300 p-3">
-            <input [(ngModel)]="nuevoPuntoNombre" maxlength="80" placeholder="Nombre del nuevo punto, por ejemplo Mostrador 2" class="h-9 flex-1 rounded-lg border border-slate-300 px-3 text-sm" />
-            <button type="button" (click)="crearPunto()" [disabled]="trabajandoPuntos()" class="h-9 rounded-lg bg-blue-500 px-4 text-xs font-bold text-white hover:bg-blue-600 disabled:opacity-50">Agregar</button>
-          </div>
-        } @else {
-          <p class="text-xs text-slate-500">Solo un administrador puede crear puntos de cobro o registrar equipos.</p>
-        }
+        <div class="flex items-center gap-2 rounded-xl border border-dashed border-slate-300 p-3">
+          <input [(ngModel)]="nuevoPuntoNombre" maxlength="80" placeholder="Nombre del nuevo punto, por ejemplo Mostrador 2" aria-label="Nombre del nuevo punto de cobro" class="h-9 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 text-sm" />
+          <button type="button" (click)="crearPunto()" [disabled]="trabajandoPuntos()" class="h-9 rounded-lg bg-blue-500 px-4 text-xs font-bold text-white hover:bg-blue-600 disabled:opacity-50">Agregar</button>
+        </div>
       </div>
     </div>
   </div>
@@ -403,12 +421,4 @@
       <div class="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4"><button type="button" (click)="cancelarVinculacion()" [disabled]="trabajandoPuntos()" class="h-10 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-600 disabled:opacity-40">Cancelar</button><button type="button" (click)="vincularPunto()" [disabled]="trabajandoPuntos()" class="h-10 rounded-lg bg-blue-500 px-4 text-sm font-bold text-white hover:bg-blue-600 disabled:opacity-50">{{ trabajandoPuntos() ? 'Registrando...' : 'Registrar equipo' }}</button></div>
     </div>
   </div>
-}
-
-@if (reporteAbierto()) {
-  <app-reporte-punto-cobro [companyId]="companyId" [puntoInicialId]="reportePuntoInicial()" (cerrar)="cerrarReporte()" />
-}
-
-@if (puntoDeCajeros(); as puntoElegido) {
-  <app-cajeros-punto-cobro [companyId]="companyId" [punto]="puntoElegido" (cerrar)="puntoDeCajeros.set(null)" />
 }

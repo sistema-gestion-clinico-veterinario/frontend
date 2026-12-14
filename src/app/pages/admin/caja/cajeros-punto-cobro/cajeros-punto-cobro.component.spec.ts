@@ -31,7 +31,7 @@ describe('CajerosPuntoCobroComponent', () => {
   it('separa a los asignados del resto del personal', () => {
     expect(component.asignados().map(c => c.usuarioId)).toEqual([21]);
     expect(component.disponibles().map(c => c.usuarioId)).toEqual([22, 24]);
-    expect(texto()).toContain('Cajeros de «Caja 1»');
+    expect(texto()).toContain('Asignados (1)');
   });
 
   it('asignar y quitar mueven a la persona entre las listas', () => {

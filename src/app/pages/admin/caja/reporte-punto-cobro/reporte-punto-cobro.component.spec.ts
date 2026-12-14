@@ -75,8 +75,9 @@ describe('ReportePuntoCobroComponent', () => {
     expect(t).toContain('S/ 320.00');
     expect(t).toContain('S/ 35.50');
     expect(t).toContain('2 operaciones');
-    expect(t).toContain('Tarjeta: S/ 200.00');
-    expect(t).not.toContain('Plin:');
+    expect(t).toContain('Tarjeta');
+    expect(t).toContain('S/ 200.00');
+    expect(t).not.toContain('Plin');
     expect(t).toContain('Alimento');
     expect(t).toContain('Collar');
     expect(t).toContain('Abierta');
@@ -145,13 +146,25 @@ describe('ReportePuntoCobroComponent', () => {
     expect(component.reporte()).toBeNull();
   });
 
-  it('el botón de cerrar emite el cierre', () => {
+  it('las barras guardan la proporción respecto al mayor monto', () => {
+    spyOn(cajaService, 'reportePuntoCobro').and.returnValue(of({ success: true, message: 'ok', data: reporte() }));
+    crear([{ id: 1, nombre: 'Caja 1', activa: true }]);
+
+    expect(component.metodos().map(m => m.etiqueta)).toEqual(['Efectivo', 'Yape', 'Tarjeta']);
+    expect(component.metodos().find(m => m.etiqueta === 'Tarjeta')!.porcentaje).toBe(100);
+    expect(component.metodos().find(m => m.etiqueta === 'Efectivo')!.porcentaje).toBe(45);
+    expect(component.vendedores()[0].porcentaje).toBe(100);
+    expect(component.vendedores()[1].porcentaje).toBe(75);
+  });
+
+  it('el botón Volver a caja emite el cierre', () => {
     spyOn(cajaService, 'reportePuntoCobro').and.returnValue(of({ success: true, message: 'ok', data: reporte() }));
     crear([{ id: 1, nombre: 'Caja 1', activa: true }]);
     let cerrado = false;
     component.cerrar.subscribe(() => (cerrado = true));
 
-    (fixture.nativeElement.querySelector('button[aria-label="Cerrar"]') as HTMLButtonElement).click();
+    Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+      .find(b => b.textContent?.includes('Volver a caja'))!.click();
 
     expect(cerrado).toBeTrue();
   });

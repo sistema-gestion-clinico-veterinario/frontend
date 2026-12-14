@@ -73,22 +73,60 @@ describe('CajaComponent', () => {
       expect(listar).not.toHaveBeenCalled();
     });
 
-    it('el administrador abre cajeros y reporte de un punto desde el modal', () => {
+    it('cada punto muestra solo Ver reporte y Configurar hasta que se despliega', () => {
       component.puntos.set([punto({ id: 4, nombre: 'Mostrador 4' })]);
       component.showPuntos.set(true);
       fixture.detectChanges();
-      const boton = (nombre: string) => Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
-        .find(b => b.textContent?.trim() === nombre);
+      const botones = () => Array.from(fixture.nativeElement.querySelectorAll('[role="dialog"] button') as NodeListOf<HTMLButtonElement>)
+        .map(b => b.textContent?.trim());
 
-      boton('Reporte')!.click();
-      expect(component.reporteAbierto()).toBeTrue();
+      expect(botones()).toContain('Ver reporte');
+      expect(botones()).toContain('Configurar');
+      expect(botones()).not.toContain('Cambiar nombre');
+      expect(botones()).not.toContain('Desactivar');
+      expect(fixture.nativeElement.querySelector('app-cajeros-punto-cobro')).toBeNull();
+    });
+
+    it('Configurar despliega nombre, equipo, estado y cajeros del punto, y solo uno a la vez', () => {
+      spyOn(cajaService, 'cajerosDelPunto').and.returnValue(of({ success: true, message: 'ok', data: { asignados: [], disponibles: [] } }));
+      component.puntos.set([punto({ id: 4, nombre: 'Mostrador 4' }), punto({ id: 5, nombre: 'Mostrador 5' })]);
+      component.showPuntos.set(true);
+      fixture.detectChanges();
+
+      component.alternarConfiguracion(component.puntos()[0]);
+      fixture.detectChanges();
+      expect(texto()).toContain('Cambiar nombre');
+      expect(texto()).toContain('Desactivar');
+      expect(fixture.nativeElement.querySelectorAll('app-cajeros-punto-cobro').length).toBe(1);
+
+      component.alternarConfiguracion(component.puntos()[1]);
+      expect(component.puntoConfigurandoId()).toBe(5);
+
+      component.alternarConfiguracion(component.puntos()[1]);
+      expect(component.puntoConfigurandoId()).toBeNull();
+    });
+
+    it('Ver reporte cierra el modal y muestra el reporte como página de caja', () => {
+      spyOn(cajaService, 'misPuntosCobro').and.returnValue(of({ success: true, message: 'ok', data: [{ id: 4, nombre: 'Mostrador 4', activa: true }] }));
+      spyOn(cajaService, 'reportePuntoCobro').and.returnValue(NEVER);
+      component.puntos.set([punto({ id: 4, nombre: 'Mostrador 4' })]);
+      component.showPuntos.set(true);
+      fixture.detectChanges();
+
+      component.verReporteDe(component.puntos()[0]);
+      fixture.detectChanges();
+
+      expect(component.showPuntos()).toBeFalse();
       expect(component.reportePuntoInicial()).toBe(4);
+      expect(fixture.nativeElement.querySelector('app-reporte-punto-cobro')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+      expect(texto()).toContain('Volver a caja');
+      expect(texto()).not.toContain('Registra pagos de citas');
 
       component.cerrarReporte();
-      expect(component.reporteAbierto()).toBeFalse();
-
-      boton('Cajeros')!.click();
-      expect(component.puntoDeCajeros()?.id).toBe(4);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('app-reporte-punto-cobro')).toBeNull();
+      expect(texto()).toContain('Registra pagos de citas');
     });
 
     it('un cajero con puntos asignados ve el reporte de sus cajas; sin asignación no', () => {
@@ -192,10 +230,15 @@ describe('CajaComponent', () => {
       component.abrirPuntos();
       fixture.detectChanges();
 
-      expect(texto()).toContain('Chrome en Windows');
       expect(texto()).toContain('PC Recepción 01');
       expect(texto()).toContain('Abierta por Luis Gómez');
       expect(texto()).toContain('Mostrador 2');
+      expect(texto()).not.toContain('Chrome en Windows');
+
+      spyOn(cajaService, 'cajerosDelPunto').and.returnValue(of({ success: true, message: 'ok', data: { asignados: [], disponibles: [] } }));
+      component.alternarConfiguracion(component.puntos()[0]);
+      fixture.detectChanges();
+      expect(texto()).toContain('Chrome en Windows');
     });
 
     it('crea un punto con el nombre limpio y recarga la lista', () => {
