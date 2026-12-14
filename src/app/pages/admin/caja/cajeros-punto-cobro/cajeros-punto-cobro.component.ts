@@ -37,8 +37,14 @@ export class CajerosPuntoCobroComponent implements OnInit {
   });
   readonly visibles = computed(() => {
     const texto = sinTildes(this.busqueda());
-    return this.personal().filter(p => !texto || sinTildes(`${p.nombre} ${p.email ?? ''}`).includes(texto));
+    const base = this.original();
+    return this.personal()
+      .filter(p => !texto || sinTildes(`${p.nombre} ${p.email ?? ''}`).includes(texto))
+      .map((p, indice) => ({ p, indice, primero: base.includes(p.usuarioId) ? 0 : 1 }))
+      .sort((a, b) => a.primero - b.primero || a.indice - b.indice)
+      .map(fila => fila.p);
   });
+  readonly sinHorarioAsignados = computed(() => this.asignados().filter(p => p.sinHorario));
   readonly hayCambios = computed(() => {
     const actual = [...this.seleccion()].sort((a, b) => a - b);
     const base = [...this.original()].sort((a, b) => a - b);

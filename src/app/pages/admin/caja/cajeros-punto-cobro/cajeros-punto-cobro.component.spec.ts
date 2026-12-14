@@ -122,4 +122,59 @@ describe('CajerosPuntoCobroComponent', () => {
     expect(component.hayCambios()).toBeTrue();
     expect(component.guardando()).toBeFalse();
   });
+
+  describe('horarios', () => {
+    const conHorario = { usuarioId: 30, nombre: 'Carla Mejía', email: 'c@x.pe', horario: 'Lun–Vie 08:00–13:00', sinHorario: false };
+    const sinHorario = { usuarioId: 31, nombre: 'Pablo Ríos', email: 'p@x.pe', horario: null, sinHorario: true };
+
+    function recrear(asignados: any[], disponibles: any[]) {
+      (cajaService.cajerosDelPunto as jasmine.Spy).and.returnValue(of({ success: true, message: 'ok', data: { asignados, disponibles } }));
+      fixture = TestBed.createComponent(CajerosPuntoCobroComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('companyId', 7);
+      fixture.componentRef.setInput('punto', { id: 3, nombre: 'Caja 1' });
+      fixture.detectChanges();
+    }
+
+    it('muestra el horario de cada persona', () => {
+      recrear([], [conHorario]);
+
+      expect(texto()).toContain('Horario: Lun–Vie 08:00–13:00');
+    });
+
+    it('marca a quien no tiene horario y explica que no podrá abrir la caja', () => {
+      recrear([], [sinHorario]);
+
+      expect(texto()).toContain('Sin horario registrado: no podrá abrir la caja');
+    });
+
+    it('avisa cuando un cajero asignado no tiene horario', () => {
+      recrear([sinHorario, conHorario], []);
+
+      expect(component.sinHorarioAsignados().map(c => c.usuarioId)).toEqual([31]);
+      expect(texto()).toContain('Pablo Ríos no tiene horario registrado');
+      expect(texto()).toContain('Regístralo en Personal');
+    });
+
+    it('no avisa cuando quien no tiene horario no está asignado', () => {
+      recrear([conHorario], [sinHorario]);
+
+      expect(component.sinHorarioAsignados()).toEqual([]);
+      expect(texto()).not.toContain('no tiene horario registrado');
+    });
+
+    it('resume varios cajeros sin horario en un solo aviso', () => {
+      recrear([sinHorario, { ...sinHorario, usuarioId: 32, nombre: 'Marta Soto' }], []);
+
+      expect(texto()).toContain('2 cajeros no tienen horario registrado');
+    });
+
+    it('deja primero a los asignados y mantiene el orden aunque se marquen casillas', () => {
+      recrear([conHorario], [sinHorario, ana]);
+
+      expect(component.visibles().map(c => c.usuarioId)).toEqual([30, 31, 21]);
+      component.alternar(21);
+      expect(component.visibles().map(c => c.usuarioId)).toEqual([30, 31, 21]);
+    });
+  });
 });

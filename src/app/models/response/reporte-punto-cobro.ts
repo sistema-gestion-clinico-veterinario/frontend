@@ -8,6 +8,15 @@ export interface CajeroDePunto {
   usuarioId: number;
   nombre: string;
   email: string | null;
+  horario?: string | null;
+  sinHorario?: boolean;
+}
+
+export interface AvisoHorarioCajero {
+  nombre: string;
+  puntos: string[];
+  horario: string | null;
+  sinHorario: boolean;
 }
 
 export interface CajerosDePunto {
@@ -63,6 +72,19 @@ export interface ReporteTurno {
   cobros: number;
 }
 
+export interface ReporteDia {
+  fecha: string;
+  ingresos: number;
+  egresos: number;
+  cobros: number;
+}
+
+export interface ReporteHora {
+  hora: number;
+  cobros: number;
+  ingresos: number;
+}
+
 export interface ReportePuntoCobro {
   cajaId: number;
   nombre: string;
@@ -76,4 +98,6 @@ export interface ReportePuntoCobro {
   vendedores: ReporteVendedor[];
   turnos: ReporteTurno[];
   asignados: CajeroDePunto[];
+  porDia: ReporteDia[];
+  porHora: ReporteHora[];
 }

@@ -15,6 +15,7 @@ import { SelectModule } from 'primeng/select';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { AvisoHorarioCajaService } from '../../../../core/services/aviso-horario-caja.service';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ScheduleFormComponent } from './components/schedule-form/schedule-form.component';
@@ -39,6 +40,7 @@ export class RosterComponent implements OnInit, AfterViewChecked {
   private readonly authStore = inject(AuthStore);
   private readonly companyService = inject(CompanyService);
   private readonly messageService = inject(MessageService);
+  private readonly avisoHorarioCaja = inject(AvisoHorarioCajaService);
   private readonly auditLogService = inject(AuditLogService);
   private readonly confirmationService = inject(ConfirmationService);
 
@@ -773,6 +775,7 @@ export class RosterComponent implements OnInit, AfterViewChecked {
         this.empleadoService.deleteBulkSchedule(id, startStr, endStr, daysArray).subscribe({
           next: () => {
             this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Horarios eliminados correctamente.' });
+            this.avisoHorarioCaja.consultar(id).subscribe(aviso => aviso && this.messageService.add({ severity: 'warn', summary: 'Horario y caja', detail: aviso, life: 12000 }));
             this.loadSchedule(id);
           },
           error: (err) => {

@@ -226,11 +226,16 @@ export class CajaComponent implements OnInit, OnDestroy {
     this.abrirReporte(punto);
   }
 
-  alternarConfiguracion(punto: PuntoCobro) {
-    const abre = this.puntoConfigurandoId() !== punto.id;
+  readonly puntoEnConfiguracion = computed(() => this.puntos().find(p => p.id === this.puntoConfigurandoId()) ?? null);
+
+  configurarPunto(punto: PuntoCobro) {
     this.editandoPuntoId.set(null);
     this.nombreEditado = punto.nombre;
-    this.puntoConfigurandoId.set(abre ? punto.id : null);
+    this.puntoConfigurandoId.set(punto.id);
+  }
+
+  volverAPuntos() {
+    this.puntoConfigurandoId.set(null);
   }
 
   cerrarReporte() {

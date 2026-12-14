@@ -24,6 +24,12 @@ describe('ReportePuntoCobroComponent', () => {
     turnos: [{ sesionId: 11, abiertaPor: 'Luis Rojas', cerradaPor: null, abiertaAt: '2026-12-14T08:00:00', cerradaAt: null, abierta: true,
       montoApertura: 100, ingresos: 200, egresos: 0, devoluciones: 10, efectivoEsperado: null, efectivoContado: null, diferencia: null, cobros: 2 }],
     asignados: [{ usuarioId: 21, nombre: 'Ana Pérez', email: 'ana@x.pe' }],
+    porDia: [
+      { fecha: '2026-12-12', ingresos: 100, egresos: 0, cobros: 2 },
+      { fecha: '2026-12-13', ingresos: 200, egresos: 50, cobros: 3 },
+      { fecha: '2026-12-14', ingresos: 50, egresos: 0, cobros: 1 }
+    ],
+    porHora: Array.from({ length: 24 }, (_, hora) => ({ hora, cobros: hora === 9 ? 2 : hora === 15 ? 4 : 0, ingresos: hora === 9 ? 80 : hora === 15 ? 160 : 0 })),
     ...parcial
   });
 
@@ -175,6 +181,65 @@ describe('ReportePuntoCobroComponent', () => {
     fixture.detectChanges();
     expect(texto()).not.toContain('Actualizando');
     expect((fixture.nativeElement as HTMLElement).querySelector('[aria-busy="true"]')).toBeNull();
+  });
+
+  it('dibuja las barras por día con la altura relativa al mayor monto', () => {
+    spyOn(cajaService, 'reportePuntoCobro').and.returnValue(of({ success: true, message: 'ok', data: reporte() }));
+    crear([{ id: 1, nombre: 'Caja 1', activa: true }]);
+
+    expect(component.hayVariosDias()).toBeTrue();
+    expect(component.maximoDia()).toBe(200);
+    const dias = component.diasGrafico();
+    expect(dias.map(d => d.etiqueta)).toEqual(['12/12', '13/12', '14/12']);
+    expect(dias[1].alturaIngresos).toBe(100);
+    expect(dias[0].alturaIngresos).toBe(50);
+    expect(dias[1].alturaEgresos).toBe(25);
+    expect(texto()).toContain('Ingresos y egresos por día');
+  });
+
+  it('con un solo día no muestra el gráfico por día pero sí el de horas', () => {
+    spyOn(cajaService, 'reportePuntoCobro').and.returnValue(of({ success: true, message: 'ok', data: reporte({ porDia: [{ fecha: '2026-12-14', ingresos: 240, egresos: 0, cobros: 6 }] }) }));
+    crear([{ id: 1, nombre: 'Caja 1', activa: true }]);
+
+    expect(component.hayVariosDias()).toBeFalse();
+    expect(texto()).not.toContain('Ingresos y egresos por día');
+    expect(texto()).toContain('Ingresos por hora');
+  });
+
+  it('el gráfico por hora recorta a las horas con ventas, marca la hora pico y deja al menos 8 horas', () => {
+    spyOn(cajaService, 'reportePuntoCobro').and.returnValue(of({ success: true, message: 'ok', data: reporte() }));
+    crear([{ id: 1, nombre: 'Caja 1', activa: true }]);
+
+    const horas = component.horasGrafico();
+    expect(horas[0].hora).toBe(8);
+    expect(horas[horas.length - 1].hora).toBe(16);
+    expect(component.horaPico()?.hora).toBe(15);
+    expect(component.horaPico()?.etiqueta).toBe('15h');
+    expect(horas.find(h => h.hora === 15)!.altura).toBe(100);
+    expect(horas.find(h => h.hora === 9)!.altura).toBe(50);
+    expect(texto()).toContain('Hora de mayor venta: 15h');
+  });
+
+  it('el gráfico por hora conserva un mínimo de 8 horas cerca de los bordes del día', () => {
+    spyOn(cajaService, 'reportePuntoCobro').and.returnValue(of({ success: true, message: 'ok', data: reporte({
+      porHora: Array.from({ length: 24 }, (_, hora) => ({ hora, cobros: hora === 23 ? 1 : 0, ingresos: hora === 23 ? 30 : 0 }))
+    }) }));
+    crear([{ id: 1, nombre: 'Caja 1', activa: true }]);
+
+    const horas = component.horasGrafico();
+    expect(horas.length).toBeGreaterThanOrEqual(8);
+    expect(horas[horas.length - 1].hora).toBe(23);
+  });
+
+  it('sin cobros por hora lo dice en lugar de dibujar barras vacías', () => {
+    spyOn(cajaService, 'reportePuntoCobro').and.returnValue(of({ success: true, message: 'ok', data: reporte({
+      porHora: Array.from({ length: 24 }, (_, hora) => ({ hora, cobros: 0, ingresos: 0 }))
+    }) }));
+    crear([{ id: 1, nombre: 'Caja 1', activa: true }]);
+
+    expect(component.horasGrafico()).toEqual([]);
+    expect(component.horaPico()).toBeNull();
+    expect(texto()).toContain('Sin cobros en este periodo.');
   });
 
   it('el botón Volver a caja emite el cierre', () => {
