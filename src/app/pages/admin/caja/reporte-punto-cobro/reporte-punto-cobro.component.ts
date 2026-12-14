@@ -48,9 +48,17 @@ export class ReportePuntoCobroComponent implements OnInit {
 
   readonly metodos = computed(() => {
     const filas = this.reporte()?.ingresosPorMetodo ?? {};
-    return Object.entries(filas)
-      .filter(([, total]) => Number(total) > 0)
-      .map(([metodo, total]) => ({ etiqueta: METODOS[metodo] ?? metodo, total }));
+    const conIngresos = Object.entries(filas)
+      .map(([metodo, total]) => ({ etiqueta: METODOS[metodo] ?? metodo, total: Number(total) }))
+      .filter(fila => fila.total > 0);
+    const mayor = Math.max(0, ...conIngresos.map(fila => fila.total));
+    return conIngresos.map(fila => ({ ...fila, porcentaje: mayor ? (fila.total / mayor) * 100 : 0 }));
+  });
+
+  readonly vendedores = computed(() => {
+    const filas = this.reporte()?.vendedores ?? [];
+    const mayor = Math.max(0, ...filas.map(fila => Number(fila.ingresos)));
+    return filas.map(fila => ({ ...fila, porcentaje: mayor ? (Number(fila.ingresos) / mayor) * 100 : 0 }));
   });
 
   get rangoValido(): boolean {
