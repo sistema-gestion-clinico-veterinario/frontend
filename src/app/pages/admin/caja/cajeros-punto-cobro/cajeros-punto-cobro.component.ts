@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { CajaService } from '../../../../core/services/caja.service';
 import { CajeroDePunto } from '../../../../models/response/reporte-punto-cobro';
-import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
 
 function sinTildes(valor: string): string {
   return valor.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
@@ -12,7 +11,7 @@ function sinTildes(valor: string): string {
 @Component({
   selector: 'app-cajeros-punto-cobro',
   standalone: true,
-  imports: [FormsModule, VetIconComponent],
+  imports: [FormsModule],
   templateUrl: './cajeros-punto-cobro.component.html'
 })
 export class CajerosPuntoCobroComponent implements OnInit {
