@@ -4,6 +4,7 @@ import { CitaService } from '../../../../core/services/cita.service';
 import { ServicioResponse } from '../../../../models/response/servicio-response';
 import { CitaResponse } from '../../../../models/response/cita-response';
 import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
+import { EmpleadoHabilitable, personalDelServicio } from '../../../../shared/utils/personal-del-servicio.util';
 
 const TELEFONO = /^\+?[0-9 ]{7,15}$/;
 const NOMBRE_MASCOTA = /^[\p{L}\p{N} .'-]+$/u;
@@ -19,7 +20,7 @@ const NOMBRE_CONTACTO = /^[\p{L} .'-]+$/u;
 export class ReservaRapidaDialogComponent {
   private readonly citaService = inject(CitaService);
 
-  readonly veterinarios = input.required<{ label: string; value: number }[]>();
+  readonly empleados = input.required<EmpleadoHabilitable[]>();
   readonly servicios = input.required<ServicioResponse[]>();
   readonly closed = output<void>();
   readonly reservado = output<CitaResponse>();
@@ -42,6 +43,10 @@ export class ReservaRapidaDialogComponent {
   readonly serviciosDisponibles = computed(() => this.servicios().filter(s => s.activo && s.disponible));
   readonly servicioElegido = computed(() => this.serviciosDisponibles().find(s => s.id === this.servicioId()) ?? null);
   readonly permiteEmergencia = computed(() => !!this.servicioElegido()?.permiteEmergencia);
+  readonly personalDisponible = computed(() => {
+    const servicio = this.servicioElegido();
+    return servicio ? personalDelServicio(this.empleados(), servicio) : [];
+  });
   readonly hoy = this.aTexto(new Date());
 
   readonly errorMotivo = computed(() => this.motivo().trim().length < 5 ? 'Indica el motivo (mínimo 5 letras)' : '');
@@ -63,13 +68,15 @@ export class ReservaRapidaDialogComponent {
     && !this.errorTelefono() && !this.errorNombreMascota() && !this.errorNombreContacto());
 
   elegirVeterinario(valor: number | null): void {
-    this.veterinarioId.set(valor ? Number(valor) : null);
+    const id = valor ? Number(valor) : null;
+    this.veterinarioId.set(id !== null && this.personalDisponible().some(p => p.value === id) ? id : null);
     this.cargarHorarios();
   }
 
   elegirServicio(valor: number | null): void {
     this.servicioId.set(valor ? Number(valor) : null);
     if (!this.permiteEmergencia()) this.esEmergencia.set(false);
+    if (!this.personalDisponible().some(p => p.value === this.veterinarioId())) this.veterinarioId.set(null);
     this.cargarHorarios();
   }
 
