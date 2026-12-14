@@ -7,6 +7,7 @@ import {
   DevolucionPendienteResponse, MetodoDigital, MovimientoCajaResponse, ResumenCajaResponse, SesionCajaResponse
 } from '../../models/response/movimiento-caja-response';
 import { EstadoEquipo, PuntoCobro } from '../../models/response/punto-cobro';
+import { CajerosDePunto, PuntoCobroAsignado, ReportePuntoCobro } from '../../models/response/reporte-punto-cobro';
 import { MovimientoEgresoRequest } from '../../models/request/movimiento-egreso-request';
 import { CuentaCitaResponse, DetalleCuentaRequest } from '../../models/response/cuenta-cita-response';
 import { ComprobanteOperacionResponse } from '../../models/response/comprobante-operacion-response';
@@ -76,6 +77,26 @@ export class CajaService {
   puntosCobro(companyId: number) {
     const params = new HttpParams().set('companyId', companyId);
     return this.http.get<ApiResponse<PuntoCobro[]>>(`${this.apiUrl}/puntos`, { params });
+  }
+
+  misPuntosCobro(companyId: number) {
+    const params = new HttpParams().set('companyId', companyId);
+    return this.http.get<ApiResponse<PuntoCobroAsignado[]>>(`${this.apiUrl}/puntos/mios`, { params });
+  }
+
+  reportePuntoCobro(id: number, companyId: number, desde: string, hasta: string) {
+    const params = new HttpParams().set('companyId', companyId).set('desde', desde).set('hasta', hasta);
+    return this.http.get<ApiResponse<ReportePuntoCobro>>(`${this.apiUrl}/puntos/${id}/reporte`, { params });
+  }
+
+  cajerosDelPunto(id: number, companyId: number) {
+    const params = new HttpParams().set('companyId', companyId);
+    return this.http.get<ApiResponse<CajerosDePunto>>(`${this.apiUrl}/puntos/${id}/cajeros`, { params });
+  }
+
+  asignarCajeros(id: number, companyId: number, usuarioIds: number[]) {
+    const params = new HttpParams().set('companyId', companyId);
+    return this.http.put<ApiResponse<CajerosDePunto>>(`${this.apiUrl}/puntos/${id}/cajeros`, { usuarioIds }, { params });
   }
 
   crearPuntoCobro(companyId: number, nombre: string) {
