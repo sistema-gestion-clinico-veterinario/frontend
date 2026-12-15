@@ -5,6 +5,7 @@ import { DatePicker } from 'primeng/datepicker';
 import { Toast } from 'primeng/toast';
 import { Checkbox } from 'primeng/checkbox';
 import { MessageService, ConfirmationService } from 'primeng/api';
+import { AvisoHorarioCajaService } from '../../../../core/services/aviso-horario-caja.service';
 import { ActivatedRoute } from '@angular/router';
 import { EmpleadoService } from '../../../../core/services/empleado.service';
 import { HorarioEmpleadoResponse } from '../../../../models/response/horario-empleado-response';
@@ -31,6 +32,7 @@ export class ScheduleManagementComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly empleadoService = inject(EmpleadoService);
   private readonly messageService = inject(MessageService);
+  private readonly avisoHorarioCaja = inject(AvisoHorarioCajaService);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly route = inject(ActivatedRoute);
 
@@ -205,6 +207,7 @@ export class ScheduleManagementComponent implements OnInit {
     this.empleadoService.assignBulkSchedule(this.empleadoId, request).subscribe({
       next: () => {
         this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Horario asignado correctamente' });
+        this.avisoHorarioCaja.consultar(this.empleadoId).subscribe(aviso => aviso && this.messageService.add({ severity: 'warn', summary: 'Horario y caja', detail: aviso, life: 12000 }));
         this.displayBulkModal = false;
         this.loadEmployeeSchedule();
       },

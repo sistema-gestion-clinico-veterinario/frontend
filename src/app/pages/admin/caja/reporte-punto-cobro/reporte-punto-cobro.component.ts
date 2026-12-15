@@ -61,6 +61,53 @@ export class ReportePuntoCobroComponent implements OnInit {
     return filas.map(fila => ({ ...fila, porcentaje: mayor ? (Number(fila.ingresos) / mayor) * 100 : 0 }));
   });
 
+  readonly diasGrafico = computed(() => {
+    const dias = this.reporte()?.porDia ?? [];
+    const maximo = Math.max(0, ...dias.flatMap(d => [Number(d.ingresos), Number(d.egresos)]));
+    return dias.map(d => ({
+      fecha: d.fecha,
+      etiqueta: this.fechaCorta(d.fecha).slice(0, 5),
+      ingresos: Number(d.ingresos),
+      egresos: Number(d.egresos),
+      cobros: d.cobros,
+      alturaIngresos: maximo ? (Number(d.ingresos) / maximo) * 100 : 0,
+      alturaEgresos: maximo ? (Number(d.egresos) / maximo) * 100 : 0
+    }));
+  });
+
+  readonly maximoDia = computed(() => Math.max(0, ...this.diasGrafico().flatMap(d => [d.ingresos, d.egresos])));
+  readonly hayVariosDias = computed(() => this.diasGrafico().length > 1);
+
+  readonly horasGrafico = computed(() => {
+    const horas = this.reporte()?.porHora ?? [];
+    const conCobros = horas.filter(h => h.cobros > 0);
+    if (conCobros.length === 0) return [];
+    let primera = Math.max(0, Math.min(...conCobros.map(h => h.hora)) - 1);
+    let ultima = Math.min(23, Math.max(...conCobros.map(h => h.hora)) + 1);
+    while (ultima - primera < 7) {
+      if (primera > 0) primera--;
+      if (ultima - primera < 7 && ultima < 23) ultima++;
+      if (primera === 0 && ultima === 23) break;
+    }
+    const visibles = horas.filter(h => h.hora >= primera && h.hora <= ultima);
+    const maximo = Math.max(...visibles.map(h => Number(h.ingresos)));
+    return visibles.map(h => ({
+      hora: h.hora,
+      etiqueta: `${String(h.hora).padStart(2, '0')}h`,
+      cobros: h.cobros,
+      ingresos: Number(h.ingresos),
+      altura: maximo ? (Number(h.ingresos) / maximo) * 100 : 0
+    }));
+  });
+
+  readonly maximoHora = computed(() => Math.max(0, ...this.horasGrafico().map(h => h.ingresos)));
+
+  readonly horaPico = computed(() => {
+    const horas = this.horasGrafico();
+    if (horas.length === 0) return null;
+    return horas.reduce((mejor, h) => (h.ingresos > mejor.ingresos ? h : mejor));
+  });
+
   get rangoValido(): boolean {
     return !!this.desde && !!this.hasta && this.desde <= this.hasta;
   }

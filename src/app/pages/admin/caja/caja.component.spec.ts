@@ -73,36 +73,50 @@ describe('CajaComponent', () => {
       expect(listar).not.toHaveBeenCalled();
     });
 
-    it('cada punto muestra solo dos botones hasta que se despliega', () => {
+    it('la lista de puntos muestra solo Ver reporte y Configurar por punto', () => {
       component.puntos.set([punto({ id: 4, nombre: 'Mostrador 4' })]);
       component.showPuntos.set(true);
       fixture.detectChanges();
       const botones = () => Array.from(fixture.nativeElement.querySelectorAll('[role="dialog"] .rounded-xl button') as NodeListOf<HTMLButtonElement>)
         .map(b => b.textContent?.trim()).filter(texto => texto !== 'Agregar');
 
-      expect(botones()).toContain('Ver reporte');
-      expect(botones().length).toBe(2);
-      expect(botones()).not.toContain('Guardar');
+      expect(botones()).toEqual(['Ver reporte', 'Configurar']);
       expect(fixture.nativeElement.querySelector('app-cajeros-punto-cobro')).toBeNull();
     });
 
-    it('Configurar despliega nombre, equipo, estado y cajeros del punto, y solo uno a la vez', () => {
+    it('Configurar abre una vista solo de ese punto con cajeros, equipo y datos generales en ese orden', () => {
       spyOn(cajaService, 'cajerosDelPunto').and.returnValue(of({ success: true, message: 'ok', data: { asignados: [], disponibles: [] } }));
       component.puntos.set([punto({ id: 4, nombre: 'Mostrador 4' }), punto({ id: 5, nombre: 'Mostrador 5' })]);
       component.showPuntos.set(true);
       fixture.detectChanges();
 
-      component.alternarConfiguracion(component.puntos()[0]);
+      component.configurarPunto(component.puntos()[0]);
       fixture.detectChanges();
-      expect(texto()).toContain('Punto activo');
+
+      const titulos = Array.from(fixture.nativeElement.querySelectorAll('[role="dialog"] h3') as NodeListOf<HTMLElement>).map(h => h.textContent?.trim());
+      expect(titulos).toEqual(['Cajeros y turnos', 'Equipo', 'General']);
+      expect(texto()).toContain('Mostrador 4');
+      expect(texto()).not.toContain('Mostrador 5');
+      expect(texto()).toContain('Disponible para cobrar');
+      expect(texto()).toContain('horario de trabajo');
       expect(fixture.nativeElement.querySelector('[role="switch"]')).not.toBeNull();
       expect(fixture.nativeElement.querySelectorAll('app-cajeros-punto-cobro').length).toBe(1);
+    });
 
-      component.alternarConfiguracion(component.puntos()[1]);
-      expect(component.puntoConfigurandoId()).toBe(5);
+    it('Volver regresa a la lista de puntos', () => {
+      spyOn(cajaService, 'cajerosDelPunto').and.returnValue(of({ success: true, message: 'ok', data: { asignados: [], disponibles: [] } }));
+      component.puntos.set([punto({ id: 4, nombre: 'Mostrador 4' }), punto({ id: 5, nombre: 'Mostrador 5' })]);
+      component.showPuntos.set(true);
+      component.configurarPunto(component.puntos()[0]);
+      fixture.detectChanges();
 
-      component.alternarConfiguracion(component.puntos()[1]);
+      component.volverAPuntos();
+      fixture.detectChanges();
+
       expect(component.puntoConfigurandoId()).toBeNull();
+      expect(component.puntoEnConfiguracion()).toBeNull();
+      expect(texto()).toContain('Mostrador 5');
+      expect(fixture.nativeElement.querySelector('app-cajeros-punto-cobro')).toBeNull();
     });
 
     it('Ver reporte cierra el modal y muestra el reporte como página de caja', () => {
@@ -235,7 +249,7 @@ describe('CajaComponent', () => {
       expect(texto()).not.toContain('Chrome en Windows');
 
       spyOn(cajaService, 'cajerosDelPunto').and.returnValue(of({ success: true, message: 'ok', data: { asignados: [], disponibles: [] } }));
-      component.alternarConfiguracion(component.puntos()[0]);
+      component.configurarPunto(component.puntos()[0]);
       fixture.detectChanges();
       expect(texto()).toContain('Chrome en Windows');
     });
