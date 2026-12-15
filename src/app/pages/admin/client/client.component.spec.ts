@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { ClientComponent } from './client.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MessageService } from 'primeng/api';
@@ -276,86 +276,287 @@ describe('ClientComponent', () => {
     });
   });
 
-  describe('reenviar invitaciones pendientes', () => {
+  describe('reenviar invitaciones a los seleccionados', () => {
     let reenviar: jasmine.Spy;
     let aviso: jasmine.Spy;
-    const respuesta = (parcial: Partial<{ enviadas: number; omitidas: number; fallidas: number; hayMas: boolean }> = {}) =>
-      of({ success: true, message: 'ok', data: { enviadas: 0, omitidas: 0, fallidas: 0, hayMas: false, ...parcial } });
+    const cliente = (id: number, extra: Record<string, unknown> = {}) =>
+      ({ id, nombre: 'N' + id, apellido: 'A', activo: true, puedeReenviarInvitacion: true, ...extra }) as any;
+    let avance: jasmine.Spy;
+    const lote = (estado: string, extra: Record<string, unknown> = {}) =>
+      ({ loteId: 9, estado, total: 2, procesadas: 0, enviadas: 0, omitidas: 0, fallidas: 0, resultados: [], ...extra }) as any;
+    const ok = (data: unknown) => of({ success: true, message: 'ok', data });
+    const terminado = (resultados: { id: number; estado: string; motivo?: string | null }[], estado = 'TERMINADO') => lote(estado, {
+      procesadas: resultados.length,
+      enviadas: resultados.filter(r => r.estado === 'ENVIADA').length,
+      omitidas: resultados.filter(r => r.estado === 'OMITIDA').length,
+      fallidas: resultados.filter(r => r.estado === 'FALLIDA').length,
+      resultados: resultados.map(r => ({ motivo: null, ...r }))
+    });
+    const enviarYEsperar = () => {
+      component.reenviarSeleccionadas();
+      component.confirmAction();
+      tick(component.intervaloConsultaEnvio);
+    };
 
     beforeEach(() => {
-      reenviar = spyOn((component as any).apoderadoService, 'reenviarInvitacionesPendientes').and.returnValue(respuesta({ enviadas: 3 }));
+      spyOn((component as any).authStore, 'hasAccess').and.returnValue(true);
+      component.ownerPortalMode.set('PORTAL_POR_DEFECTO');
+      component.clients.set([cliente(1), cliente(2), cliente(3, { puedeReenviarInvitacion: false })]);
+      reenviar = spyOn((component as any).apoderadoService, 'reenviarInvitaciones').and.returnValue(ok(lote('EN_CURSO')));
+      avance = spyOn((component as any).apoderadoService, 'avanceReenvioInvitaciones')
+        .and.returnValue(ok(terminado([{ id: 1, estado: 'ENVIADA' }, { id: 2, estado: 'ENVIADA' }])));
       aviso = spyOn((component as any).messageService, 'add');
       spyOn(component, 'loadClients');
       spyOnProperty(component, 'activeCompanyId', 'get').and.returnValue(4);
     });
 
+    it('solo se pueden seleccionar los clientes que admiten reenvío', () => {
+      expect(component.puedeSeleccionar(component.clients()[0])).toBeTrue();
+      expect(component.puedeSeleccionar(component.clients()[2])).toBeFalse();
+      expect(component.hayClientesSeleccionables()).toBeTrue();
+
+      component.alternarSeleccion(component.clients()[2]);
+
+      expect(component.seleccionadas().size).toBe(0);
+    });
+
+    it('sin permiso o con gestión interna no hay nada que seleccionar', () => {
+      component.ownerPortalMode.set('SOLO_GESTION_INTERNA');
+      expect(component.hayClientesSeleccionables()).toBeFalse();
+      expect(component.puedeReenviarInvitaciones()).toBeFalse();
+    });
+
+    it('marca y desmarca de a uno', () => {
+      component.alternarSeleccion(component.clients()[0]);
+      expect(component.estaSeleccionado(component.clients()[0])).toBeTrue();
+
+      component.alternarSeleccion(component.clients()[0]);
+      expect(component.estaSeleccionado(component.clients()[0])).toBeFalse();
+    });
+
+    it('el selector general marca solo a los elegibles y al repetirlo los quita', () => {
+      component.alternarTodos();
+      expect([...component.seleccionadas()]).toEqual([1, 2]);
+      expect(component.todosSeleccionados()).toBeTrue();
+
+      component.alternarTodos();
+      expect(component.seleccionadas().size).toBe(0);
+    });
+
+    it('no deja pasar del máximo de 50 por envío', () => {
+      component.clients.set(Array.from({ length: 60 }, (_, i) => cliente(i + 1)));
+
+      component.alternarTodos();
+      expect(component.seleccionadas().size).toBe(50);
+      expect(component.seleccionLlena()).toBeTrue();
+      expect(component.todosSeleccionados()).toBeTrue();
+
+      component.alternarSeleccion(component.clients()[55]);
+      expect(component.seleccionadas().size).toBe(50);
+    });
+
+    it('al cargar otra página se descartan los seleccionados que ya no están', () => {
+      component.alternarTodos();
+      (component.loadClients as jasmine.Spy).and.callThrough();
+      spyOn((component as any).apoderadoService, 'listar').and.returnValue(of({
+        success: true, message: 'ok',
+        data: { content: [cliente(2), cliente(9)], page: { totalElements: 2 } }
+      }));
+
+      component.loadClients(1);
+
+      expect([...component.seleccionadas()]).toEqual([2]);
+    });
+
     it('no envía nada hasta que se confirma', () => {
-      component.reenviarInvitacionesPendientes();
+      component.alternarTodos();
+
+      component.reenviarSeleccionadas();
 
       expect(component.confirmDialog()).not.toBeNull();
       expect(reenviar).not.toHaveBeenCalled();
     });
 
-    it('al confirmar envía para la clínica activa y recarga la lista', () => {
-      component.reenviarInvitacionesPendientes();
-      component.confirmAction();
+    it('sin selección no pide confirmación', () => {
+      component.reenviarSeleccionadas();
 
-      expect(reenviar).toHaveBeenCalledWith(4);
-      expect(aviso).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'success', summary: 'Invitaciones enviadas', detail: 'Enviadas: 3' }));
-      expect(component.loadClients).toHaveBeenCalled();
-      expect(component.reenviandoInvitaciones()).toBeFalse();
+      expect(component.confirmDialog()).toBeNull();
     });
 
-    it('cuenta lo omitido, lo fallido y avisa si quedan más', () => {
-      reenviar.and.returnValue(respuesta({ enviadas: 50, omitidas: 2, fallidas: 1, hayMas: true }));
-
-      component.reenviarInvitacionesPendientes();
+    it('al confirmar crea el envío y responde sin esperar los correos', fakeAsync(() => {
+      component.alternarTodos();
+      component.reenviarSeleccionadas();
       component.confirmAction();
+
+      expect(reenviar).toHaveBeenCalledWith([1, 2], 4);
+      expect(component.reenviandoInvitaciones()).toBeTrue();
+      expect(component.envioEnCurso()?.loteId).toBe(9);
+      expect(avance).not.toHaveBeenCalled();
+      discardPeriodicTasks();
+    }));
+
+    it('consulta el avance cada dos segundos y muestra cuántas lleva', fakeAsync(() => {
+      avance.and.returnValues(ok(lote('EN_CURSO', { procesadas: 1 })), ok(terminado([{ id: 1, estado: 'ENVIADA' }, { id: 2, estado: 'ENVIADA' }])));
+      component.alternarTodos();
+      component.reenviarSeleccionadas();
+      component.confirmAction();
+
+      tick(2000);
+      expect(avance).toHaveBeenCalledWith(9);
+      expect(component.envioEnCurso()?.procesadas).toBe(1);
+      expect(component.reenviandoInvitaciones()).toBeTrue();
+
+      tick(2000);
+      expect(component.reenviandoInvitaciones()).toBeFalse();
+      expect(component.envioEnCurso()).toBeNull();
+    }));
+
+    it('al terminar bien avisa, quita a los enviados de la selección y recarga la lista', fakeAsync(() => {
+      component.alternarTodos();
+      enviarYEsperar();
+
+      expect(aviso).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'success', summary: 'Invitaciones enviadas', detail: 'Enviadas: 2' }));
+      expect(component.seleccionadas().size).toBe(0);
+      expect(component.informeEnvio()).toBeNull();
+      expect(component.loadClients).toHaveBeenCalled();
+    }));
+
+    it('si algún correo falla muestra quién y por qué en un panel que no desaparece', fakeAsync(() => {
+      avance.and.returnValue(ok(terminado([
+        { id: 1, estado: 'FALLIDA', motivo: 'No pudimos enviar el correo de invitación' },
+        { id: 2, estado: 'ENVIADA' }
+      ])));
+      component.alternarTodos();
+
+      enviarYEsperar();
+
+      expect(aviso).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'error', detail: 'Enviadas: 1 · con error: 1' }));
+      expect(component.informeEnvio()).toEqual({
+        resumen: 'Enviadas: 1 · con error: 1',
+        problemas: [{ id: 1, nombre: 'N1 A', estado: 'FALLIDA', motivo: 'No pudimos enviar el correo de invitación' }]
+      });
+      expect([...component.seleccionadas()]).toEqual([1]);
+
+      component.cerrarInformeEnvio();
+      expect(component.informeEnvio()).toBeNull();
+    }));
+
+    it('los omitidos por espera aparecen con su motivo y siguen seleccionados para reintentar', fakeAsync(() => {
+      avance.and.returnValue(ok(terminado([
+        { id: 1, estado: 'ENVIADA' },
+        { id: 2, estado: 'OMITIDA', motivo: 'La invitación se envió hace poco. Podrás reenviarla en 7 minutos' }
+      ])));
+      component.alternarTodos();
+
+      enviarYEsperar();
+
+      expect(component.informeEnvio()?.problemas).toEqual([
+        { id: 2, nombre: 'N2 A', estado: 'OMITIDA', motivo: 'La invitación se envió hace poco. Podrás reenviarla en 7 minutos' }
+      ]);
+      expect([...component.seleccionadas()]).toEqual([2]);
+      expect(aviso).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'success' }));
+    }));
+
+    it('si todo se omite lo dice sin marcarlo como éxito', fakeAsync(() => {
+      avance.and.returnValue(ok(terminado([{ id: 1, estado: 'OMITIDA', motivo: 'espera' }])));
+      component.alternarSeleccion(component.clients()[0]);
+
+      enviarYEsperar();
+
+      expect(aviso).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'info', summary: 'No se envió ninguna invitación' }));
+    }));
+
+    it('si el envío se interrumpe lo muestra como error e indica qué falta', fakeAsync(() => {
+      avance.and.returnValue(ok(terminado([{ id: 1, estado: 'ENVIADA' }], 'INTERRUMPIDO')));
+      component.alternarTodos();
+
+      enviarYEsperar();
+
+      expect(aviso).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'error', summary: 'El envío se interrumpió' }));
+      expect(component.informeEnvio()?.resumen).toContain('Vuelve a seleccionar a quienes faltan');
+      expect(component.informeEnvio()?.resumen).toContain('procesadas 1 de 2');
+      expect([...component.seleccionadas()]).toEqual([2]);
+      expect(component.reenviandoInvitaciones()).toBeFalse();
+    }));
+
+    it('si el servidor rechaza el inicio muestra el motivo y no consulta nada', fakeAsync(() => {
+      reenviar.and.returnValue(throwError(() => ({ error: { message: 'Ya hay un envío de invitaciones en curso. Espera a que termine' } })));
+      component.alternarTodos();
+
+      component.reenviarSeleccionadas();
+      component.confirmAction();
+      tick(5000);
 
       expect(aviso).toHaveBeenCalledWith(jasmine.objectContaining({
-        severity: 'warn',
-        detail: 'Enviadas: 50 · omitidas: 2 · con error: 1 · quedan más, repite en unos minutos'
+        severity: 'error', detail: 'Ya hay un envío de invitaciones en curso. Espera a que termine'
       }));
-    });
-
-    it('si no había nada que enviar lo dice sin marcarlo como error', () => {
-      reenviar.and.returnValue(respuesta());
-
-      component.reenviarInvitacionesPendientes();
-      component.confirmAction();
-
-      expect(aviso).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'success', summary: 'Sin invitaciones por enviar' }));
-    });
-
-    it('si el servidor falla muestra el motivo y libera el botón', () => {
-      reenviar.and.returnValue(throwError(() => ({ error: { message: 'Sin permiso' } })));
-
-      component.reenviarInvitacionesPendientes();
-      component.confirmAction();
-
-      expect(aviso).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'error', detail: 'Sin permiso' }));
+      expect(avance).not.toHaveBeenCalled();
       expect(component.reenviandoInvitaciones()).toBeFalse();
-    });
+      expect(component.seleccionadas().size).toBe(2);
+    }));
 
-    it('el botón se ofrece solo con permiso de modificar y con portal habilitado en la clínica', () => {
-      const acceso = spyOn((component as any).authStore, 'hasAccess').and.returnValue(true);
-      component.ownerPortalMode.set('PORTAL_POR_DEFECTO');
+    it('si no se puede consultar el avance tres veces avisa que el envío sigue en el servidor', fakeAsync(() => {
+      avance.and.returnValue(throwError(() => new Error('sin red')));
+      component.alternarTodos();
+      component.reenviarSeleccionadas();
+      component.confirmAction();
+
+      tick(6000);
+
+      expect(component.reenviandoInvitaciones()).toBeFalse();
+      expect(component.informeEnvio()?.resumen).toContain('Sigue en curso en el servidor');
+    }));
+
+    it('una consulta fallida aislada no corta el seguimiento', fakeAsync(() => {
+      avance.and.returnValues(
+        throwError(() => new Error('corte')),
+        ok(terminado([{ id: 1, estado: 'ENVIADA' }, { id: 2, estado: 'ENVIADA' }]))
+      );
+      component.alternarTodos();
+      component.reenviarSeleccionadas();
+      component.confirmAction();
+
+      tick(4000);
+
+      expect(component.reenviandoInvitaciones()).toBeFalse();
+      expect(aviso).toHaveBeenCalledWith(jasmine.objectContaining({ summary: 'Invitaciones enviadas' }));
+    }));
+
+    it('mientras se envía no se puede lanzar otro envío', fakeAsync(() => {
+      component.alternarTodos();
+      component.reenviarSeleccionadas();
+      component.confirmAction();
+      component.confirmDialog.set(null);
+
+      component.reenviarSeleccionadas();
+
+      expect(component.confirmDialog()).toBeNull();
+      discardPeriodicTasks();
+    }));
+
+    it('con permiso de modificar y portal habilitado se puede reenviar', () => {
       expect(component.puedeReenviarInvitaciones()).toBeTrue();
-
-      component.ownerPortalMode.set('SOLO_GESTION_INTERNA');
-      expect(component.puedeReenviarInvitaciones()).toBeFalse();
-
       component.ownerPortalMode.set('PORTAL_OPCIONAL');
-      acceso.and.returnValue(false);
-      expect(component.puedeReenviarInvitaciones()).toBeFalse();
+      expect(component.puedeReenviarInvitaciones()).toBeTrue();
     });
 
     it('la etiqueta de invitación pendiente no se muestra en quien está de baja', () => {
-      const cliente = (activo: boolean, estadoAccesoPortal: string) => ({ activo, estadoAccesoPortal }) as any;
+      const estado = (activo: boolean, estadoAccesoPortal: string) => ({ activo, estadoAccesoPortal }) as any;
 
-      expect(component.mostrarEstadoPortal(cliente(true, 'INVITACION_PENDIENTE'))).toBeTrue();
-      expect(component.mostrarEstadoPortal(cliente(false, 'INVITACION_PENDIENTE'))).toBeFalse();
-      expect(component.mostrarEstadoPortal(cliente(false, 'REVOCADO'))).toBeTrue();
+      expect(component.mostrarEstadoPortal(estado(true, 'INVITACION_PENDIENTE'))).toBeTrue();
+      expect(component.mostrarEstadoPortal(estado(false, 'INVITACION_PENDIENTE'))).toBeFalse();
+      expect(component.mostrarEstadoPortal(estado(false, 'REVOCADO'))).toBeTrue();
+    });
+
+    it('acceso pendiente e invitación pendiente se muestran como una sola etiqueta', () => {
+      const estado = (cuentaPendiente: boolean, estadoAccesoPortal: string) =>
+        ({ activo: true, cuentaPendiente, estadoAccesoPortal }) as any;
+
+      expect(component.portalAccessLabel(estado(true, 'INVITACION_PENDIENTE'))).toBe('Invitación pendiente');
+      expect(component.portalAccessLabel(estado(true, 'ACTIVO'))).toBe('Invitación pendiente');
+      expect(component.portalAccessLabel(estado(false, 'INVITACION_PENDIENTE'))).toBe('Invitación pendiente');
+      expect(component.portalAccessLabel(estado(false, 'ACTIVO'))).toBe('Portal activo');
+      expect(component.portalAccessClass(estado(true, 'ACTIVO'))).toBe(component.portalAccessClass(estado(false, 'INVITACION_PENDIENTE')));
     });
   });
 
