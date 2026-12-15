@@ -1,14 +1,10 @@
 <section class="space-y-4" aria-label="Reporte del punto de cobro">
-  <header class="flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <button type="button" (click)="cerrar.emit()" class="flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-600 hover:bg-slate-50">
-        <app-vet-icon name="flecha-izq" class="text-xs" />Volver a caja
-      </button>
-      <div>
-        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Reporte de caja</h1>
-        <p class="text-sm text-slate-500">Ventas, ingresos, egresos y turnos de cada punto de cobro.</p>
-      </div>
-    </div>
+  <header>
+    <button type="button" (click)="cerrar.emit()" class="mb-1 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 hover:underline">
+      <app-vet-icon name="flecha-izq" class="text-[10px]" />Volver a caja
+    </button>
+    <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Reporte de caja</h1>
+    <p class="text-sm text-slate-500">Ventas, ingresos, egresos y turnos de cada punto de cobro.</p>
   </header>
 
   @if (!cargandoPuntos() && puntos().length === 0) {
@@ -56,6 +52,52 @@
         <div class="p-4"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Ticket promedio</p><p class="mt-1 text-lg font-bold text-slate-800">{{ monto(r.totales.ticketPromedio) }}</p><p class="text-xs text-slate-500">Ingresos entre cobros</p></div>
         <div class="p-4"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Unidades vendidas</p><p class="mt-1 text-lg font-bold text-slate-800">{{ r.totales.unidadesVendidas }}</p><p class="text-xs text-slate-500">Productos de ventas y citas</p></div>
         <div class="p-4"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Vueltos entregados</p><p class="mt-1 text-lg font-bold text-slate-800">{{ monto(r.vueltos.totalVuelto) }}</p><p class="text-xs text-slate-500">{{ r.vueltos.operacionesConVuelto }} {{ r.vueltos.operacionesConVuelto === 1 ? 'operación' : 'operaciones' }} en efectivo</p></div>
+      </div>
+
+      <div class="grid items-start gap-4 lg:grid-cols-3">
+        @if (hayVariosDias()) {
+          <section class="rounded-xl border border-slate-200 bg-white p-4 lg:col-span-2" aria-label="Ingresos y egresos por día">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-slate-800">Ingresos y egresos por día</h2>
+              <p class="flex items-center gap-3 text-xs text-slate-500"><span class="flex items-center gap-1"><i class="inline-block size-2 rounded-sm bg-blue-500"></i>Ingresos</span><span class="flex items-center gap-1"><i class="inline-block size-2 rounded-sm bg-rose-400"></i>Egresos</span></p>
+            </div>
+            <div class="flex gap-2">
+              <p class="w-14 shrink-0 text-right text-[10px] text-slate-400">{{ monto(maximoDia()) }}</p>
+              <div class="min-w-0 flex-1">
+                <div class="flex h-40 items-end gap-px border-b border-slate-200" role="img" [attr.aria-label]="'Ingresos y egresos de ' + diasGrafico().length + ' días, el mayor ingreso diario es ' + monto(maximoDia())">
+                  @for (d of diasGrafico(); track d.fecha) {
+                    <div class="flex h-full min-w-0 flex-1 items-end justify-center gap-px" [title]="d.etiqueta + ': ingresos ' + monto(d.ingresos) + ', egresos ' + monto(d.egresos) + ', ' + d.cobros + ' cobros'">
+                      <div class="w-full max-w-3 rounded-t-sm bg-blue-500" [style.height.%]="d.alturaIngresos"></div>
+                      <div class="w-full max-w-3 rounded-t-sm bg-rose-400" [style.height.%]="d.alturaEgresos"></div>
+                    </div>
+                  }
+                </div>
+                <div class="mt-1 flex justify-between text-[10px] text-slate-400"><span>{{ diasGrafico()[0].etiqueta }}</span><span>{{ diasGrafico()[diasGrafico().length - 1].etiqueta }}</span></div>
+              </div>
+            </div>
+          </section>
+        }
+        <section class="rounded-xl border border-slate-200 bg-white p-4" [class.lg:col-span-3]="!hayVariosDias()" aria-label="Ingresos por hora del día">
+          <h2 class="mb-1 text-sm font-bold text-slate-800">Ingresos por hora</h2>
+          @if (horasGrafico().length === 0) {
+            <p class="py-8 text-center text-sm text-slate-400">Sin cobros en este periodo.</p>
+          } @else {
+            <p class="mb-3 text-xs text-slate-500">Hora de mayor venta: <b class="text-slate-700">{{ horaPico()?.etiqueta }}</b> ({{ monto(horaPico()?.ingresos) }}). Útil para repartir los turnos.</p>
+            <div class="flex gap-2">
+              <p class="w-14 shrink-0 text-right text-[10px] text-slate-400">{{ monto(maximoHora()) }}</p>
+              <div class="min-w-0 flex-1">
+                <div class="flex h-32 items-end gap-1 border-b border-slate-200" role="img" [attr.aria-label]="'Ingresos por hora, la hora de mayor venta es ' + horaPico()?.etiqueta">
+                  @for (h of horasGrafico(); track h.hora) {
+                    <div class="flex h-full min-w-0 flex-1 items-end" [title]="h.etiqueta + ': ' + monto(h.ingresos) + ', ' + h.cobros + ' cobros'">
+                      <div class="w-full rounded-t-sm" [class]="h.hora === horaPico()?.hora ? 'bg-blue-500' : 'bg-blue-300'" [style.height.%]="h.altura"></div>
+                    </div>
+                  }
+                </div>
+                <div class="mt-1 flex gap-1 text-[10px] text-slate-400">@for (h of horasGrafico(); track h.hora) { <span class="min-w-0 flex-1 text-center">{{ h.etiqueta }}</span> }</div>
+              </div>
+            </div>
+          }
+        </section>
       </div>
 
       <div class="grid items-start gap-4 lg:grid-cols-3">

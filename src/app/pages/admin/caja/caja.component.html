@@ -340,63 +340,77 @@
 
 @if (showPuntos() && puedeGestionarPuntos()) {
   <div class="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/50 p-4">
-    <div class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white" role="dialog" aria-label="Puntos de cobro">
-      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-        <div><h2 class="font-bold text-slate-900">Puntos de cobro</h2><p class="text-xs text-slate-500">Cada punto tiene su propia caja, su equipo y sus cajeros.</p></div>
-        <button aria-label="Cerrar" type="button" (click)="showPuntos.set(false)" class="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100"><app-vet-icon name="cerrar" class="text-xs" /></button>
-      </div>
-      <div class="space-y-2 overflow-y-auto px-5 py-4">
-        @for (punto of puntos(); track punto.id) {
-          @let abierto = puntoConfigurandoId() === punto.id;
-          <div class="rounded-xl border border-slate-200" [class.opacity-60]="!punto.activa && !abierto">
-            <div class="flex items-center justify-between gap-3 p-3">
+    <div class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white" role="dialog" [attr.aria-label]="puntoEnConfiguracion() ? 'Configurar ' + puntoEnConfiguracion()!.nombre : 'Puntos de cobro'">
+      @if (puntoEnConfiguracion(); as punto) {
+        <div class="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+          <div class="min-w-0">
+            <button type="button" (click)="volverAPuntos()" class="mb-1 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 hover:underline"><app-vet-icon name="flecha-izq" class="text-[10px]" />Puntos de cobro</button>
+            <h2 class="flex flex-wrap items-center gap-2 font-bold text-slate-900">{{ punto.nombre }}@if (punto.esEsteEquipo) { <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-600">Este equipo</span> }@if (!punto.activa) { <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">Desactivado</span> }</h2>
+            <p class="text-xs text-slate-500">{{ punto.sesionAbierta ? 'Abierta por ' + (punto.abiertaPorNombre || 'otra persona') : 'Caja cerrada' }}</p>
+          </div>
+          <button aria-label="Cerrar" type="button" (click)="showPuntos.set(false)" class="grid size-8 shrink-0 place-items-center rounded-lg text-slate-400 hover:bg-slate-100"><app-vet-icon name="cerrar" class="text-xs" /></button>
+        </div>
+        <div class="divide-y divide-slate-100 overflow-y-auto">
+          <section class="px-5 py-4" aria-labelledby="secCajeros">
+            <h3 id="secCajeros" class="text-sm font-bold text-slate-800">Cajeros y turnos</h3>
+            <p class="mb-3 mt-0.5 text-xs leading-5 text-slate-500">Quiénes pueden abrir esta caja. Cada cajero solo puede abrirla dentro de su horario de trabajo, el que tiene registrado en Personal. El administrador puede abrirla en cualquier momento y queda en la auditoría. Si no asignas a nadie, cualquier persona con acceso a Caja puede abrirla.</p>
+            <app-cajeros-punto-cobro [companyId]="companyId" [punto]="punto" />
+          </section>
+          <section class="px-5 py-4" aria-labelledby="secEquipo">
+            <h3 id="secEquipo" class="text-sm font-bold text-slate-800">Equipo</h3>
+            <p class="mb-3 mt-0.5 text-xs leading-5 text-slate-500">La computadora desde la que se cobra en este punto.</p>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="min-w-0 truncate text-sm text-slate-700">{{ punto.dispositivoNombre || 'Sin equipo registrado' }}@if (punto.dispositivoInfo) { <span class="text-xs text-slate-400"> · {{ punto.dispositivoInfo }}</span> }</p>
+              <div class="flex items-center gap-3">
+                @if (punto.vinculada) { <button type="button" (click)="desvincularPunto(punto)" [disabled]="trabajandoPuntos() || punto.sesionAbierta" class="text-xs font-semibold text-slate-500 hover:underline disabled:opacity-50">Quitar</button> }
+                @if (punto.activa) { <button type="button" (click)="prepararVinculacion(punto)" [disabled]="trabajandoPuntos() || punto.sesionAbierta" class="h-8 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50">{{ punto.esEsteEquipo ? 'Renombrar equipo' : punto.vinculada ? 'Reemplazar equipo' : 'Registrar este equipo' }}</button> }
+              </div>
+            </div>
+            @if (punto.sesionAbierta) { <p class="mt-2 text-xs text-slate-400">Cierra la caja para cambiar el equipo.</p> }
+          </section>
+          <section class="px-5 py-4" aria-labelledby="secGeneral">
+            <h3 id="secGeneral" class="text-sm font-bold text-slate-800">General</h3>
+            <div class="mt-3 space-y-4">
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600" [for]="'puntoNombre' + punto.id">Nombre del punto</label>
+                <div class="flex gap-2">
+                  <input [id]="'puntoNombre' + punto.id" [(ngModel)]="nombreEditado" maxlength="80" class="h-9 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 text-sm" />
+                  @if (nombreEditado.trim() && nombreEditado.trim() !== punto.nombre) { <button type="button" (click)="guardarNombrePunto(punto)" [disabled]="trabajandoPuntos()" class="h-9 rounded-lg bg-blue-500 px-4 text-xs font-bold text-white hover:bg-blue-600 disabled:opacity-50">Guardar</button> }
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <div><p class="text-sm font-semibold text-slate-700">Disponible para cobrar</p><p class="text-xs text-slate-500">{{ punto.sesionAbierta ? 'Cierra la caja para poder desactivarlo.' : punto.activa ? 'Si lo desactivas, este punto deja de usarse para cobrar.' : 'Está desactivado: no se puede abrir ni cobrar.' }}</p></div>
+                <button type="button" role="switch" [attr.aria-checked]="punto.activa" [attr.aria-label]="'Disponible para cobrar ' + punto.nombre" (click)="cambiarActividadPunto(punto)" [disabled]="trabajandoPuntos() || punto.sesionAbierta" class="relative h-6 w-11 shrink-0 rounded-full disabled:opacity-50" [class]="punto.activa ? 'bg-blue-500' : 'bg-slate-300'"><span class="absolute top-0.5 size-5 rounded-full bg-white" [class]="punto.activa ? 'left-[22px]' : 'left-0.5'"></span></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      } @else {
+        <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+          <div><h2 class="font-bold text-slate-900">Puntos de cobro</h2><p class="text-xs text-slate-500">Cada punto tiene su propia caja, su equipo y sus cajeros.</p></div>
+          <button aria-label="Cerrar" type="button" (click)="showPuntos.set(false)" class="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100"><app-vet-icon name="cerrar" class="text-xs" /></button>
+        </div>
+        <div class="space-y-2 overflow-y-auto px-5 py-4">
+          @for (punto of puntos(); track punto.id) {
+            <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3" [class.opacity-60]="!punto.activa">
               <div class="min-w-0">
                 <p class="flex flex-wrap items-center gap-2 font-bold text-slate-800">{{ punto.nombre }}@if (punto.esEsteEquipo) { <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-600">Este equipo</span> }@if (!punto.activa) { <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">Desactivado</span> }</p>
                 <p class="mt-0.5 truncate text-xs text-slate-500">{{ punto.sesionAbierta ? 'Abierta por ' + (punto.abiertaPorNombre || 'otra persona') : 'Cerrada' }} · {{ punto.dispositivoNombre || 'Sin equipo registrado' }}</p>
               </div>
               <div class="flex shrink-0 items-center gap-1">
                 <button type="button" (click)="verReporteDe(punto)" [disabled]="trabajandoPuntos()" class="h-8 rounded-lg px-3 text-xs font-bold text-blue-600 hover:bg-blue-50 disabled:opacity-50">Ver reporte</button>
-                <button type="button" (click)="alternarConfiguracion(punto)" [attr.aria-expanded]="abierto" [attr.aria-label]="'Configurar ' + punto.nombre" class="grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100"><app-vet-icon [name]="abierto ? 'flecha-arriba' : 'flecha-abajo'" class="text-xs" /></button>
+                <button type="button" (click)="configurarPunto(punto)" [attr.aria-label]="'Configurar ' + punto.nombre" class="h-8 rounded-lg px-3 text-xs font-bold text-slate-600 hover:bg-slate-100">Configurar</button>
               </div>
             </div>
-            @if (abierto) {
-              <div class="space-y-4 border-t border-slate-100 p-3">
-                <div>
-                  <label class="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500" [for]="'puntoNombre' + punto.id">Nombre</label>
-                  <div class="flex gap-2">
-                    <input [id]="'puntoNombre' + punto.id" [(ngModel)]="nombreEditado" maxlength="80" class="h-9 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 text-sm" />
-                    @if (nombreEditado.trim() && nombreEditado.trim() !== punto.nombre) { <button type="button" (click)="guardarNombrePunto(punto)" [disabled]="trabajandoPuntos()" class="h-9 rounded-lg bg-blue-500 px-4 text-xs font-bold text-white hover:bg-blue-600 disabled:opacity-50">Guardar</button> }
-                  </div>
-                </div>
-                <div>
-                  <p class="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">Equipo</p>
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <p class="min-w-0 truncate text-sm text-slate-700">{{ punto.dispositivoNombre || 'Sin equipo registrado' }}@if (punto.dispositivoInfo) { <span class="text-xs text-slate-400"> · {{ punto.dispositivoInfo }}</span> }</p>
-                    <div class="flex items-center gap-3">
-                      @if (punto.vinculada) { <button type="button" (click)="desvincularPunto(punto)" [disabled]="trabajandoPuntos() || punto.sesionAbierta" class="text-xs font-semibold text-slate-500 hover:underline disabled:opacity-50">Quitar</button> }
-                      @if (punto.activa) { <button type="button" (click)="prepararVinculacion(punto)" [disabled]="trabajandoPuntos() || punto.sesionAbierta" class="h-8 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50">{{ punto.esEsteEquipo ? 'Renombrar equipo' : punto.vinculada ? 'Reemplazar equipo' : 'Registrar este equipo' }}</button> }
-                    </div>
-                  </div>
-                </div>
-                <div class="flex items-center justify-between gap-3">
-                  <div><p class="text-sm font-semibold text-slate-700">Punto activo</p><p class="text-xs text-slate-400">{{ punto.sesionAbierta ? 'Cierra la caja para poder desactivarlo.' : 'Un punto desactivado no se puede usar.' }}</p></div>
-                  <button type="button" role="switch" [attr.aria-checked]="punto.activa" [attr.aria-label]="'Punto activo ' + punto.nombre" (click)="cambiarActividadPunto(punto)" [disabled]="trabajandoPuntos() || punto.sesionAbierta" class="relative h-6 w-11 shrink-0 rounded-full disabled:opacity-50" [class]="punto.activa ? 'bg-blue-500' : 'bg-slate-300'"><span class="absolute top-0.5 size-5 rounded-full bg-white" [class]="punto.activa ? 'left-[22px]' : 'left-0.5'"></span></button>
-                </div>
-                <div>
-                  <p class="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">Cajeros</p>
-                  <app-cajeros-punto-cobro [companyId]="companyId" [punto]="punto" />
-                </div>
-              </div>
-            }
+          } @empty {
+            <p class="py-6 text-center text-sm text-slate-400">{{ trabajandoPuntos() ? 'Cargando...' : 'Aún no hay puntos de cobro.' }}</p>
+          }
+          <div class="flex items-center gap-2 rounded-xl border border-dashed border-slate-300 p-3">
+            <input [(ngModel)]="nuevoPuntoNombre" maxlength="80" placeholder="Nombre del nuevo punto, por ejemplo Mostrador 2" aria-label="Nombre del nuevo punto de cobro" class="h-9 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 text-sm" />
+            <button type="button" (click)="crearPunto()" [disabled]="trabajandoPuntos()" class="h-9 rounded-lg bg-blue-500 px-4 text-xs font-bold text-white hover:bg-blue-600 disabled:opacity-50">Agregar</button>
           </div>
-        } @empty {
-          <p class="py-6 text-center text-sm text-slate-400">{{ trabajandoPuntos() ? 'Cargando...' : 'Aún no hay puntos de cobro.' }}</p>
-        }
-        <div class="flex items-center gap-2 rounded-xl border border-dashed border-slate-300 p-3">
-          <input [(ngModel)]="nuevoPuntoNombre" maxlength="80" placeholder="Nombre del nuevo punto, por ejemplo Mostrador 2" aria-label="Nombre del nuevo punto de cobro" class="h-9 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 text-sm" />
-          <button type="button" (click)="crearPunto()" [disabled]="trabajandoPuntos()" class="h-9 rounded-lg bg-blue-500 px-4 text-xs font-bold text-white hover:bg-blue-600 disabled:opacity-50">Agregar</button>
         </div>
-      </div>
+      }
     </div>
   </div>
 }

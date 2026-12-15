@@ -12,6 +12,7 @@ import { MenuModule } from 'primeng/menu';
 import { SkeletonModule } from 'primeng/skeleton';
 import { PaginatorModule } from 'primeng/paginator';
 import { MenuItem, MessageService } from 'primeng/api';
+import { AvisoHorarioCajaService } from '../../../core/services/aviso-horario-caja.service';
 import { EmpleadoService } from '../../../core/services/empleado.service';
 import { MediaService } from '../../../core/services/media.service';
 import { CompanyService } from '../../../core/services/company.service';
@@ -68,6 +69,7 @@ export class EmployeeComponent implements OnInit, OnDestroy {
   private readonly mediaService = inject(MediaService);
   private readonly companyService = inject(CompanyService);
   private readonly messageService = inject(MessageService);
+  private readonly avisoHorarioCaja = inject(AvisoHorarioCajaService);
   private readonly especialidadService = inject(EspecialidadService);
   private readonly tipoEmpleadoService = inject(TipoEmpleadoService);
   private readonly roleService = inject(RoleService);
@@ -738,6 +740,7 @@ export class EmployeeComponent implements OnInit, OnDestroy {
         ? this.empleadoService.actualizar(data.id!, data)
         : this.empleadoService.registrar(data);
 
+      const empleadoEditadoId = data.id;
       request.subscribe({
         next: (response) => {
           this.messageService.add({
@@ -755,6 +758,9 @@ export class EmployeeComponent implements OnInit, OnDestroy {
               detail: `Esta persona ya existe en el sistema con el correo ${data.correoExistente}. Se usó ese correo en vez del que escribiste.`,
               life: 10000
             });
+          }
+          if (this.isEdit()) {
+            this.avisoHorarioCaja.consultar(empleadoEditadoId).subscribe(aviso => aviso && this.messageService.add({ severity: 'warn', summary: 'Horario y caja', detail: aviso, life: 12000 }));
           }
           this.displayModal.set(false);
           if (this.registroAdministradorInicial()) {

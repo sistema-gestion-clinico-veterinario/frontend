@@ -4,6 +4,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 import { EmpleadoService } from '../../../../../../core/services/empleado.service';
 import { CompanyService } from '../../../../../../core/services/company.service';
 import { MessageService, ConfirmationService } from 'primeng/api';
+import { AvisoHorarioCajaService } from '../../../../../../core/services/aviso-horario-caja.service';
 import { ToastModule } from 'primeng/toast';
 import { isDateRangeValid, toDateInputKey } from '../../../../../../core/utils/input-validation.util';
 import { VetIconComponent } from '../../../../../../shared/components/vet-icon/vet-icon.component';
@@ -20,6 +21,7 @@ export class ScheduleFormComponent implements OnInit {
   private readonly empleadoService = inject(EmpleadoService);
   private readonly companyService = inject(CompanyService);
   private readonly messageService = inject(MessageService);
+  private readonly avisoHorarioCaja = inject(AvisoHorarioCajaService);
   private readonly confirmationService = inject(ConfirmationService);
 
   companyInfo = signal<any>(null);
@@ -312,6 +314,7 @@ export class ScheduleFormComponent implements OnInit {
           this.empleadoService.updateHorario(this.currentData().id, updateReq).subscribe({
             next: () => {
               this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Horario actualizado correctamente' });
+              this.avisoHorarioCaja.consultar(this.employeeId).subscribe(aviso => aviso && this.messageService.add({ severity: 'warn', summary: 'Horario y caja', detail: aviso, life: 12000 }));
               this.loading.set(false);
               this.saved.emit();
               this.close.emit();
