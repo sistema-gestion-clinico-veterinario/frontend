@@ -217,7 +217,7 @@ describe('ReportePuntoCobroComponent', () => {
     expect(component.horaPico()?.etiqueta).toBe('15h');
     expect(horas.find(h => h.hora === 15)!.altura).toBe(100);
     expect(horas.find(h => h.hora === 9)!.altura).toBe(50);
-    expect(texto()).toContain('Hora de mayor venta: 15h');
+    expect(texto()).toContain('Hora pico: 15h');
   });
 
   it('el gráfico por hora conserva un mínimo de 8 horas cerca de los bordes del día', () => {
