@@ -3,6 +3,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { ApiResponse } from '../../models/response/api-response';
 import { Page } from '../../models/response/page';
 import { ApoderadoListResponse } from '../../models/response/apoderado-list-response';
+import { ReenvioMasivoInvitaciones } from '../../models/response/reenvio-masivo-invitaciones';
 import { ApoderadoEstadoResponse, TipoInactividad } from '../../models/response/apoderado-estado-response';
 import { cuerpoDeEstado } from '../../shared/utils/person-status';
 import { environment } from '../../../environments/environment';
@@ -56,6 +57,11 @@ export class ApoderadoService {
 
   reenviarInvitacion(id: number) {
     return this.http.post<ApiResponse<void>>(`${this.apiUrl}/${id}/resend-invitation`, {});
+  }
+
+  reenviarInvitacionesPendientes(companyId?: number) {
+    const params = companyId !== undefined && companyId !== null ? `?companyId=${companyId}` : '';
+    return this.http.post<ApiResponse<ReenvioMasivoInvitaciones>>(`${this.apiUrl}/resend-invitations${params}`, {});
   }
 
   habilitarAccesoPortal(id: number) {

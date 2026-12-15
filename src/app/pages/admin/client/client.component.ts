@@ -89,6 +89,7 @@ export class ClientComponent implements OnInit {
   clients = signal<ApoderadoListResponse[]>([]);
   ownerPortalMode = signal<'SOLO_GESTION_INTERNA' | 'PORTAL_OPCIONAL' | 'PORTAL_POR_DEFECTO'>('PORTAL_POR_DEFECTO');
   cargando = signal<boolean>(true);
+  reenviandoInvitaciones = signal<boolean>(false);
   displayModal = signal<boolean>(false);
   isEdit = signal<boolean>(false);
   totalRecords = signal<number>(0);
@@ -157,6 +158,10 @@ export class ClientComponent implements OnInit {
       case 'REVOCADO': return 'Portal revocado';
       default: return 'Sin portal';
     }
+  }
+
+  mostrarEstadoPortal(client: ApoderadoListResponse): boolean {
+    return client.activo || client.estadoAccesoPortal !== 'INVITACION_PENDIENTE';
   }
 
   portalAccessClass(client: ApoderadoListResponse): string {
@@ -842,6 +847,43 @@ export class ClientComponent implements OnInit {
           })
         });
       }
+    );
+  }
+
+  puedeReenviarInvitaciones(): boolean {
+    return this.canClientAction('modificar') && this.ownerPortalMode() !== 'SOLO_GESTION_INTERNA';
+  }
+
+  reenviarInvitacionesPendientes() {
+    this.openConfirm(
+      'Reenviar invitaciones',
+      'Se enviará un enlace de activación nuevo a cada cliente con invitación pendiente. Los enlaces anteriores dejarán de funcionar.',
+      () => {
+        this.reenviandoInvitaciones.set(true);
+        this.apoderadoService.reenviarInvitacionesPendientes(this.activeCompanyId ?? undefined).pipe(
+          finalize(() => this.reenviandoInvitaciones.set(false))
+        ).subscribe({
+          next: res => {
+            const r = res.data;
+            const partes = [`Enviadas: ${r.enviadas}`];
+            if (r.omitidas) partes.push(`omitidas: ${r.omitidas}`);
+            if (r.fallidas) partes.push(`con error: ${r.fallidas}`);
+            if (r.hayMas) partes.push('quedan más, repite en unos minutos');
+            this.messageService.add({
+              severity: r.fallidas ? 'warn' : 'success',
+              summary: r.enviadas ? 'Invitaciones enviadas' : 'Sin invitaciones por enviar',
+              detail: partes.join(' · ')
+            });
+            this.loadClients(this.currentPage());
+          },
+          error: err => this.messageService.add({
+            severity: 'error', summary: 'No se reenviaron las invitaciones',
+            detail: err.error?.message || 'Intenta nuevamente.'
+          })
+        });
+      },
+      false,
+      'Reenviar'
     );
   }
 
