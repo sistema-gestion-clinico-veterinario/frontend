@@ -4,7 +4,6 @@
       <app-vet-icon name="flecha-izq" class="text-[10px]" />Volver a caja
     </button>
     <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Reporte de caja</h1>
-    <p class="text-sm text-slate-500">Ventas, ingresos, egresos y turnos de cada punto de cobro.</p>
   </header>
 
   @if (!cargandoPuntos() && puntos().length === 0) {
@@ -49,8 +48,8 @@
 
       <div class="grid grid-cols-2 divide-slate-200 rounded-xl border border-slate-200 bg-white lg:grid-cols-4 lg:divide-x">
         <div class="p-4"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Cobros</p><p class="mt-1 text-lg font-bold text-slate-800">{{ r.totales.cobros }}</p><p class="text-xs text-slate-500">{{ r.totales.ventasDeProductos }} de productos · {{ r.totales.cobrosDeCitas }} de citas</p></div>
-        <div class="p-4"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Ticket promedio</p><p class="mt-1 text-lg font-bold text-slate-800">{{ monto(r.totales.ticketPromedio) }}</p><p class="text-xs text-slate-500">Ingresos entre cobros</p></div>
-        <div class="p-4"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Unidades vendidas</p><p class="mt-1 text-lg font-bold text-slate-800">{{ r.totales.unidadesVendidas }}</p><p class="text-xs text-slate-500">Productos de ventas y citas</p></div>
+        <div class="p-4"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Ticket promedio</p><p class="mt-1 text-lg font-bold text-slate-800">{{ monto(r.totales.ticketPromedio) }}</p></div>
+        <div class="p-4"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Unidades vendidas</p><p class="mt-1 text-lg font-bold text-slate-800">{{ r.totales.unidadesVendidas }}</p></div>
         <div class="p-4"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Vueltos entregados</p><p class="mt-1 text-lg font-bold text-slate-800">{{ monto(r.vueltos.totalVuelto) }}</p><p class="text-xs text-slate-500">{{ r.vueltos.operacionesConVuelto }} {{ r.vueltos.operacionesConVuelto === 1 ? 'operación' : 'operaciones' }} en efectivo</p></div>
       </div>
 
@@ -82,7 +81,7 @@
           @if (horasGrafico().length === 0) {
             <p class="py-8 text-center text-sm text-slate-400">Sin cobros en este periodo.</p>
           } @else {
-            <p class="mb-3 text-xs text-slate-500">Hora de mayor venta: <b class="text-slate-700">{{ horaPico()?.etiqueta }}</b> ({{ monto(horaPico()?.ingresos) }}). Útil para repartir los turnos.</p>
+            <p class="mb-3 text-xs text-slate-500">Hora pico: <b class="text-slate-700">{{ horaPico()?.etiqueta }}</b> ({{ monto(horaPico()?.ingresos) }}).</p>
             <div class="flex gap-2">
               <p class="w-14 shrink-0 text-right text-[10px] text-slate-400">{{ monto(maximoHora()) }}</p>
               <div class="min-w-0 flex-1">

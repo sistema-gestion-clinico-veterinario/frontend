@@ -31,7 +31,7 @@ describe('CajerosPuntoCobroComponent', () => {
   it('separa a los asignados del resto del personal', () => {
     expect(component.asignados().map(c => c.usuarioId)).toEqual([21]);
     expect(component.disponibles().map(c => c.usuarioId)).toEqual([22, 24]);
-    expect(texto()).toContain('1 cajero asignado');
+    expect(texto()).toContain('1 cajero');
   });
 
   it('asignar y quitar mueven a la persona entre las listas', () => {
@@ -139,34 +139,34 @@ describe('CajerosPuntoCobroComponent', () => {
     it('muestra el horario de cada persona', () => {
       recrear([], [conHorario]);
 
-      expect(texto()).toContain('Horario: Lun–Vie 08:00–13:00');
+      expect(texto()).toContain('Lun–Vie 08:00–13:00');
+      expect(texto()).not.toContain('Horario:');
     });
 
     it('marca a quien no tiene horario y explica que no podrá abrir la caja', () => {
       recrear([], [sinHorario]);
 
-      expect(texto()).toContain('Sin horario registrado: no podrá abrir la caja');
+      expect(texto()).toContain('Sin horario');
     });
 
     it('avisa cuando un cajero asignado no tiene horario', () => {
       recrear([sinHorario, conHorario], []);
 
       expect(component.sinHorarioAsignados().map(c => c.usuarioId)).toEqual([31]);
-      expect(texto()).toContain('Pablo Ríos no tiene horario registrado');
-      expect(texto()).toContain('Regístralo en Personal');
+      expect(texto()).toContain('Pablo Ríos no tiene horario: no podrán abrir la caja');
     });
 
     it('no avisa cuando quien no tiene horario no está asignado', () => {
       recrear([conHorario], [sinHorario]);
 
       expect(component.sinHorarioAsignados()).toEqual([]);
-      expect(texto()).not.toContain('no tiene horario registrado');
+      expect(texto()).not.toContain('no tiene horario');
     });
 
     it('resume varios cajeros sin horario en un solo aviso', () => {
       recrear([sinHorario, { ...sinHorario, usuarioId: 32, nombre: 'Marta Soto' }], []);
 
-      expect(texto()).toContain('2 cajeros no tienen horario registrado');
+      expect(texto()).toContain('2 cajeros no tienen horario');
     });
 
     it('deja primero a los asignados y mantiene el orden aunque se marquen casillas', () => {
