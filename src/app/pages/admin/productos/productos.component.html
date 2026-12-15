@@ -249,7 +249,7 @@
 
           @if (productosTotal() > 0) {
             <div class="bg-white border border-slate-200 rounded-lg mt-4 px-2">
-              <p-paginator
+              <p-paginator appendTo="body"
                 [rows]="pageSize()"
                 [rowsPerPageOptions]="pageSizeOptions"
                 [totalRecords]="productosTotal()"

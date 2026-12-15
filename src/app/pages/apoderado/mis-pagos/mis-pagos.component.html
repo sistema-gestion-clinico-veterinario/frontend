@@ -162,7 +162,7 @@
         </div>
       }
       @if (!isLoading() && pagosFiltrados().length > 0) {
-        <p-paginator
+        <p-paginator appendTo="body"
           [first]="page() * size()"
           [rows]="size()"
           [rowsPerPageOptions]="[10, 20, 50, 100]"

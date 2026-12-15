@@ -251,7 +251,7 @@
             }
             @if (especialidadesTotal() > 0) {
               <div class="border-t border-slate-100 px-4">
-                <p-paginator
+                <p-paginator appendTo="body"
                   [rows]="pageSize()"
                   [rowsPerPageOptions]="pageSizeOptions"
                   [totalRecords]="especialidadesTotal()"
@@ -403,7 +403,7 @@
             }
             @if (tiposEmpleadoTotal() > 0) {
               <div class="border-t border-slate-100 px-4">
-                <p-paginator
+                <p-paginator appendTo="body"
                   [rows]="pageSize()"
                   [rowsPerPageOptions]="pageSizeOptions"
                   [totalRecords]="tiposEmpleadoTotal()"
@@ -561,7 +561,7 @@
             }
             @if (serviciosTotal() > 0) {
               <div class="border-t border-slate-100 px-4">
-                <p-paginator
+                <p-paginator appendTo="body"
                   [rows]="pageSize()"
                   [rowsPerPageOptions]="pageSizeOptions"
                   [totalRecords]="serviciosTotal()"
@@ -681,7 +681,7 @@
               </div>
             }
             @if (vacunasTotal() > 0) {
-              <p-paginator
+              <p-paginator appendTo="body"
                 [rows]="pageSize()" [rowsPerPageOptions]="pageSizeOptions" [totalRecords]="vacunasTotal()" [first]="vacunasPage() * pageSize()"
                 (onPageChange)="onVacunasPageChange($event)"
                 [showCurrentPageReport]="true" currentPageReportTemplate="{first}–{last} de {totalRecords}"
@@ -796,7 +796,7 @@
               </div>
             }
             @if (desparasitantesTotal() > 0) {
-              <p-paginator
+              <p-paginator appendTo="body"
                 [rows]="pageSize()" [rowsPerPageOptions]="pageSizeOptions" [totalRecords]="desparasitantesTotal()" [first]="desparasitantesPage() * pageSize()"
                 (onPageChange)="onDesparasitantesPageChange($event)"
                 [showCurrentPageReport]="true" currentPageReportTemplate="{first}–{last} de {totalRecords}"

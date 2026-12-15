@@ -305,7 +305,7 @@
                 {{ totalRecords() }} {{ totalRecords() === 1 ? 'registro' : 'registros' }}
               </span>
             </div>
-            <p-paginator
+            <p-paginator appendTo="body"
               [rows]="pageSize"
               [rowsPerPageOptions]="pageSizeOptions"
               [totalRecords]="totalRecords()"

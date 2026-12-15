@@ -314,7 +314,7 @@
   
       @if (totalRecords() > 0) {
         <div class="pb-2">
-          <p-paginator
+          <p-paginator appendTo="body"
             [rows]="pageSize()"
             [rowsPerPageOptions]="[10, 20, 50, 100]"
             [totalRecords]="totalRecords()"

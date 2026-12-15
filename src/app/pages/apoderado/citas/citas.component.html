@@ -199,7 +199,7 @@
       </div>
     }
     @if (citasViewMode() === 'list') {
-      <p-paginator
+      <p-paginator appendTo="body"
         [first]="currentPage() * pageSize()"
         [rows]="pageSize()"
         [rowsPerPageOptions]="[10, 20, 50, 100]"
@@ -311,7 +311,7 @@
       </div>
     }
     @if (citasViewMode() === 'grid') {
-      <p-paginator styleClass="!border-none !bg-transparent !py-3"
+      <p-paginator appendTo="body" styleClass="!border-none !bg-transparent !py-3"
         [first]="currentPage() * pageSize()"
         [rows]="pageSize()"
         [rowsPerPageOptions]="[10, 20, 50, 100]"
