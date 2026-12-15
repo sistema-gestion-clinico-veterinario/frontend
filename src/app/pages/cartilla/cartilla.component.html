@@ -307,7 +307,7 @@
               <div class="divide-y divide-slate-100 lg:hidden">
                 @for (aplicacion of aplicacionesModo(); track aplicacion) {
                   <article class="space-y-3 p-4" [class.opacity-50]="aplicacion.activo === false">
-                    <div class="flex items-start justify-between gap-3"><div><p class="text-xs font-bold text-blue-500">{{ formatoFechaCorta(aplicacion.fechaAplicacion) }}</p><h4 class="mt-1 text-sm font-bold text-slate-900">{{ aplicacion.nombreControl }}</h4><p class="text-[10px] text-slate-500">{{ tipoLabel(aplicacion.tipo) }}</p></div><div class="flex gap-1"><button type="button" (click)="editarAplicacion(aplicacion)" aria-label="Editar aplicación" class="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-500"><app-vet-icon name="lapiz" class="text-xs" /></button><button type="button" (click)="confirmarToggleEstado(aplicacion)" [attr.aria-label]="aplicacion.activo === false ? 'Activar aplicación' : 'Desactivar aplicación'" class="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-500"><i class="text-xs" [ngClass]="aplicacion.activo === false ? 'pi pi-check-circle' : 'pi pi-times-circle'"></i></button></div></div>
+                    <div class="flex items-start justify-between gap-3"><div><p class="text-xs font-bold text-blue-500">{{ formatoFechaCorta(aplicacion.fechaAplicacion) }}</p><h4 class="mt-1 text-sm font-bold text-slate-900">{{ aplicacion.nombreControl }}</h4><p class="text-[10px] text-slate-500">{{ tipoLabel(aplicacion.tipo) }}</p></div><div class="flex gap-1"><button type="button" [disabled]="aplicacion.activo === false" (click)="editarAplicacion(aplicacion)" aria-label="Editar aplicación" class="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-500"><app-vet-icon name="lapiz" class="text-xs" /></button><button type="button" (click)="confirmarToggleEstado(aplicacion)" [attr.aria-label]="aplicacion.activo === false ? 'Activar aplicación' : 'Desactivar aplicación'" class="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-500"><i class="text-xs" [ngClass]="aplicacion.activo === false ? 'pi pi-check-circle' : 'pi pi-times-circle'"></i></button></div></div>
                     <dl class="grid grid-cols-2 gap-3 text-xs"><div><dt class="text-[10px] font-bold uppercase text-slate-400">Responsable</dt><dd class="mt-1 break-words text-slate-700">{{ aplicacion.veterinarioNombre || '—' }}</dd></div><div><dt class="text-[10px] font-bold uppercase text-slate-400">Lote / dosis</dt><dd class="mt-1 text-slate-700">{{ aplicacion.lote || '—' }}@if (aplicacion.dosis) {
                     <span> · {{ aplicacion.dosis }} {{ aplicacion.unidadDosis }}</span>
                   }</dd></div></dl>
@@ -340,7 +340,7 @@
                       </td>
                       <td class="px-5 py-2 text-right">
                         <div class="flex items-center justify-end gap-1">
-                          <button aria-label="Editar" type="button" (click)="editarAplicacion(aplicacion)" pTooltip="Editar"
+                          <button aria-label="Editar" type="button" [disabled]="aplicacion.activo === false" (click)="editarAplicacion(aplicacion)" pTooltip="Editar"
                             class="grid size-8 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-500">
                             <app-vet-icon name="lapiz" class="text-xs" />
                           </button>
@@ -390,10 +390,16 @@
               <p-select [(ngModel)]="servicioId" [options]="serviciosModo()" optionLabel="nombre" optionValue="id" placeholder="Seleccionar servicio" styleClass="control-select" />
             </label>
           }
-          @if (modo() === 'VACUNACION' && tipoVacunaId) {
+          @if ((modo() === 'VACUNACION' && tipoVacunaId) || (modo() === 'DESPARASITACION' && tipoDesparasitanteId)) {
             <div class="overflow-hidden rounded-xl border border-slate-200">
-              <div class="flex items-center gap-1.5 border-b border-slate-200 bg-slate-50/70 px-3 py-2 text-[10px] font-bold uppercase tracking-wide text-slate-500"><app-vet-icon name="info" class="text-blue-500" /> Datos tomados de la vacuna</div>
-              <dl class="grid grid-cols-2 gap-x-3 gap-y-2.5 p-3 text-xs"><div><dt class="text-slate-400">Lote</dt><dd class="font-semibold text-slate-700">{{ lote || 'No registrado' }}</dd></div><div><dt class="text-slate-400">Vencimiento</dt><dd class="font-semibold text-slate-700">{{ fechaVencimientoProducto || 'No registrado' }}</dd></div><div><dt class="text-slate-400">Dosis</dt><dd class="font-semibold text-slate-700">{{ dosis ? dosis + ' ' + unidadDosis : 'No registrada' }}</dd></div><div><dt class="text-slate-400">Vía</dt><dd class="font-semibold text-slate-700">{{ viaAdministracion || 'No registrada' }}</dd></div></dl>
+              <div class="flex items-center gap-1.5 border-b border-slate-200 bg-slate-50/70 px-3 py-2 text-[10px] font-bold uppercase tracking-wide text-slate-500"><app-vet-icon name="info" class="text-blue-500" /> Datos del producto aplicado</div>
+              <div class="grid grid-cols-2 gap-3 p-3">
+                <label><span class="mb-1 block text-[10px] font-bold text-slate-600">Lote</span><input [(ngModel)]="lote" maxlength="80" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15" /></label>
+                <label><span class="mb-1 block text-[10px] font-bold text-slate-600">Vencimiento</span><input type="date" [(ngModel)]="fechaVencimientoProducto" [min]="fechaAplicacion" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15" /></label>
+                <label><span class="mb-1 block text-[10px] font-bold text-slate-600">Dosis</span><input type="number" [(ngModel)]="dosis" min="0.001" step="0.001" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15" /></label>
+                <label><span class="mb-1 block text-[10px] font-bold text-slate-600">Unidad</span><input [(ngModel)]="unidadDosis" maxlength="30" placeholder="ml, mg…" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15" /></label>
+                <label class="col-span-2"><span class="mb-1 block text-[10px] font-bold text-slate-600">Vía</span><input [(ngModel)]="viaAdministracion" maxlength="50" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15" /></label>
+              </div>
             </div>
           }
           @if (modo() === 'VACUNACION') {
@@ -531,6 +537,29 @@
   <ng-template pTemplate="footer">
     <button class="h-10 rounded-lg px-4 text-xs font-bold text-slate-600 transition-colors hover:bg-slate-50" (click)="cerrarReprogramacion()">Cancelar</button>
     <button class="h-10 rounded-lg bg-blue-500 px-4 text-xs font-bold text-white transition-colors hover:bg-blue-600" (click)="guardarReprogramacion(controlReprogramando()!)">Guardar nueva fecha</button>
+  </ng-template>
+</p-dialog>
+
+<p-dialog [visible]="!!aplicacionEditando()" (visibleChange)="!$event && cerrarEdicion()" [modal]="true" [draggable]="false" [resizable]="false" [style]="{width:'520px', maxWidth:'calc(100vw - 24px)'}" header="Editar aplicación">
+  <p class="mb-3 text-xs font-semibold text-slate-600">{{ aplicacionEditando()?.nombreControl }}</p>
+  <div class="grid grid-cols-2 gap-3">
+    <label class="col-span-2"><span class="mb-1 block text-[10px] font-bold text-slate-600">Fecha de aplicación</span><input type="date" [ngModel]="edicion().fechaAplicacion" (ngModelChange)="campoEdicion('fechaAplicacion', $event)" [max]="fechaHoyLima" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15" /></label>
+    <label><span class="mb-1 block text-[10px] font-bold text-slate-600">Lote</span><input [ngModel]="edicion().lote" (ngModelChange)="campoEdicion('lote', $event)" maxlength="80" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15" /></label>
+    <label><span class="mb-1 block text-[10px] font-bold text-slate-600">Vencimiento</span><input type="date" [ngModel]="edicion().fechaVencimientoProducto" (ngModelChange)="campoEdicion('fechaVencimientoProducto', $event)" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15" /></label>
+    <label><span class="mb-1 block text-[10px] font-bold text-slate-600">Dosis</span><input type="number" [ngModel]="edicion().dosis" (ngModelChange)="campoEdicion('dosis', $event === '' ? null : $event)" min="0.001" step="0.001" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15" /></label>
+    <label><span class="mb-1 block text-[10px] font-bold text-slate-600">Unidad</span><input [ngModel]="edicion().unidadDosis" (ngModelChange)="campoEdicion('unidadDosis', $event)" maxlength="30" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15" /></label>
+    <label><span class="mb-1 block text-[10px] font-bold text-slate-600">Vía</span><input [ngModel]="edicion().viaAdministracion" (ngModelChange)="campoEdicion('viaAdministracion', $event)" maxlength="50" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15" /></label>
+    <label><span class="mb-1 block text-[10px] font-bold text-slate-600">Sitio</span><input [ngModel]="edicion().sitioAplicacion" (ngModelChange)="campoEdicion('sitioAplicacion', $event)" maxlength="100" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15" /></label>
+    <label><span class="mb-1 block text-[10px] font-bold text-slate-600">Peso (kg)</span><input type="number" [ngModel]="edicion().pesoKg" (ngModelChange)="campoEdicion('pesoKg', $event === '' ? null : $event)" min="0.01" step="0.01" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15" /></label>
+    <div class="grid grid-cols-[1fr_110px] gap-2">
+      <label><span class="mb-1 block text-[10px] font-bold text-slate-600">Intervalo</span><input type="number" [ngModel]="edicion().intervaloCantidad" (ngModelChange)="campoEdicion('intervaloCantidad', $event === '' ? null : $event)" min="1" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15" /></label>
+      <label><span class="mb-1 block text-[10px] font-bold text-slate-600">Unidad</span><p-select [ngModel]="edicion().intervaloUnidad" (ngModelChange)="campoEdicion('intervaloUnidad', $event)" [options]="unidadesIntervalo" optionLabel="label" optionValue="value" styleClass="control-select compact-select" /></label>
+    </div>
+    <label class="col-span-2"><span class="mb-1 block text-[10px] font-bold text-slate-600">Observaciones</span><textarea [ngModel]="edicion().observaciones" (ngModelChange)="campoEdicion('observaciones', $event)" rows="2" maxlength="500" class="w-full resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"></textarea></label>
+  </div>
+  <ng-template pTemplate="footer">
+    <button class="h-10 rounded-lg px-4 text-xs font-bold text-slate-600 transition-colors hover:bg-slate-50" [disabled]="guardandoEdicion()" (click)="cerrarEdicion()">Cancelar</button>
+    <button class="h-10 rounded-lg bg-blue-500 px-4 text-xs font-bold text-white transition-colors hover:bg-blue-600 disabled:opacity-60" [disabled]="guardandoEdicion()" (click)="guardarEdicion()">{{ guardandoEdicion() ? 'Guardando...' : 'Guardar cambios' }}</button>
   </ng-template>
 </p-dialog>
 

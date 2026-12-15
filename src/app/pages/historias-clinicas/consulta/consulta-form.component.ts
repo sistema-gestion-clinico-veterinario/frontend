@@ -31,14 +31,13 @@ import { noLeadingTrailingSpaceValidator } from '../../../core/validators/no-lea
 import { textContentValidator } from '../../../core/validators/text-content.validator';
 import { normalizeText } from '../../../core/utils/normalize-text.util';
 import { hasMeaningfulText } from '../../../core/utils/input-validation.util';
-import { ControlPreventivoService } from '../../../core/services/control-preventivo.service';
-import { AplicacionPreventivaResponse, ControlPreventivoResponse, TipoControlPreventivo, TipoVacunaResponse } from '../../../models/response/control-preventivo-response';
 import { ClinicalTemplateService } from '../../../core/services/clinical-template.service';
 import { ClinicalTemplateField, ClinicalTemplateResponse } from '../../../models/clinical-template';
 
 
 import { MotivoRecursoNoDisponible, RecursoNoDisponibleComponent, motivoDeError } from '../../../shared/components/recurso-no-disponible/recurso-no-disponible.component';
-
+
+
 import { memoPorObjeto } from '../../../core/utils/memo-por-objeto';
 import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 @Component({
@@ -67,7 +66,6 @@ export class ConsultaFormComponent implements OnInit {
   private readonly fb          = inject(FormBuilder);
   private readonly hcService   = inject(HistoriaClinicaService);
   private readonly clinicalTemplateService = inject(ClinicalTemplateService);
-  private readonly preventivoService = inject(ControlPreventivoService);
   private readonly msgService  = inject(MessageService);
   private readonly confirmSvc  = inject(ConfirmationService);
   private readonly sanitizer   = inject(DomSanitizer);
@@ -116,24 +114,6 @@ export class ConsultaFormComponent implements OnInit {
   consultaId = 0;
   displayDetalleHistorial = signal<boolean>(false);
   detalleSeleccionado      = signal<any | null>(null);
-  controlesPreventivos = signal<ControlPreventivoResponse[]>([]);
-  aplicacionesPreventivas = signal<AplicacionPreventivaResponse[]>([]);
-  tiposVacuna = signal<TipoVacunaResponse[]>([]);
-  guardandoPreventivo = signal(false);
-  nuevoTipoVacuna = signal('');
-  nuevaVacunaPeriodicidad = signal(12);
-  mostrarCreacionVacuna = signal(false);
-  accionPreventiva = signal<'APLICACION' | 'PROGRAMACION' | null>(null);
-  tipoPreventivoActivo = signal<TipoControlPreventivo>('VACUNACION');
-  controlReprogramandoId = signal<number | null>(null);
-  fechaReprogramacion = signal('');
-  paginaControles = signal(0);
-  paginaAplicaciones = signal(0);
-  readonly controlesAbiertos = computed(() => this.controlesPreventivos()
-    .filter(c => !['APLICADO', 'CANCELADO'].includes(c.estado))
-    .sort((a, b) => a.fechaRecomendada.localeCompare(b.fechaRecomendada)));
-  readonly controlesVacunacionAbiertos = computed(() => this.controlesAbiertos().filter(c => c.tipo === 'VACUNACION'));
-  readonly controlesDesparasitacionAbiertos = computed(() => this.controlesAbiertos().filter(c => c.tipo === 'DESPARASITACION'));
   archivos           = signal<ArchivoClinicoResponse[]>([]);
   archivoSubiendo    = signal<boolean>(false);
   archivoPendiente   = signal<File | null>(null);
@@ -238,22 +218,6 @@ export class ConsultaFormComponent implements OnInit {
     antecedentesFamiliares:      ['', [Validators.maxLength(500), noLeadingTrailingSpaceValidator(), textContentValidator()]],
     grupoSanguineo:              ['', [Validators.maxLength(20), noLeadingTrailingSpaceValidator(), textContentValidator({ requireLetter: false })]],
     indicacionesReceta:          ['', [Validators.maxLength(500), noLeadingTrailingSpaceValidator(), textContentValidator()]],
-  });
-
-  vacunacionForm = this.fb.group({
-    controlPreventivoId: [null as number | null],
-    tipoVacunaId: [null as number | null, Validators.required],
-    fechaAplicacion: [this.fechaHoy(), Validators.required],
-    periodicidadMeses: [12, [Validators.required, Validators.min(1), Validators.max(120)]],
-    fechaProximaDosis: [''],
-  });
-
-  desparasitacionForm = this.fb.group({
-    controlPreventivoId: [null as number | null],
-    producto: ['', [Validators.required, Validators.maxLength(100)]],
-    fechaAplicacion: [this.fechaHoy(), Validators.required],
-    periodicidadMeses: [3, [Validators.required, Validators.min(1), Validators.max(120)]],
-    fechaProximaAplicacion: [''],
   });
 
   ngOnInit() {
@@ -487,229 +451,15 @@ export class ConsultaFormComponent implements OnInit {
     return trimmed as T;
   }
 
-  loadPreventivos(mascotaId: number) {
-    this.preventivoService.listarControles(mascotaId).subscribe({
-      next: res => {
-this.paginaControles.set(0);
-        this.controlesPreventivos.set(res.data ?? []);
-      },
-      error: () => this.msgService.add({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los controles preventivos' })
-    });
-    this.preventivoService.listarAplicaciones(mascotaId).subscribe({
-      next: res => {
-        this.paginaAplicaciones.set(0);
-        this.aplicacionesPreventivas.set(res.data ?? []);
-      }
-    });
-    this.preventivoService.listarTiposVacuna(mascotaId).subscribe({
-      next: res => this.tiposVacuna.set(res.data ?? [])
-    });
-  }
-
-  crearTipoVacuna() {
-    const nombre = this.nuevoTipoVacuna().trim();
-    const especie = this.consulta()?.especie;
-    const periodicidad = Number(this.nuevaVacunaPeriodicidad());
-    if (!nombre || !especie || !Number.isInteger(periodicidad) || periodicidad < 1 || periodicidad > 120) {
-      this.msgService.add({ severity: 'warn', summary: 'Datos incompletos', detail: 'Indique un nombre y una periodicidad entre 1 y 120 meses' });
-      return;
+  observacionPreventivaFaltante(): { control: string; mensaje: string } | null {
+    const valor = this.form.getRawValue();
+    if (valor.vacunacionAplicada && !valor.observacionVacunacion?.trim()) {
+      return { control: 'observacionVacunacion', mensaje: 'Indique en la observación cuál fue la vacuna aplicada.' };
     }
-    this.guardandoPreventivo.set(true);
-    this.preventivoService.crearTipoVacuna({ nombre, especie, periodicidadMesesSugerida: periodicidad }).pipe(
-      finalize(() => this.guardandoPreventivo.set(false))
-    ).subscribe({
-      next: res => {
-        this.tiposVacuna.update(items => [...items, res.data].sort((a, b) => a.nombre.localeCompare(b.nombre)));
-        this.vacunacionForm.patchValue({ tipoVacunaId: res.data.id, periodicidadMeses: res.data.periodicidadMesesSugerida ?? 12 });
-        this.nuevoTipoVacuna.set('');
-        this.nuevaVacunaPeriodicidad.set(12);
-        this.mostrarCreacionVacuna.set(false);
-        this.msgService.add({ severity: 'success', summary: 'Vacuna creada', detail: 'Ya puede registrar su aplicación' });
-      },
-      error: err => this.msgService.add({ severity: 'error', summary: 'Error', detail: err.error?.message || 'No se pudo crear la vacuna' })
-    });
-  }
-
-  seleccionarControlVacunacion(value: string) {
-    const id = Number(value);
-    const control = this.controlesVacunacionAbiertos().find(c => c.id === id);
-    const vacuna = this.tiposVacuna().find(v => v.id === control?.tipoVacunaId);
-    this.vacunacionForm.patchValue({
-      controlPreventivoId: control?.id ?? null,
-      tipoVacunaId: control?.tipoVacunaId ?? this.vacunacionForm.value.tipoVacunaId,
-      periodicidadMeses: vacuna?.periodicidadMesesSugerida ?? this.vacunacionForm.value.periodicidadMeses
-    });
-  }
-
-  seleccionarControlDesparasitacion(value: string) {
-    const id = Number(value);
-    const control = this.controlesDesparasitacionAbiertos().find(c => c.id === id);
-    this.desparasitacionForm.patchValue({
-      controlPreventivoId: control?.id ?? null,
-      producto: control?.nombreControl ?? this.desparasitacionForm.value.producto
-    });
-  }
-
-  registrarVacunacion() {
-    if (this.vacunacionForm.invalid || !this.consulta()?.mascotaId) {
-      this.vacunacionForm.markAllAsTouched();
-      return;
+    if (valor.desparasitacionAplicada && !valor.observacionDesparasitacion?.trim()) {
+      return { control: 'observacionDesparasitacion', mensaje: 'Indique en la observación cuál fue la desparasitación aplicada.' };
     }
-    const value = this.vacunacionForm.getRawValue();
-    const proxima = value.fechaProximaDosis
-      || this.sumarMeses(value.fechaAplicacion!, Number(value.periodicidadMeses));
-    this.guardandoPreventivo.set(true);
-    this.preventivoService.registrarVacunacion(this.consultaId, {
-      controlPreventivoId: value.controlPreventivoId ?? undefined,
-      tipoVacunaId: value.tipoVacunaId!,
-      fechaAplicacion: value.fechaAplicacion!,
-      periodicidadMeses: Number(value.periodicidadMeses),
-      fechaProximaDosis: proxima,
-    }).pipe(finalize(() => this.guardandoPreventivo.set(false))).subscribe({
-      next: () => this.preventivoGuardado('Vacunación registrada', true),
-      error: err => this.msgService.add({ severity: 'error', summary: 'Error', detail: err.error?.message || 'No se pudo registrar la vacunación' })
-    });
-  }
-
-  registrarDesparasitacion() {
-    if (this.desparasitacionForm.invalid || !this.consulta()?.mascotaId) {
-      this.desparasitacionForm.markAllAsTouched();
-      return;
-    }
-    const value = this.desparasitacionForm.getRawValue();
-    const proxima = value.fechaProximaAplicacion
-      || this.sumarMeses(value.fechaAplicacion!, Number(value.periodicidadMeses));
-    this.guardandoPreventivo.set(true);
-    this.preventivoService.registrarDesparasitacion(this.consultaId, {
-      controlPreventivoId: value.controlPreventivoId ?? undefined,
-      producto: value.producto!.trim(),
-      fechaAplicacion: value.fechaAplicacion!,
-      periodicidadMeses: Number(value.periodicidadMeses),
-      fechaProximaAplicacion: proxima,
-    }).pipe(finalize(() => this.guardandoPreventivo.set(false))).subscribe({
-      next: () => this.preventivoGuardado('Desparasitación registrada', true),
-      error: err => this.msgService.add({ severity: 'error', summary: 'Error', detail: err.error?.message || 'No se pudo registrar la desparasitación' })
-    });
-  }
-
-  claseEstadoPreventivo(estado: string) {
-    if (estado === 'ATRASADO') return 'bg-rose-50 text-rose-700';
-    if (estado === 'PENDIENTE' || estado === 'PROXIMO') return 'bg-amber-50 text-amber-700';
-    if (estado === 'SUSPENDIDO_POR_CITA') return 'bg-blue-50 text-blue-700';
-    return 'bg-emerald-50 text-emerald-700';
-  }
-
-  etiquetaEstadoPreventivo(control: ControlPreventivoResponse) {
-    const etiquetas: Record<string, string> = {
-      PROGRAMADO: 'Programado',
-      PROXIMO: 'Vence próximamente',
-      PENDIENTE: 'Debe aplicarse hoy',
-      ATRASADO: 'Control vencido',
-      SUSPENDIDO_POR_CITA: 'Cita programada',
-      APLICADO: 'Aplicado',
-      CANCELADO: 'Cancelado'
-    };
-    return etiquetas[control.estado] ?? control.estado;
-  }
-
-  prepararAplicacion(control: ControlPreventivoResponse) {
-    this.accionPreventiva.set('APLICACION');
-    this.tipoPreventivoActivo.set(control.tipo);
-    if (control.tipo === 'VACUNACION') {
-      this.seleccionarControlVacunacion(String(control.id));
-    } else {
-      this.seleccionarControlDesparasitacion(String(control.id));
-    }
-  }
-
-  iniciarReprogramacion(control: ControlPreventivoResponse) {
-    this.controlReprogramandoId.set(control.id);
-    this.fechaReprogramacion.set(control.fechaRecomendada);
-  }
-
-  guardarReprogramacion(control: ControlPreventivoResponse) {
-    const fecha = this.fechaReprogramacion();
-    if (!fecha) return;
-    this.guardandoPreventivo.set(true);
-    this.preventivoService.reprogramar(control.id, fecha).pipe(
-      finalize(() => this.guardandoPreventivo.set(false))
-    ).subscribe({
-      next: () => {
-        this.controlReprogramandoId.set(null);
-        this.preventivoGuardado('Control reprogramado');
-      },
-      error: err => this.msgService.add({ severity: 'error', summary: 'Error', detail: err.error?.message || 'No se pudo reprogramar el control' })
-    });
-  }
-
-  private sumarMeses(fecha: string, meses: number): string {
-    const [anio, mes, dia] = fecha.split('-').map(Number);
-    const primerDiaDestino = new Date(anio, mes - 1 + meses, 1);
-    const ultimoDiaDestino = new Date(
-      primerDiaDestino.getFullYear(),
-      primerDiaDestino.getMonth() + 1,
-      0
-    ).getDate();
-    const resultado = new Date(
-      primerDiaDestino.getFullYear(),
-      primerDiaDestino.getMonth(),
-      Math.min(dia, ultimoDiaDestino)
-    );
-    return `${resultado.getFullYear()}-${String(resultado.getMonth() + 1).padStart(2, '0')}-${String(resultado.getDate()).padStart(2, '0')}`;
-  }
-
-  private preventivoGuardado(mensaje: string, actualizaVersionConsulta = false) {
-    const mascotaId = this.consulta()?.mascotaId;
-    if (mascotaId) this.loadPreventivos(mascotaId);
-    if (actualizaVersionConsulta) {
-      this.sincronizarVersionConsulta();
-    }
-    this.msgService.add({ severity: 'success', summary: 'Guardado', detail: mensaje });
-  }
-
-  private sincronizarVersionConsulta() {
-    const formularioTeniaCambios = this.form.dirty;
-    this.hcService.getConsulta(this.consultaId).subscribe({
-      next: (res) => {
-        const actual = this.consulta();
-        this.consulta.set(actual ? {
-          ...actual,
-version: res.data.version,
-          vacunacionAplicada: res.data.vacunacionAplicada,
-          observacionVacunacion: res.data.observacionVacunacion,
-          desparasitacionAplicada: res.data.desparasitacionAplicada,
-          observacionDesparasitacion: res.data.observacionDesparasitacion
-        } : res.data);
-
-        this.syncingForm = true;
-        this.form.patchValue({
-version: res.data.version,
-          vacunacionAplicada: res.data.vacunacionAplicada ?? false,
-          observacionVacunacion: res.data.observacionVacunacion ?? '',
-          desparasitacionAplicada: res.data.desparasitacionAplicada ?? false,
-          observacionDesparasitacion: res.data.observacionDesparasitacion ?? ''
-        }, { emitEvent: false });
-        if (formularioTeniaCambios) {
-          this.form.markAsDirty();
-        } else {
-          this.form.markAsPristine();
-        }
-        this.syncingForm = false;
-      },
-      error: () => {
-        this.msgService.add({
-          severity: 'warn',
-          summary: 'No se pudo sincronizar',
-          detail: 'El control se guardó, pero no se pudo actualizar la versión de la consulta. Recarga la vista antes de cerrarla.'
-        });
-      }
-    });
-  }
-
-  private fechaHoy(): string {
-    const now = new Date();
-    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-    return local.toISOString().slice(0, 10);
+    return null;
   }
 
   private aplicarEstadoEdicionFormulario() {
@@ -1293,6 +1043,12 @@ version: res.data.version,
         summary: 'Consulta incompleta',
         detail: 'Corrige los campos marcados antes de cerrar la consulta.'
       });
+      return;
+    }
+    const faltante = this.observacionPreventivaFaltante();
+    if (faltante) {
+      this.form.get(faltante.control)?.markAsTouched();
+      this.msgService.add({ severity: 'warn', summary: 'Consulta incompleta', detail: faltante.mensaje });
       return;
     }
     const version = this.consulta()?.version;
