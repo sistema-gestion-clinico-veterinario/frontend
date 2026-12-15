@@ -288,21 +288,10 @@ export class DiagnosticoIaComponent implements OnChanges {
       this.archivoCache.clear();
       this.mascotaCacheId = this.hc?.mascotaId ?? null;
     }
-    this.texto.set('');
-    this.error.set('');
-    this.escenario.set('');
-    this.copiado.set(false);
-    this.imageQualityIssues.set([]);
-    this.estadoProceso.set('');
-    this.resultadoModelo.set(null);
-    this.evidenciaAnterior.set(false);
-    this.advertenciaEvidencia.set(null);
-    this.explicacionSeleccionada.set({});
+    this.limpiarReporte();
     this.autorizacion.set(null);
     this.errorAutorizacion.set(false);
     this.historialReportes.set([]);
-    this.reporteActivoId.set(null);
-    this.reporteGuardadoId.set(null);
     if (this.openInitially && !this.abierto()) {
       this.abrir();
     }
@@ -399,6 +388,32 @@ export class DiagnosticoIaComponent implements OnChanges {
       this.streamSub?.unsubscribe();
       this.streaming.set(false);
     }
+    if (this.reporteActivoId() !== null) {
+      this.limpiarReporte();
+    }
+  }
+
+  cerrarReporte(): void {
+    if (this.streaming()) {
+      this.streamSub?.unsubscribe();
+      this.streaming.set(false);
+    }
+    this.limpiarReporte();
+  }
+
+  private limpiarReporte(): void {
+    this.texto.set('');
+    this.error.set('');
+    this.escenario.set('');
+    this.copiado.set(false);
+    this.imageQualityIssues.set([]);
+    this.estadoProceso.set('');
+    this.resultadoModelo.set(null);
+    this.evidenciaAnterior.set(false);
+    this.advertenciaEvidencia.set(null);
+    this.explicacionSeleccionada.set({});
+    this.reporteActivoId.set(null);
+    this.reporteGuardadoId.set(null);
   }
 
   copiarTexto(): void {
