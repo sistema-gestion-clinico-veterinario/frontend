@@ -375,13 +375,6 @@
           </div>
         </div>
         <div class="flex shrink-0 items-center gap-2.5 sm:gap-3">
-          @if (puedeReenviarInvitaciones()) {
-            <button type="button" (click)="reenviarInvitacionesPendientes()" [disabled]="reenviandoInvitaciones()"
-              aria-label="Reenviar invitaciones pendientes" title="Reenviar invitaciones pendientes"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 disabled:opacity-50 sm:h-10 sm:w-10">
-              <app-vet-icon name="enviar" class="text-sm" />
-            </button>
-          }
           <ng-container *appHasPermission="'VISTA_CLIENTES:escribir'">
             @if (activeCompanyId) {
               <button (click)="openNew()"
@@ -421,6 +414,54 @@
         </button>
       }
     </div>
+    @if (seleccionadas().size > 0 || reenviandoInvitaciones()) {
+      <div class="mb-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2">
+        <div class="flex items-center justify-between gap-3">
+          @if (reenviandoInvitaciones()) {
+            <span class="text-sm font-semibold text-blue-700" role="status">
+              Enviando {{ envioEnCurso()?.procesadas ?? 0 }} de {{ envioEnCurso()?.total ?? seleccionadas().size }}
+            </span>
+          } @else {
+            <span class="text-sm font-semibold text-blue-700">{{ seleccionadas().size }} {{ seleccionadas().size === 1 ? 'seleccionado' : 'seleccionados' }}</span>
+            <div class="flex items-center gap-2">
+              <button type="button" (click)="limpiarSeleccion()" aria-label="Quitar selección" title="Quitar selección"
+                class="flex h-9 w-9 items-center justify-center rounded-lg border border-blue-200 bg-white text-slate-500 hover:text-slate-700">
+                <app-vet-icon name="cerrar" class="text-xs" />
+              </button>
+              <button type="button" (click)="reenviarSeleccionadas()"
+                aria-label="Reenviar invitaciones a los seleccionados" title="Reenviar invitaciones a los seleccionados"
+                class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500 text-white hover:bg-blue-600">
+                <app-vet-icon name="enviar" class="text-sm" />
+              </button>
+            </div>
+          }
+        </div>
+        @if (reenviandoInvitaciones()) {
+          <div class="mt-2 h-1 overflow-hidden rounded-full bg-blue-100">
+            <div class="h-full bg-blue-500"
+              [style.width.%]="envioEnCurso() && envioEnCurso()!.total ? (envioEnCurso()!.procesadas / envioEnCurso()!.total) * 100 : 0"></div>
+          </div>
+        }
+      </div>
+    }
+    @if (informeEnvio(); as informe) {
+      <div class="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3" role="alert">
+        <div class="flex items-start justify-between gap-3">
+          <p class="text-sm font-semibold text-rose-700">{{ informe.resumen }}</p>
+          <button type="button" (click)="cerrarInformeEnvio()" aria-label="Cerrar el resultado del envío" title="Cerrar"
+            class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-rose-500 hover:bg-rose-100">
+            <app-vet-icon name="cerrar" class="text-xs" />
+          </button>
+        </div>
+        @if (informe.problemas.length > 0) {
+          <ul class="mt-2 space-y-1">
+            @for (problema of informe.problemas; track problema.id) {
+              <li class="text-xs text-rose-700"><span class="font-bold">{{ problema.nombre }}</span> · {{ problema.motivo }}</li>
+            }
+          </ul>
+        }
+      </div>
+    }
     <!-- Mobile Card List -->
     <div class="lg:hidden">
       @if (clients().length === 0) {
@@ -434,6 +475,12 @@
           @for (client of clients(); track client) {
             <div class="bg-white border border-slate-200 rounded-xl p-4">
               <div class="flex items-start gap-3">
+                @if (puedeSeleccionar(client)) {
+                  <input type="checkbox" class="mt-3 h-4 w-4 shrink-0 accent-blue-500"
+                    [checked]="estaSeleccionado(client)" [disabled]="!estaSeleccionado(client) && seleccionLlena()"
+                    (change)="alternarSeleccion(client)"
+                    [attr.aria-label]="'Seleccionar a ' + client.nombre + ' ' + client.apellido" />
+                }
                 <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 font-bold text-base overflow-hidden flex-shrink-0">
                   <span>{{ client.nombre.charAt(0) }}</span>
                 </div>
@@ -456,9 +503,6 @@
                       {{ statusLabel(client) }}
                     </span>
                   </div>
-                  @if (client.cuentaPendiente) {
-                    <span class="mt-1 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">Pendiente de activar</span>
-                  }
                   @if (mostrarEstadoPortal(client)) {
                     <span class="mt-1 block text-[10px] font-semibold" [class]="portalAccessClass(client)">
                       {{ portalAccessLabel(client) }}
@@ -504,6 +548,13 @@
           <table class="w-full text-sm">
             <thead class="border-b border-slate-200 bg-slate-50">
               <tr>
+                @if (hayClientesSeleccionables()) {
+                  <th class="w-10 px-4 py-2 text-left">
+                    <input type="checkbox" class="h-4 w-4 accent-blue-500"
+                      [checked]="todosSeleccionados()" (change)="alternarTodos()"
+                      aria-label="Seleccionar clientes con invitación pendiente" title="Seleccionar clientes con invitación pendiente" />
+                  </th>
+                }
                 <th class="px-4 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Cliente</th>
                 <th class="px-4 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Contacto</th>
                 <th class="px-4 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Documento</th>
@@ -514,6 +565,16 @@
             <tbody class="divide-y divide-slate-100">
               @for (client of clients(); track client) {
                 <tr class="transition-colors hover:bg-slate-50/50">
+                  @if (hayClientesSeleccionables()) {
+                    <td class="w-10 px-4 py-2">
+                      @if (puedeSeleccionar(client)) {
+                        <input type="checkbox" class="h-4 w-4 accent-blue-500"
+                          [checked]="estaSeleccionado(client)" [disabled]="!estaSeleccionado(client) && seleccionLlena()"
+                          (change)="alternarSeleccion(client)"
+                          [attr.aria-label]="'Seleccionar a ' + client.nombre + ' ' + client.apellido" />
+                      }
+                    </td>
+                  }
                   <td class="px-4 py-2">
                     <div class="flex min-w-0 items-center gap-2.5">
                       <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-sm font-bold text-emerald-600">{{ client.nombre.charAt(0) }}</div>
@@ -538,13 +599,12 @@
                     <span class="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">{{ client.tipoDocumento }}: {{ client.numeroDocumento }}</span>
                   </td>
                   <td class="px-4 py-2 text-center">
-                    <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+                    <div class="flex flex-col items-center gap-1">
                       <span [class]="statusChipClass(client)" class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                         <span [class]="statusDotClass(client)" class="h-1.5 w-1.5 rounded-full"></span>{{ statusLabel(client) }}
                       </span>
-                      @if (client.cuentaPendiente) { <span class="text-[10px] font-semibold text-amber-700">Acceso pendiente</span> }
                       @if (mostrarEstadoPortal(client)) {
-                        <span class="text-[10px] font-semibold normal-case tracking-normal" [class]="portalAccessClass(client)">
+                        <span class="text-[11px] font-semibold normal-case leading-none tracking-normal" [class]="portalAccessClass(client)">
                           {{ portalAccessLabel(client) }}
                         </span>
                       }
