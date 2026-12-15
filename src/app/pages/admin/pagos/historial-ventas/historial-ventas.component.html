@@ -49,7 +49,7 @@
   </div>
 
   @if (totalRecords() > 0) {
-    <p-paginator [rows]="pageSize()" [rowsPerPageOptions]="[10, 20, 50]" [totalRecords]="totalRecords()" [first]="currentPage() * pageSize()"
+    <p-paginator appendTo="body" [rows]="pageSize()" [rowsPerPageOptions]="[10, 20, 50]" [totalRecords]="totalRecords()" [first]="currentPage() * pageSize()"
       (onPageChange)="cargar($event)" [showCurrentPageReport]="true" currentPageReportTemplate="{first}–{last} de {totalRecords}"
       styleClass="!border-none !bg-transparent !py-3" />
   }

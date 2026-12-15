@@ -254,7 +254,7 @@
           <span class="text-[12px] text-slate-400 font-medium hidden sm:block">
             {{ totalRecords() }} mascota{{ totalRecords() !== 1 ? 's' : '' }} en total
           </span>
-          <p-paginator
+          <p-paginator appendTo="body"
             [rows]="size()"
             [first]="page() * size()"
             [rowsPerPageOptions]="[10, 20, 50, 100]"
