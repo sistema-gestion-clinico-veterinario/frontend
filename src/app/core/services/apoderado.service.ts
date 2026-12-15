@@ -59,9 +59,13 @@ export class ApoderadoService {
     return this.http.post<ApiResponse<void>>(`${this.apiUrl}/${id}/resend-invitation`, {});
   }
 
-  reenviarInvitacionesPendientes(companyId?: number) {
+  reenviarInvitaciones(ids: number[], companyId?: number) {
     const params = companyId !== undefined && companyId !== null ? `?companyId=${companyId}` : '';
-    return this.http.post<ApiResponse<ReenvioMasivoInvitaciones>>(`${this.apiUrl}/resend-invitations${params}`, {});
+    return this.http.post<ApiResponse<ReenvioMasivoInvitaciones>>(`${this.apiUrl}/resend-invitations${params}`, { ids });
+  }
+
+  avanceReenvioInvitaciones(loteId: number) {
+    return this.http.get<ApiResponse<ReenvioMasivoInvitaciones>>(`${this.apiUrl}/resend-invitations/${loteId}`);
   }
 
   habilitarAccesoPortal(id: number) {

@@ -14,6 +14,7 @@ import { RoleService } from '../../../core/services/role.service';
 import { CompanyListResponse } from '../../../models/response/company-list-response';
 import { CompanyDTO, CompanyOperatingHourDTO } from '../../../models/request/company-dto';
 import { Role } from '../../../models/response/permission';
+import { EmpleadoAfectado, TurnoAfectado } from '../../../models/response/horarios-afectados';
 import { AuthStore } from '../../../store/auth.store';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
 import { InputFilterDirective } from '../../../core/directives/input-filter.directive';
@@ -79,7 +80,18 @@ export class CompanyComponent implements OnInit {
   displayDetailPanel = signal(false);
   selectedCompanyDetail = signal<CompanyDTO | null>(null);
 
-  confirmDialog = signal<{ title: string; message: string; onConfirm: () => void } | null>(null);
+  confirmDialog = signal<{ title: string; message: string; afectados?: EmpleadoAfectado[]; onConfirm: () => void } | null>(null);
+
+  private static readonly DIA_CORTO: Record<string, string> = {
+    LUNES: 'Lun', MARTES: 'Mar', MIERCOLES: 'Mié', JUEVES: 'Jue', VIERNES: 'Vie', SABADO: 'Sáb', DOMINGO: 'Dom'
+  };
+
+  textoDelTurno(turno: TurnoAfectado): string {
+    const dia = CompanyComponent.DIA_CORTO[turno.diaSemana] ?? turno.diaSemana;
+    const horas = `${turno.horaInicio}–${turno.horaFin}`;
+    if (turno.motivo === 'CLINICA_CERRADA') return `${dia} ${horas} (cerrado)`;
+    return turno.semanal || turno.fechas <= 1 ? `${dia} ${horas}` : `${dia} ${horas} · ${turno.fechas} fechas`;
+  }
 
   companyRoles: Role[] = [];
   loadingRoles = signal(false);
@@ -405,10 +417,20 @@ export class CompanyComponent implements OnInit {
         : reactivaPortalOpcional
           ? ' El portal volverá a estar disponible, pero el acceso de cada propietario se habilitará de forma individual.'
           : '';
-    this.confirmDialog.set({
+    const abrirConfirmacion = (afectados?: EmpleadoAfectado[]) => this.confirmDialog.set({
       title: this.isEdit ? '¿Actualizar empresa?' : '¿Registrar empresa?',
       message: `Se ${this.isEdit ? 'actualizarán los datos de' : 'registrará una nueva'} la empresa "${normalizeText(formValue.name)}".${portalMessage} ¿Deseas continuar?`,
+      afectados: afectados?.length ? afectados : undefined,
       onConfirm: () => this.confirmSaveCompany(formValue)
+    });
+
+    if (!this.isEdit || !formValue.id) {
+      abrirConfirmacion();
+      return;
+    }
+    this.companyService.horariosAfectados(formValue.id, formValue.operatingHours ?? []).subscribe({
+      next: (res) => abrirConfirmacion(res.data?.empleados),
+      error: () => abrirConfirmacion()
     });
   }
 

@@ -448,8 +448,16 @@
   border-color: rgb(var(--brand-600)) !important;
   background: #fff !important;
   box-shadow: none !important;
-  outline: 2px solid rgb(var(--brand-500) / 0.28);
-  outline-offset: 1px;
+  outline: none;
+}
+
+.p-paginator .p-paginator-rpp-dropdown .p-select-label:focus-visible {
+  outline: none;
+}
+
+.p-paginator .p-paginator-rpp-dropdown:has(.p-select-label:focus-visible) {
+  outline: 2px solid rgb(var(--brand-500));
+  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {

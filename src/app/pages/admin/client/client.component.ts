@@ -1,7 +1,7 @@
 import { AdminEmailChangeModalComponent } from '../../../shared/components/admin/admin-email-change-modal/admin-email-change-modal.component';
 import { ChangeDetectionStrategy, Component, OnInit, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, debounceTime, finalize, forkJoin } from 'rxjs';
+import { Subject, Subscription, catchError, debounceTime, finalize, forkJoin, of, switchMap, timer } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { TableModule } from 'primeng/table';
@@ -19,6 +19,7 @@ import { MediaService } from '../../../core/services/media.service';
 import { CompanyService } from '../../../core/services/company.service';
 import { RoleService } from '../../../core/services/role.service';
 import { ApoderadoListResponse } from '../../../models/response/apoderado-list-response';
+import { InformeDeEnvio, ProblemaDeEnvio, ReenvioMasivoInvitaciones } from '../../../models/response/reenvio-masivo-invitaciones';
 import { ApoderadoRequest } from '../../../models/request/apoderado-request';
 import { MascotaResponse } from '../../../models/response/mascota-response';
 import { LoadingStore } from '../../../store/loading.store';
@@ -90,6 +91,13 @@ export class ClientComponent implements OnInit {
   ownerPortalMode = signal<'SOLO_GESTION_INTERNA' | 'PORTAL_OPCIONAL' | 'PORTAL_POR_DEFECTO'>('PORTAL_POR_DEFECTO');
   cargando = signal<boolean>(true);
   reenviandoInvitaciones = signal<boolean>(false);
+  seleccionadas = signal<ReadonlySet<number>>(new Set());
+  envioEnCurso = signal<ReenvioMasivoInvitaciones | null>(null);
+  informeEnvio = signal<InformeDeEnvio | null>(null);
+  readonly intervaloConsultaEnvio = 2000;
+  private seguimientoEnvio: Subscription | null = null;
+  private nombresDelEnvio = new Map<number, string>();
+  readonly maximoSeleccion = 50;
   displayModal = signal<boolean>(false);
   isEdit = signal<boolean>(false);
   totalRecords = signal<number>(0);
@@ -151,6 +159,7 @@ export class ClientComponent implements OnInit {
   }
 
   portalAccessLabel(client: ApoderadoListResponse): string {
+    if (client.cuentaPendiente) return 'Invitación pendiente';
     switch (client.estadoAccesoPortal) {
       case 'ACTIVO': return 'Portal activo';
       case 'INVITACION_PENDIENTE': return 'Invitación pendiente';
@@ -165,9 +174,10 @@ export class ClientComponent implements OnInit {
   }
 
   portalAccessClass(client: ApoderadoListResponse): string {
+    if (client.cuentaPendiente) return 'text-blue-600';
     switch (client.estadoAccesoPortal) {
       case 'ACTIVO': return 'text-emerald-700';
-      case 'INVITACION_PENDIENTE': return 'text-amber-700';
+      case 'INVITACION_PENDIENTE': return 'text-blue-600';
       case 'SUSPENDIDO': return 'text-orange-700';
       case 'REVOCADO': return 'text-rose-600';
       default: return 'text-slate-400';
@@ -447,6 +457,7 @@ export class ClientComponent implements OnInit {
     ).subscribe({
       next: (res) => {
         this.clients.set(res.data.content);
+        this.depurarSeleccion();
         this.totalRecords.set(res.data?.page?.totalElements ?? res.data?.totalElements ?? 0);
       },
       error: () => {
@@ -854,37 +865,161 @@ export class ClientComponent implements OnInit {
     return this.canClientAction('modificar') && this.ownerPortalMode() !== 'SOLO_GESTION_INTERNA';
   }
 
-  reenviarInvitacionesPendientes() {
+  puedeSeleccionar(client: ApoderadoListResponse): boolean {
+    return this.puedeReenviarInvitaciones() && !!client.puedeReenviarInvitacion;
+  }
+
+  hayClientesSeleccionables(): boolean {
+    return this.clients().some(c => this.puedeSeleccionar(c));
+  }
+
+  estaSeleccionado(client: ApoderadoListResponse): boolean {
+    return this.seleccionadas().has(client.id);
+  }
+
+  seleccionLlena(): boolean {
+    return this.seleccionadas().size >= this.maximoSeleccion;
+  }
+
+  alternarSeleccion(client: ApoderadoListResponse) {
+    const siguiente = new Set(this.seleccionadas());
+    if (siguiente.has(client.id)) {
+      siguiente.delete(client.id);
+    } else if (this.puedeSeleccionar(client) && siguiente.size < this.maximoSeleccion) {
+      siguiente.add(client.id);
+    }
+    this.seleccionadas.set(siguiente);
+  }
+
+  todosSeleccionados(): boolean {
+    const disponibles = this.clients().filter(c => this.puedeSeleccionar(c));
+    const objetivo = Math.min(disponibles.length, this.maximoSeleccion);
+    return objetivo > 0 && this.seleccionadas().size === objetivo;
+  }
+
+  alternarTodos() {
+    if (this.todosSeleccionados()) {
+      this.seleccionadas.set(new Set());
+      return;
+    }
+    const ids = this.clients().filter(c => this.puedeSeleccionar(c)).slice(0, this.maximoSeleccion).map(c => c.id);
+    this.seleccionadas.set(new Set(ids));
+  }
+
+  limpiarSeleccion() {
+    this.seleccionadas.set(new Set());
+  }
+
+  private depurarSeleccion() {
+    const vigentes = new Set(this.clients().filter(c => this.puedeSeleccionar(c)).map(c => c.id));
+    const actuales = this.seleccionadas();
+    if ([...actuales].every(id => vigentes.has(id))) return;
+    this.seleccionadas.set(new Set([...actuales].filter(id => vigentes.has(id))));
+  }
+
+  reenviarSeleccionadas() {
+    const ids = [...this.seleccionadas()];
+    if (ids.length === 0 || this.reenviandoInvitaciones()) return;
     this.openConfirm(
       'Reenviar invitaciones',
-      'Se enviará un enlace de activación nuevo a cada cliente con invitación pendiente. Los enlaces anteriores dejarán de funcionar.',
-      () => {
-        this.reenviandoInvitaciones.set(true);
-        this.apoderadoService.reenviarInvitacionesPendientes(this.activeCompanyId ?? undefined).pipe(
-          finalize(() => this.reenviandoInvitaciones.set(false))
-        ).subscribe({
-          next: res => {
-            const r = res.data;
-            const partes = [`Enviadas: ${r.enviadas}`];
-            if (r.omitidas) partes.push(`omitidas: ${r.omitidas}`);
-            if (r.fallidas) partes.push(`con error: ${r.fallidas}`);
-            if (r.hayMas) partes.push('quedan más, repite en unos minutos');
-            this.messageService.add({
-              severity: r.fallidas ? 'warn' : 'success',
-              summary: r.enviadas ? 'Invitaciones enviadas' : 'Sin invitaciones por enviar',
-              detail: partes.join(' · ')
-            });
-            this.loadClients(this.currentPage());
-          },
-          error: err => this.messageService.add({
-            severity: 'error', summary: 'No se reenviaron las invitaciones',
-            detail: err.error?.message || 'Intenta nuevamente.'
-          })
-        });
-      },
+      `Se enviará un enlace de activación nuevo a ${ids.length} ${ids.length === 1 ? 'cliente' : 'clientes'}. `
+        + 'Los enlaces anteriores dejarán de funcionar. A la misma persona podrás reenviarle pasados 10 minutos.',
+      () => this.iniciarEnvio(ids),
       false,
       'Reenviar'
     );
+  }
+
+  cerrarInformeEnvio() {
+    this.informeEnvio.set(null);
+  }
+
+  private iniciarEnvio(ids: number[]) {
+    this.informeEnvio.set(null);
+    this.reenviandoInvitaciones.set(true);
+    this.nombresDelEnvio = new Map(
+      this.clients().filter(c => ids.includes(c.id)).map(c => [c.id, `${c.nombre} ${c.apellido}`.trim()] as [number, string])
+    );
+    this.apoderadoService.reenviarInvitaciones(ids, this.activeCompanyId ?? undefined).subscribe({
+      next: res => {
+        this.envioEnCurso.set(res.data);
+        this.seguirEnvio(res.data.loteId);
+      },
+      error: err => {
+        this.reenviandoInvitaciones.set(false);
+        this.messageService.add({
+          severity: 'error', summary: 'No se reenviaron las invitaciones',
+          detail: err.error?.message || 'Intenta nuevamente.'
+        });
+      }
+    });
+  }
+
+  private seguirEnvio(loteId: number) {
+    this.seguimientoEnvio?.unsubscribe();
+    let consultasFallidas = 0;
+    this.seguimientoEnvio = timer(this.intervaloConsultaEnvio, this.intervaloConsultaEnvio).pipe(
+      switchMap(() => this.apoderadoService.avanceReenvioInvitaciones(loteId).pipe(catchError(() => of(null)))),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(res => {
+      if (!res) {
+        consultasFallidas++;
+        if (consultasFallidas >= 3) this.perderSeguimientoDelEnvio();
+        return;
+      }
+      consultasFallidas = 0;
+      this.envioEnCurso.set(res.data);
+      if (res.data.estado !== 'EN_CURSO') this.terminarEnvio(res.data);
+    });
+  }
+
+  private perderSeguimientoDelEnvio() {
+    this.seguimientoEnvio?.unsubscribe();
+    this.reenviandoInvitaciones.set(false);
+    this.envioEnCurso.set(null);
+    this.informeEnvio.set({
+      resumen: 'No pudimos consultar el avance del envío. Sigue en curso en el servidor: actualiza la lista en unos minutos.',
+      problemas: []
+    });
+  }
+
+  private terminarEnvio(r: ReenvioMasivoInvitaciones) {
+    this.seguimientoEnvio?.unsubscribe();
+    this.reenviandoInvitaciones.set(false);
+    this.envioEnCurso.set(null);
+
+    const interrumpido = r.estado === 'INTERRUMPIDO';
+    const partes = [`Enviadas: ${r.enviadas}`];
+    if (r.omitidas) partes.push(`omitidas: ${r.omitidas}`);
+    if (r.fallidas) partes.push(`con error: ${r.fallidas}`);
+    const problemas: ProblemaDeEnvio[] = r.resultados
+      .filter(x => x.estado !== 'ENVIADA')
+      .map(x => ({
+        id: x.id,
+        nombre: this.nombresDelEnvio.get(x.id) ?? `Cliente ${x.id}`,
+        estado: x.estado as 'OMITIDA' | 'FALLIDA',
+        motivo: x.motivo || 'No se pudo enviar la invitación'
+      }));
+
+    if (interrumpido) {
+      partes.push(`procesadas ${r.procesadas} de ${r.total}`);
+    }
+    this.messageService.add({
+      severity: interrumpido || r.fallidas ? 'error' : r.enviadas ? 'success' : 'info',
+      summary: interrumpido ? 'El envío se interrumpió' : r.enviadas ? 'Invitaciones enviadas' : 'No se envió ninguna invitación',
+      detail: partes.join(' · ')
+    });
+    if (interrumpido || problemas.length > 0) {
+      this.informeEnvio.set({
+        resumen: (interrumpido ? 'El envío se interrumpió. ' : '') + partes.join(' · ')
+          + (interrumpido ? '. Vuelve a seleccionar a quienes faltan.' : ''),
+        problemas
+      });
+    }
+
+    const enviadas = new Set(r.resultados.filter(x => x.estado === 'ENVIADA').map(x => x.id));
+    this.seleccionadas.set(new Set([...this.seleccionadas()].filter(id => !enviadas.has(id))));
+    this.loadClients(this.currentPage());
   }
 
   confirmarHabilitacionPortal(client: ApoderadoListResponse) {

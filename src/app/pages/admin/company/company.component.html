@@ -940,6 +940,26 @@
       </div>
       <div class="px-5 sm:px-6 py-4 sm:py-5">
         <p class="text-sm sm:text-base text-slate-500 text-center leading-relaxed">{{ confirmDialog()!.message }}</p>
+        @if (confirmDialog()!.afectados; as afectados) {
+          <div class="mt-4 rounded-lg border border-blue-200 bg-blue-50/50 p-3 text-left" role="status">
+            <p class="text-sm font-semibold text-slate-700">
+              {{ afectados.length }} {{ afectados.length === 1 ? 'empleado queda' : 'empleados quedan' }} con turnos fuera del nuevo horario
+            </p>
+            <ul class="mt-2 max-h-48 space-y-2 overflow-y-auto">
+              @for (empleado of afectados; track empleado.empleadoId) {
+                <li class="text-sm">
+                  <span class="font-medium text-slate-800">{{ empleado.nombre }}</span>
+                  <span class="text-slate-500"> · {{ empleado.cargo }}</span>
+                  <span class="mt-1 flex flex-wrap gap-1">
+                    @for (turno of empleado.turnos; track $index) {
+                      <span class="rounded bg-white px-2 py-0.5 text-xs text-slate-600 border border-slate-200">{{ textoDelTurno(turno) }}</span>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
       </div>
       <div class="px-5 sm:px-6 py-4 bg-slate-50 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 rounded-b-2xl sm:rounded-b-xl">
         <button type="button" (click)="cancelConfirm()"
