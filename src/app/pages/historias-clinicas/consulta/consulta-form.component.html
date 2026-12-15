@@ -284,8 +284,12 @@
                                 <span class="text-sm font-medium text-slate-700">¿Se aplicó vacunación?</span>
                               </label>
                               <textarea formControlName="observacionVacunacion" rows="2" maxlength="500"
-                                placeholder="Observación de la vacunación aplicada..."
-                              class="w-full rounded-xl border px-3 py-2 text-sm text-slate-800 bg-white outline-none resize-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"></textarea>
+                                [placeholder]="form.value.vacunacionAplicada ? 'Indique cuál vacuna se aplicó y dónde (puede ser en otra veterinaria)' : 'Observación de la vacunación...'"
+                              class="w-full rounded-xl border px-3 py-2 text-sm text-slate-800 bg-white outline-none resize-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                              [ngClass]="{'border-rose-500': form.value.vacunacionAplicada && !form.value.observacionVacunacion?.trim() && form.get('observacionVacunacion')?.touched, 'border-slate-200': !(form.value.vacunacionAplicada && !form.value.observacionVacunacion?.trim() && form.get('observacionVacunacion')?.touched)}"></textarea>
+                              @if (form.value.vacunacionAplicada && !form.value.observacionVacunacion?.trim() && form.get('observacionVacunacion')?.touched) {
+                                <span class="text-xs text-rose-500">Indique cuál fue la vacuna aplicada.</span>
+                              }
                             </div>
                             <div class="flex flex-col gap-2 border rounded-xl border-slate-200 p-4 bg-slate-50/60">
                               <label class="flex items-center gap-2 cursor-pointer select-none">
@@ -293,8 +297,12 @@
                                 <span class="text-sm font-medium text-slate-700">¿Se aplicó desparasitación?</span>
                               </label>
                               <textarea formControlName="observacionDesparasitacion" rows="2" maxlength="500"
-                                placeholder="Observación de la desparasitación aplicada..."
-                              class="w-full rounded-xl border px-3 py-2 text-sm text-slate-800 bg-white outline-none resize-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"></textarea>
+                                [placeholder]="form.value.desparasitacionAplicada ? 'Indique cuál producto se aplicó y dónde (puede ser en otra veterinaria)' : 'Observación de la desparasitación...'"
+                              class="w-full rounded-xl border px-3 py-2 text-sm text-slate-800 bg-white outline-none resize-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                              [ngClass]="{'border-rose-500': form.value.desparasitacionAplicada && !form.value.observacionDesparasitacion?.trim() && form.get('observacionDesparasitacion')?.touched, 'border-slate-200': !(form.value.desparasitacionAplicada && !form.value.observacionDesparasitacion?.trim() && form.get('observacionDesparasitacion')?.touched)}"></textarea>
+                              @if (form.value.desparasitacionAplicada && !form.value.observacionDesparasitacion?.trim() && form.get('observacionDesparasitacion')?.touched) {
+                                <span class="text-xs text-rose-500">Indique cuál fue la desparasitación aplicada.</span>
+                              }
                             </div>
                           </div>
                         </div>

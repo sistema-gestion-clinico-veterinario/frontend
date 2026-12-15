@@ -24,6 +24,20 @@ export interface CartillaAplicacionRequest {
 
 export type IntervaloUnidad = 'DIAS' | 'SEMANAS' | 'MESES';
 
+export interface CartillaAplicacionEditRequest {
+  fechaAplicacion?: string;
+  lote?: string;
+  fechaVencimientoProducto?: string;
+  dosis?: number;
+  unidadDosis?: string;
+  viaAdministracion?: string;
+  sitioAplicacion?: string;
+  pesoKg?: number;
+  observaciones?: string;
+  intervaloCantidad?: number;
+  intervaloUnidad?: IntervaloUnidad;
+}
+
 export interface CartillaAplicacionResponse {
   registroId: number;
   tipo: string;
