@@ -375,6 +375,13 @@
           </div>
         </div>
         <div class="flex shrink-0 items-center gap-2.5 sm:gap-3">
+          @if (puedeReenviarInvitaciones()) {
+            <button type="button" (click)="reenviarInvitacionesPendientes()" [disabled]="reenviandoInvitaciones()"
+              aria-label="Reenviar invitaciones pendientes" title="Reenviar invitaciones pendientes"
+              class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 disabled:opacity-50 sm:h-10 sm:w-10">
+              <app-vet-icon name="enviar" class="text-sm" />
+            </button>
+          }
           <ng-container *appHasPermission="'VISTA_CLIENTES:escribir'">
             @if (activeCompanyId) {
               <button (click)="openNew()"
@@ -452,9 +459,11 @@
                   @if (client.cuentaPendiente) {
                     <span class="mt-1 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">Pendiente de activar</span>
                   }
-                  <span class="mt-1 block text-[10px] font-semibold" [class]="portalAccessClass(client)">
-                    {{ portalAccessLabel(client) }}
-                  </span>
+                  @if (mostrarEstadoPortal(client)) {
+                    <span class="mt-1 block text-[10px] font-semibold" [class]="portalAccessClass(client)">
+                      {{ portalAccessLabel(client) }}
+                    </span>
+                  }
                   <div class="grid grid-cols-2 gap-2 mt-3 text-xs">
                     <div class="rounded-lg bg-slate-50 px-3 py-2">
                       <span class="block text-[10px] font-bold text-slate-400 uppercase">Teléfono</span>
@@ -534,9 +543,11 @@
                         <span [class]="statusDotClass(client)" class="h-1.5 w-1.5 rounded-full"></span>{{ statusLabel(client) }}
                       </span>
                       @if (client.cuentaPendiente) { <span class="text-[10px] font-semibold text-amber-700">Acceso pendiente</span> }
-                      <span class="text-[10px] font-semibold normal-case tracking-normal" [class]="portalAccessClass(client)">
-                        {{ portalAccessLabel(client) }}
-                      </span>
+                      @if (mostrarEstadoPortal(client)) {
+                        <span class="text-[10px] font-semibold normal-case tracking-normal" [class]="portalAccessClass(client)">
+                          {{ portalAccessLabel(client) }}
+                        </span>
+                      }
                     </div>
                   </td>
                   <td class="px-4 py-2 text-center">
