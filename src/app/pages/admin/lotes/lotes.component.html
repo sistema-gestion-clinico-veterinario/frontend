@@ -173,7 +173,7 @@
 
         @if (lotesTotal() > 0) {
           <div class="border-t border-slate-100 px-4">
-            <p-paginator
+            <p-paginator appendTo="body"
               [rows]="pageSize()"
               [rowsPerPageOptions]="pageSizeOptions"
               [totalRecords]="lotesTotal()"

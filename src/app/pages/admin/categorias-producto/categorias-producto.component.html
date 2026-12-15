@@ -150,7 +150,7 @@
           </div>
           @if (categoriasTotal() > 0) {
             <div class="border-t border-slate-100 px-4">
-              <p-paginator
+              <p-paginator appendTo="body"
                 [rows]="pageSize()"
                 [rowsPerPageOptions]="pageSizeOptions"
                 [totalRecords]="categoriasTotal()"
@@ -225,7 +225,7 @@
           </div>
           @if (unidadesTotal() > 0) {
             <div class="border-t border-slate-100 px-4">
-              <p-paginator
+              <p-paginator appendTo="body"
                 [rows]="pageSize()"
                 [rowsPerPageOptions]="pageSizeOptions"
                 [totalRecords]="unidadesTotal()"
@@ -289,7 +289,7 @@
             </table>
           </div>
           @if (marcasTotal() > 0) {
-            <div class="border-t border-slate-100 px-4"><p-paginator [rows]="pageSize()" [rowsPerPageOptions]="pageSizeOptions" [totalRecords]="marcasTotal()" [first]="marcasPage() * pageSize()" [showCurrentPageReport]="true" currentPageReportTemplate="{first}–{last} de {totalRecords}" (onPageChange)="onMarcasPageChange($event)" styleClass="!border-none !bg-transparent !py-3"></p-paginator></div>
+            <div class="border-t border-slate-100 px-4"><p-paginator appendTo="body" [rows]="pageSize()" [rowsPerPageOptions]="pageSizeOptions" [totalRecords]="marcasTotal()" [first]="marcasPage() * pageSize()" [showCurrentPageReport]="true" currentPageReportTemplate="{first}–{last} de {totalRecords}" (onPageChange)="onMarcasPageChange($event)" styleClass="!border-none !bg-transparent !py-3"></p-paginator></div>
           }
         </div>
       }
