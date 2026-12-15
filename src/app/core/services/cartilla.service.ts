@@ -5,7 +5,7 @@ import { ApiResponse } from '../../models/response/api-response';
 import { Page } from '../../models/response/page';
 import { MascotaCartillaResponse } from '../../models/response/mascota-cartilla-response';
 import { SKIP_GLOBAL_LOADING } from '../interceptors/api.interceptor';
-import { CartillaAplicacionRequest, CartillaAplicacionResponse, AplicacionPreventiva, TipoVacuna, CartillaDetalle } from '../../models/cartilla.model';
+import { CartillaAplicacionEditRequest, CartillaAplicacionRequest, CartillaAplicacionResponse, AplicacionPreventiva, TipoVacuna, CartillaDetalle } from '../../models/cartilla.model';
 
 @Injectable({ providedIn: 'root' })
 export class CartillaService {
@@ -35,6 +35,14 @@ export class CartillaService {
     if (especie) query += `&especie=${especie}`;
     const context = new HttpContext().set(SKIP_GLOBAL_LOADING, true);
     return this.http.get<ApiResponse<Page<MascotaCartillaResponse>>>(`${this.url}/pets${query}`, { context });
+  }
+
+  editarVacunacion(id: number, req: CartillaAplicacionEditRequest) {
+    return this.http.put<ApiResponse<void>>(`${this.url}/vaccinations/${id}`, req);
+  }
+
+  editarDesparasitacion(id: number, req: CartillaAplicacionEditRequest) {
+    return this.http.put<ApiResponse<void>>(`${this.url}/dewormings/${id}`, req);
   }
 
   cambiarEstadoVacunacion(id: number, activo: boolean) {

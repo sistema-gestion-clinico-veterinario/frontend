@@ -20,10 +20,30 @@ import { MascotaResponse } from '../../models/response/mascota-response';
 import { MascotaCartillaResponse } from '../../models/response/mascota-cartilla-response';
 import { ServicioResponse } from '../../models/response/servicio-response';
 import { ControlPreventivoResponse, TipoControlPreventivo } from '../../models/response/control-preventivo-response';
-import { AplicacionPreventiva, TipoVacuna, TipoDesparasitante, CartillaAplicacionResponse, IntervaloUnidad } from '../../models/cartilla.model';
+import { AplicacionPreventiva, TipoVacuna, TipoDesparasitante, CartillaAplicacionResponse, IntervaloUnidad, CartillaAplicacionEditRequest } from '../../models/cartilla.model';
 import { AuthStore } from '../../store/auth.store';
 import { ActivatedRoute, Router } from '@angular/router';
 import { VetIconComponent } from '../../shared/components/vet-icon/vet-icon.component';
+
+interface FormularioEdicion {
+  fechaAplicacion: string;
+  lote: string;
+  fechaVencimientoProducto: string;
+  dosis: number | null;
+  unidadDosis: string;
+  viaAdministracion: string;
+  sitioAplicacion: string;
+  pesoKg: number | null;
+  observaciones: string;
+  intervaloCantidad: number | null;
+  intervaloUnidad: IntervaloUnidad;
+}
+
+const FORMULARIO_EDICION_VACIO: FormularioEdicion = {
+  fechaAplicacion: '', lote: '', fechaVencimientoProducto: '', dosis: null, unidadDosis: '',
+  viaAdministracion: '', sitioAplicacion: '', pesoKg: null, observaciones: '',
+  intervaloCantidad: null, intervaloUnidad: 'MESES'
+};
 
 @Component({
   selector: 'app-cartilla',
@@ -116,6 +136,9 @@ export class CartillaComponent implements OnInit {
   });
 
   // Control preventivo seleccionado para aplicar
+  aplicacionEditando = signal<AplicacionPreventiva | null>(null);
+  guardandoEdicion = signal(false);
+  edicion = signal<FormularioEdicion>(FORMULARIO_EDICION_VACIO);
   controlActivo = signal<ControlPreventivoResponse | null>(null);
 
   // Controles preventivos de la mascota
@@ -352,10 +375,75 @@ export class CartillaComponent implements OnInit {
   }
 
   editarAplicacion(aplicacion: AplicacionPreventiva) {
-    this.msgService.add({
-      severity: 'info',
-      summary: 'Editar aplicación',
-      detail: `Editar ${aplicacion.nombreControl} — funcionalidad en desarrollo`
+    this.edicion.set({
+      fechaAplicacion: aplicacion.fechaAplicacion,
+      lote: aplicacion.lote ?? '',
+      fechaVencimientoProducto: aplicacion.fechaVencimientoProducto ?? '',
+      dosis: aplicacion.dosis ?? null,
+      unidadDosis: aplicacion.unidadDosis ?? '',
+      viaAdministracion: aplicacion.viaAdministracion ?? '',
+      sitioAplicacion: aplicacion.sitioAplicacion ?? '',
+      pesoKg: aplicacion.pesoKg ?? null,
+      observaciones: aplicacion.observaciones ?? '',
+      intervaloCantidad: aplicacion.intervaloCantidad ?? null,
+      intervaloUnidad: aplicacion.intervaloUnidad ?? 'MESES'
+    });
+    this.aplicacionEditando.set(aplicacion);
+  }
+
+  cerrarEdicion() {
+    if (this.guardandoEdicion()) return;
+    this.aplicacionEditando.set(null);
+  }
+
+  campoEdicion<K extends keyof FormularioEdicion>(campo: K, valor: FormularioEdicion[K]) {
+    this.edicion.update(actual => ({ ...actual, [campo]: valor }));
+  }
+
+  guardarEdicion() {
+    const aplicacion = this.aplicacionEditando();
+    if (!aplicacion || this.guardandoEdicion()) return;
+    const f = this.edicion();
+    if (!f.fechaAplicacion) {
+      this.msgService.add({ severity: 'warn', summary: 'Falta fecha', detail: 'Indique la fecha de aplicación' }); return;
+    }
+    if (f.fechaAplicacion > this.fechaHoyLima) {
+      this.msgService.add({ severity: 'warn', summary: 'Fecha no válida', detail: 'La fecha de aplicación no puede ser futura' }); return;
+    }
+    if (f.dosis != null && !f.unidadDosis.trim()) {
+      this.msgService.add({ severity: 'warn', summary: 'Falta unidad', detail: 'Indique la unidad de la dosis' }); return;
+    }
+    if (f.fechaVencimientoProducto && f.fechaVencimientoProducto < f.fechaAplicacion) {
+      this.msgService.add({ severity: 'warn', summary: 'Producto vencido', detail: 'El producto estaba vencido en la fecha de aplicación' }); return;
+    }
+    const req: CartillaAplicacionEditRequest = {
+      fechaAplicacion: f.fechaAplicacion,
+      lote: f.lote.trim() || undefined,
+      fechaVencimientoProducto: f.fechaVencimientoProducto || undefined,
+      dosis: f.dosis ?? undefined,
+      unidadDosis: f.unidadDosis.trim() || undefined,
+      viaAdministracion: f.viaAdministracion.trim() || undefined,
+      sitioAplicacion: f.sitioAplicacion.trim() || undefined,
+      pesoKg: f.pesoKg ?? undefined,
+      observaciones: f.observaciones.trim() || undefined,
+      intervaloCantidad: f.intervaloCantidad ?? undefined,
+      intervaloUnidad: f.intervaloCantidad != null ? f.intervaloUnidad : undefined
+    };
+    this.guardandoEdicion.set(true);
+    const llamada = aplicacion.tipo === 'VACUNACION'
+      ? this.cartillaService.editarVacunacion(aplicacion.id, req)
+      : this.cartillaService.editarDesparasitacion(aplicacion.id, req);
+    llamada.subscribe({
+      next: () => {
+        this.guardandoEdicion.set(false);
+        this.aplicacionEditando.set(null);
+        this.msgService.add({ severity: 'success', summary: 'Guardado', detail: `${aplicacion.nombreControl} actualizada correctamente` });
+        this.recargarMascota();
+      },
+      error: (err) => {
+        this.guardandoEdicion.set(false);
+        this.msgService.add({ severity: 'error', summary: 'Error', detail: err.error?.message || 'No se pudo guardar la edición' });
+      }
     });
   }
 
@@ -576,6 +664,11 @@ export class CartillaComponent implements OnInit {
       intervaloCantidad: this.programarProximoControl && !this.fechaProxima ? this.intervaloCantidad : undefined,
       intervaloUnidad: this.programarProximoControl && !this.fechaProxima ? this.intervaloUnidad : undefined,
       fechaProxima: this.programarProximoControl ? (this.fechaProxima || undefined) : undefined,
+      lote: this.lote.trim() || undefined,
+      fechaVencimientoProducto: this.fechaVencimientoProducto || undefined,
+      dosis: this.dosis ?? undefined,
+      unidadDosis: this.dosis != null ? this.unidadDosis.trim() : undefined,
+      viaAdministracion: this.viaAdministracion.trim() || undefined,
       sitioAplicacion: this.sitioAplicacion.trim() || undefined,
       pesoKg: this.pesoKg ?? undefined,
       observaciones: this.observaciones.trim() || undefined,

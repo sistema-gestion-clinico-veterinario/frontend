@@ -133,4 +133,20 @@ describe('ConsultaFormComponent – permission computed signals', () => {
     component.loadConsulta();
     expect(component.errorCarga()).toBe('FALLO');
   });
+
+  it('exige anotar cuál fue la vacuna o la desparasitación cuando se marca como aplicada', () => {
+    expect(component.observacionPreventivaFaltante()).toBeNull();
+
+    component.form.patchValue({ vacunacionAplicada: true, observacionVacunacion: '   ' });
+    expect(component.observacionPreventivaFaltante()?.control).toBe('observacionVacunacion');
+
+    component.form.patchValue({ observacionVacunacion: 'Antirrábica en otra veterinaria' });
+    expect(component.observacionPreventivaFaltante()).toBeNull();
+
+    component.form.patchValue({ desparasitacionAplicada: true, observacionDesparasitacion: '' });
+    expect(component.observacionPreventivaFaltante()?.control).toBe('observacionDesparasitacion');
+
+    component.form.patchValue({ desparasitacionAplicada: false });
+    expect(component.observacionPreventivaFaltante()).toBeNull();
+  });
 });
