@@ -42,6 +42,7 @@ import { EmployeeComponent } from '../pages/admin/employee/employee.component';
 import { HistoriaClinicaMascotaComponent } from '../pages/historias-clinicas/historia-clinica-mascota/historia-clinica-mascota.component';
 import { LotesComponent } from '../pages/admin/lotes/lotes.component';
 import { ProductosComponent } from '../pages/admin/productos/productos.component';
+import { VisorImagenComponent } from '../shared/components/visor-imagen/visor-imagen.component';
 import { AppComponent } from '../app.component';
 import { MainLayoutComponent } from '../layouts/main-layout/main-layout.component';
 
@@ -91,7 +92,8 @@ const CONVERTIDOS: Record<string, unknown> = {
   SidebarComponent,
   SolicitudesCancelacionComponent,
   SugerenciasControlComponent,
-  VentanasComponent
+  VentanasComponent,
+  VisorImagenComponent
 };
 
 const ANFITRIONES_DEL_ENRUTADOR: Record<string, unknown> = {

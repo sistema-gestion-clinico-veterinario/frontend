@@ -411,7 +411,7 @@
               @if (previewUrl()) {
                 <div class="w-full flex flex-col gap-3">
                   <div class="relative w-full overflow-hidden rounded-lg border border-slate-200">
-                    <img [src]="previewUrl()" (error)="onPhotoError()"
+                    <img appVisorImagen [src]="previewUrl()" (error)="onPhotoError()"
                       class="w-full h-auto object-cover max-h-[220px] bg-slate-50" />
                     @if (isDragging()) {
                       <div class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-blue-500 bg-blue-50/95">

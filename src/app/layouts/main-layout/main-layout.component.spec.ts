@@ -22,6 +22,9 @@ class NavbarStub {
 @Component({ selector: 'app-guided-tour-overlay', standalone: true, template: '' })
 class GuidedTourOverlayStub {}
 
+@Component({ selector: 'app-visor-imagen', standalone: true, template: '' })
+class VisorImagenStub {}
+
 const DISMISSED_KEY = 'pw_modal_dismissed';
 
 describe('MainLayoutComponent — aviso para cambiar la contraseña', () => {
@@ -33,7 +36,7 @@ describe('MainLayoutComponent — aviso para cambiar la contraseña', () => {
       imports: [MainLayoutComponent, HttpClientTestingModule],
       providers: [provideRouter([])]
     }).overrideComponent(MainLayoutComponent, {
-      set: { imports: [VetIconComponent, RouterOutlet, SidebarStub, NavbarStub, ChangePasswordModalComponent, GuidedTourOverlayStub] }
+      set: { imports: [VetIconComponent, RouterOutlet, SidebarStub, NavbarStub, ChangePasswordModalComponent, GuidedTourOverlayStub, VisorImagenStub] }
     });
     store = TestBed.inject(AuthStore);
     store.logout();
@@ -103,7 +106,7 @@ describe('MainLayoutComponent — menú lateral', () => {
       imports: [MainLayoutComponent, HttpClientTestingModule],
       providers: [provideRouter([])]
     }).overrideComponent(MainLayoutComponent, {
-      set: { imports: [VetIconComponent, RouterOutlet, SidebarStub, NavbarStub, ChangePasswordModalComponent, GuidedTourOverlayStub] }
+      set: { imports: [VetIconComponent, RouterOutlet, SidebarStub, NavbarStub, ChangePasswordModalComponent, GuidedTourOverlayStub, VisorImagenStub] }
     });
     fixture = TestBed.createComponent(MainLayoutComponent);
     component = fixture.componentInstance;

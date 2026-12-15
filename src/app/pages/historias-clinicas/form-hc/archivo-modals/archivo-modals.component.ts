@@ -3,12 +3,13 @@ import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter } from 
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { ArchivoClinicoResponse } from '../../../../models/response/archivo-clinico-response';
 import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
+import { VisorImagenDirective } from '../../../../core/directives/visor-imagen.directive';
 
 @Component({
   selector: 'app-archivo-modals',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [VetIconComponent],
+  imports: [VetIconComponent, VisorImagenDirective],
   templateUrl: './archivo-modals.component.html',
   styleUrl: './archivo-modals.component.scss'
 })

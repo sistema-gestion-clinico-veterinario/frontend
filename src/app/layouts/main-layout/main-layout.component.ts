@@ -8,6 +8,7 @@ import { ChangePasswordModalComponent } from './change-password-modal/change-pas
 import { NavbarComponent } from './navbar/navbar.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { GuidedTourOverlayComponent } from '../../shared/components/guided-tour-overlay/guided-tour-overlay.component';
+import { VisorImagenComponent } from '../../shared/components/visor-imagen/visor-imagen.component';
 import { VetIconComponent } from '../../shared/components/vet-icon/vet-icon.component';
 
 const PASSWORD_MODAL_DISMISSED_KEY = 'pw_modal_dismissed';
@@ -15,7 +16,7 @@ const PASSWORD_MODAL_DISMISSED_KEY = 'pw_modal_dismissed';
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [VetIconComponent, RouterOutlet, SidebarComponent, NavbarComponent, ChangePasswordModalComponent, GuidedTourOverlayComponent],
+  imports: [VetIconComponent, RouterOutlet, SidebarComponent, NavbarComponent, ChangePasswordModalComponent, GuidedTourOverlayComponent, VisorImagenComponent],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss',
   // Estas hojas son globales por diseño, pero se descargan solo después de

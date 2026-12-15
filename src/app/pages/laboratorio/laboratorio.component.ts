@@ -13,12 +13,13 @@ import { LaboratorioIaService } from '../../core/services/laboratorio-ia.service
 import { LaboratorioIAResponse, ParametroClinico } from '../../models/response/laboratorio-ia-response';
 import { CompanyComplianceService } from '../../core/services/company-compliance.service';
 import { VetIconComponent } from '../../shared/components/vet-icon/vet-icon.component';
+import { VisorImagenDirective } from '../../core/directives/visor-imagen.directive';
 
 @Component({
   selector: 'app-laboratorio',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [VetIconComponent, CommonModule, FormsModule, ToastModule],
+  imports: [VetIconComponent, CommonModule, FormsModule, ToastModule, VisorImagenDirective],
   providers: [MessageService],
   templateUrl: './laboratorio.component.html',
 })
@@ -43,6 +44,7 @@ export class LaboratorioComponent {
     !!this.archivo() && !!this.mascota() && !!this.autorizacion()?.autorizada && !this.cargando());
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.actualizarVistaPrevia(null));
     this.complianceService.actualesDeMiClinica().subscribe({
       next: respuesta => this.iaDisponible.set(
         !!respuesta.data.find(control => control.control === 'USO_IA')?.habilitado
@@ -113,6 +115,7 @@ export class LaboratorioComponent {
   cargando  = signal(false);
   resultado = signal<LaboratorioIAResponse | null>(null);
   arrastrar = signal(false);
+  vistaPrevia = signal<string | null>(null);
 
   readonly ESPECIES = ['Perro', 'Gato'];
 
@@ -137,6 +140,14 @@ export class LaboratorioComponent {
     }
     this.archivo.set(file);
     this.resultado.set(null);
+    this.actualizarVistaPrevia(file, ext);
+  }
+
+  private actualizarVistaPrevia(file: File | null, ext = ''): void {
+    const anterior = this.vistaPrevia();
+    if (anterior) URL.revokeObjectURL(anterior);
+    const visible = !!file && ['jpg', 'jpeg', 'png', 'bmp'].includes(ext);
+    this.vistaPrevia.set(visible ? URL.createObjectURL(file) : null);
   }
 
   analizar(): void {
@@ -167,6 +178,7 @@ export class LaboratorioComponent {
   limpiar(): void {
     this.archivo.set(null);
     this.resultado.set(null);
+    this.actualizarVistaPrevia(null);
   }
 
   estadoClass(estado: string): string {

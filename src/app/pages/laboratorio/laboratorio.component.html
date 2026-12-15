@@ -55,6 +55,11 @@
             class="hidden" (change)="onFileChange($event)">
           </div>
 
+          @if (vistaPrevia(); as vista) {
+            <img appVisorImagen [src]="vista" [alt]="archivo()!.name"
+              class="mt-3 max-h-48 w-full rounded-lg border border-slate-200 bg-slate-50 object-contain" />
+          }
+
           @if (archivo()) {
             <button (click)="limpiar()"
               class="mt-3 w-full text-xs text-slate-400 hover:text-rose-500 hover:bg-rose-50 py-2 rounded-lg transition-all font-medium">
