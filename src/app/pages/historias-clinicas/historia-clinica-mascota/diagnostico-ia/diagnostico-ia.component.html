@@ -283,14 +283,14 @@
                           <div class="grid gap-4 sm:grid-cols-2">
                             <figure class="m-0 min-w-0">
                               <div class="overflow-hidden rounded-lg bg-slate-950">
-                                <img [src]="imagenOriginalDe(radio)" class="block aspect-square max-h-[420px] w-full object-contain"
+                                <img appVisorImagen [src]="imagenOriginalDe(radio)" class="block aspect-square max-h-[420px] w-full object-contain"
                                   [alt]="'Radiografía original del estudio'">
                               </div>
                               <figcaption class="mt-2 text-center text-xs font-bold text-slate-600">Imagen analizada</figcaption>
                             </figure>
                             <figure class="m-0 min-w-0">
                               <div class="overflow-hidden rounded-lg bg-slate-950">
-                                <img [src]="explicacion.heatmap_data_url" class="block aspect-square max-h-[420px] w-full object-contain"
+                                <img appVisorImagen [src]="explicacion.heatmap_data_url" class="block aspect-square max-h-[420px] w-full object-contain"
                                   [alt]="'Mapa de influencia para ' + explicacion.class_label">
                               </div>
                               <figcaption class="mt-2 text-center text-xs font-bold text-slate-600">

@@ -28,7 +28,7 @@
       </div>
       <div class="flex-1 overflow-hidden flex items-center justify-center bg-slate-100 min-h-0">
         @if (previewTipo === 'imagen') {
-          <img [src]="previewUrl" [alt]="previewArchivo.nombre"
+          <img appVisorImagen [src]="previewUrl" [alt]="previewArchivo.nombre"
             class="max-w-full max-h-full object-contain p-4" />
           }
           @if (previewTipo === 'pdf') {

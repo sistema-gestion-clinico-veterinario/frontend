@@ -26,11 +26,12 @@ import { ESPECIES_OPCIONES, EspecieMascota, TipoAplicacionProducto, TipoControlS
 
 import { MotivoRecursoNoDisponible, RecursoNoDisponibleComponent, motivoDeError } from '../../../../shared/components/recurso-no-disponible/recurso-no-disponible.component';
 import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
+import { VisorImagenDirective } from '../../../../core/directives/visor-imagen.directive';
 
 @Component({
   selector: 'app-producto-form',
   standalone: true,
-  imports: [VetIconComponent, CommonModule, ReactiveFormsModule, RouterModule, ToastModule, SkeletonModule, HasPermissionDirective, RecursoNoDisponibleComponent],
+  imports: [VetIconComponent, CommonModule, ReactiveFormsModule, RouterModule, ToastModule, SkeletonModule, HasPermissionDirective, RecursoNoDisponibleComponent, VisorImagenDirective],
   providers: [MessageService],
   templateUrl: './producto-form.component.html',
   styleUrl: './producto-form.component.scss'

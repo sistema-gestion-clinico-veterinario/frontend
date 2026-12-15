@@ -7,6 +7,7 @@ import { IaAutorizacionService } from '../../../../core/services/ia-autorizacion
 import { AuditLogService } from '../../../../core/services/audit-log.service';
 import { AutorizacionIa } from '../../../../models/response/autorizacion-ia-response';
 import { SseEvento } from '../../../../models/response/diagnostico-ia-response';
+import { VisorImagenService } from '../../../../core/services/visor-imagen.service';
 
 describe('DiagnosticoIaComponent', () => {
   let component: DiagnosticoIaComponent;
@@ -405,5 +406,41 @@ describe('DiagnosticoIaComponent - pantalla', () => {
 
     expect(texto()).toContain('No se pudo verificar la autorización del titular');
     expect(botonAnalizar()).toBeUndefined();
+  });
+  it('las imágenes de la radiografía analizada se pueden ampliar con un clic', () => {
+    const visor = TestBed.inject(VisorImagenService);
+    component.autorizacion.set(autorizacion(true));
+    component.resultadoModelo.set({
+      model: 'densenet121', errors: [], summary: { diagnoses: ['cardiomegaly'], predictions: {} },
+      radiographs: [{
+        analysis_id: '3:9', filename: 'torax.png', model: 'densenet121', inference_ms: 800,
+        diagnoses: ['cardiomegaly'], image_quality: { parece_radiografia: true, issues: [] },
+        original_data_url: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+        technical_conclusion: '',
+        predictions: { cardiomegaly: { label: 'Cardiomegalia', probability: 0.81, threshold: 0.77, margin: 0.04, positive: true } },
+        explanations: [{
+          class_name: 'cardiomegaly', class_label: 'Cardiomegalia', method: 'Grad-CAM', probability: 0.81, threshold: 0.77, margin: 0.04,
+          positive: true, heatmap_data_url: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+          highlighted_area_percent: 18, focus: { x_percent: 50, y_percent: 50, zone: 'centro' }, narrative: ''
+        }],
+        explanation: {
+          class_name: 'cardiomegaly', class_label: 'Cardiomegalia', method: 'Grad-CAM', probability: 0.81, threshold: 0.77, margin: 0.04,
+          positive: true, original_data_url: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+          heatmap_data_url: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+          highlighted_area_percent: 18, focus: { x_percent: 50, y_percent: 50, zone: 'centro' }, narrative: ''
+        }
+      }]
+    } as any);
+    fixture.detectChanges();
+    const ampliables = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLImageElement>('img[role="button"]')];
+
+    expect(ampliables.map(img => img.alt)).toEqual([
+      'Radiografía original del estudio', 'Mapa de influencia para Cardiomegalia'
+    ]);
+
+    ampliables[0].click();
+    expect(visor.imagen()?.descripcion).toBe('Radiografía original del estudio');
+    expect(visor.imagen()?.src).toContain('data:image/gif');
+    visor.cerrar();
   });
 });

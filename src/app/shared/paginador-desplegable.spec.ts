@@ -8,18 +8,19 @@ import { AUTHENTICATED_PRIMENG_CONFIG } from '../authenticated.routes';
   standalone: true,
   imports: [PaginatorModule],
   template: `
-    <div id="espacio-arriba" [style.height.px]="arriba"></div>
+    <div id="marco" [style.top.px]="arriba" style="position: fixed; left: 8px; width: 420px; z-index: 1">
     <div id="tarjeta" class="overflow-hidden" style="border: 1px solid #e2e8f0">
       @if (enBody) {
         <p-paginator appendTo="body" [rows]="10" [totalRecords]="100" [rowsPerPageOptions]="[10, 20, 50, 100]"></p-paginator>
       } @else {
         <p-paginator [rows]="10" [totalRecords]="100" [rowsPerPageOptions]="[10, 20, 50, 100]"></p-paginator>
       }
+    </div>
     </div>`
 })
 class TarjetaConPaginadorComponent {
   enBody = true;
-  arriba = 0;
+  arriba = 8;
 }
 
 describe('Opciones «Mostrar N por página» dentro de una tarjeta con overflow-hidden', () => {
@@ -34,7 +35,7 @@ describe('Opciones «Mostrar N por página» dentro de una tarjeta con overflow-
     return document.querySelector('.p-select-overlay') as HTMLElement | null;
   };
 
-  const montar = (enBody: boolean, arriba = 0) => {
+  const montar = (enBody: boolean, arriba = 8) => {
     fixture = TestBed.createComponent(TarjetaConPaginadorComponent);
     fixture.componentInstance.enBody = enBody;
     fixture.componentInstance.arriba = arriba;

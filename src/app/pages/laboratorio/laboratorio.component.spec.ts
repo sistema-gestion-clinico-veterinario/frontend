@@ -203,4 +203,63 @@ describe('LaboratorioComponent - pantalla', () => {
     expect(texto()).toContain('No se pudo verificar la autorización del titular');
     expect(texto()).toContain('Reintentar');
   });
+  describe('vista previa del archivo subido', () => {
+    const subir = (nombre: string, tipo: string) => component.onDrop({
+      preventDefault: () => undefined,
+      dataTransfer: { files: [new File(['x'], nombre, { type: tipo })] }
+    } as unknown as DragEvent);
+
+    it('un hemograma subido como imagen genera una vista previa para poder ampliarla', () => {
+      spyOn(URL, 'createObjectURL').and.returnValue('blob:hemograma-1');
+
+      subir('hemograma.PNG', 'image/png');
+
+      expect(component.vistaPrevia()).toBe('blob:hemograma-1');
+    });
+
+    it('un PDF no tiene vista previa, y un formato que el navegador no dibuja (TIFF) tampoco', () => {
+      const crear = spyOn(URL, 'createObjectURL').and.returnValue('blob:x');
+
+      subir('hemograma.pdf', 'application/pdf');
+      expect(component.vistaPrevia()).toBeNull();
+
+      subir('hemograma.tiff', 'image/tiff');
+      expect(component.vistaPrevia()).toBeNull();
+      expect(crear).not.toHaveBeenCalled();
+    });
+
+    it('al cambiar de archivo libera la vista previa anterior, y al quitarlo también', () => {
+      const crear = spyOn(URL, 'createObjectURL').and.returnValues('blob:uno', 'blob:dos');
+      const liberar = spyOn(URL, 'revokeObjectURL');
+
+      subir('uno.jpg', 'image/jpeg');
+      subir('dos.jpg', 'image/jpeg');
+      expect(liberar).toHaveBeenCalledOnceWith('blob:uno');
+      expect(component.vistaPrevia()).toBe('blob:dos');
+
+      component.limpiar();
+      expect(liberar).toHaveBeenCalledWith('blob:dos');
+      expect(component.vistaPrevia()).toBeNull();
+      expect(crear).toHaveBeenCalledTimes(2);
+    });
+
+    it('un formato no válido no cambia la vista previa', () => {
+      spyOn(URL, 'createObjectURL').and.returnValue('blob:uno');
+      subir('uno.jpg', 'image/jpeg');
+
+      subir('virus.exe', 'application/octet-stream');
+
+      expect(component.vistaPrevia()).toBe('blob:uno');
+    });
+
+    it('al cerrar la pantalla libera la vista previa', () => {
+      spyOn(URL, 'createObjectURL').and.returnValue('blob:uno');
+      const liberar = spyOn(URL, 'revokeObjectURL');
+      subir('uno.jpg', 'image/jpeg');
+
+      fixture.destroy();
+
+      expect(liberar).toHaveBeenCalledWith('blob:uno');
+    });
+  });
 });
