@@ -22,12 +22,13 @@ import {
 import { MarkdownPipe } from './markdown.pipe';
 import { formatearFechaClinica } from '../../../../shared/utils/fecha-clinica.util';
 import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
+import { VisorImagenDirective } from '../../../../core/directives/visor-imagen.directive';
 
 @Component({
   selector: 'app-diagnostico-ia',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [VetIconComponent, CommonModule, MarkdownPipe],
+  imports: [VetIconComponent, CommonModule, MarkdownPipe, VisorImagenDirective],
   templateUrl: './diagnostico-ia.component.html',
   encapsulation: ViewEncapsulation.None,
   styles: [`

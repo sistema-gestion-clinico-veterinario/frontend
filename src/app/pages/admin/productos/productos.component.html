@@ -175,7 +175,7 @@
                 <article class="flex min-h-[330px] flex-col overflow-visible rounded-xl border border-slate-200 bg-white" [class.opacity-60]="!item.activo">
                   <div class="relative h-32 bg-white px-5 pt-4">
                     @if (item.imagenUrl) {
-                      <img [src]="item.imagenUrl" [alt]="item.nombre" class="h-full w-full object-contain" />
+                      <img appVisorImagen [src]="item.imagenUrl" [alt]="item.nombre" class="h-full w-full object-contain" />
                     } @else {
                       <div class="mx-auto grid h-full w-28 place-items-center rounded-2xl bg-blue-50 text-blue-500">
                         <app-vet-icon name="lote" class="text-4xl" />
