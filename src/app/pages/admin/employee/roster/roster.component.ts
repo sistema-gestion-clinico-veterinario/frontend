@@ -349,7 +349,6 @@ export class RosterComponent implements OnInit, AfterViewChecked {
   generateCalendar() {
     const days: any[]       = [];
     const date              = new Date(this.currentDate());
-    const dayOfWeekMap      = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
 
     if (this.viewMode() === 'month') {
       const start        = new Date(date.getFullYear(), date.getMonth(), 1);
@@ -365,9 +364,8 @@ export class RosterComponent implements OnInit, AfterViewChecked {
       for (let i = 1; i <= end.getDate(); i++) {
         const current   = new Date(date.getFullYear(), date.getMonth(), i);
         const dateStr   = this.formatLocalDate(current);
-        const dayOfWeek = dayOfWeekMap[current.getDay()];
         const dayShifts = this.shifts().filter((s: any) =>
-          s.fecha === dateStr || (!s.fecha && s.diaSemana === dayOfWeek)
+          s.fecha === dateStr
         );
         days.push(this.buildCalendarDay(current, false, dayShifts));
       }
@@ -385,17 +383,15 @@ export class RosterComponent implements OnInit, AfterViewChecked {
         const current   = new Date(startOfWeek);
         current.setDate(startOfWeek.getDate() + i);
         const dateStr   = this.formatLocalDate(current);
-        const dayOfWeek = dayOfWeekMap[current.getDay()];
         const dayShifts = this.shifts().filter((s: any) =>
-          s.fecha === dateStr || (!s.fecha && s.diaSemana === dayOfWeek)
+          s.fecha === dateStr
         );
         days.push(this.buildCalendarDay(current, false, dayShifts));
       }
     } else {
       const dateStr   = this.formatLocalDate(date);
-      const dayOfWeek = dayOfWeekMap[date.getDay()];
       const dayShifts = this.shifts().filter((s: any) =>
-        s.fecha === dateStr || (!s.fecha && s.diaSemana === dayOfWeek)
+        s.fecha === dateStr
       );
       days.push(this.buildCalendarDay(date, false, dayShifts));
     }
@@ -422,10 +418,8 @@ export class RosterComponent implements OnInit, AfterViewChecked {
   generateDayHourView() {
     const date         = new Date(this.currentDate());
     const dateStr      = this.formatLocalDate(date);
-    const dayOfWeekMap = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
-    const dayOfWeek    = dayOfWeekMap[date.getDay()];
     const dayShifts    = this.shifts().filter((s: any) =>
-      s.fecha === dateStr || (!s.fecha && s.diaSemana === dayOfWeek)
+      s.fecha === dateStr
     );
 
     const hours: any[] = [];
@@ -682,10 +676,7 @@ export class RosterComponent implements OnInit, AfterViewChecked {
       this.messageService.add({ severity: 'warn', summary: 'Atención', detail: 'La fecha de destino debe ser diferente al día de origen.' });
       return;
     }
-
-    const dayOfWeekMap  = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
-    const dayOfWeek     = dayOfWeekMap[this.currentDate().getDay()];
-    const shiftsForToday = this.shifts().filter(s => s.fecha === sourceStr || (!s.fecha && s.diaSemana === dayOfWeek));
+    const shiftsForToday = this.shifts().filter(s => s.fecha === sourceStr);
 
     if (shiftsForToday.length === 0) {
       this.messageService.add({ severity: 'warn', summary: 'Atención', detail: 'No hay turnos registrados en este día para clonar.' });

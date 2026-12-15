@@ -959,17 +959,15 @@ export class AgendaComponent implements OnInit, OnDestroy {
     const horarios = this.horariosVeterinario();
     if (horarios.length === 0) return false;
 
-    const dayOfWeek = fecha.getDay();
-    const diasSemana = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
-    const diaActual = diasSemana[dayOfWeek];
-    const horarioDelDia = horarios.find(h => h.diaSemana === diaActual);
-    if (!horarioDelDia) return false;
-
+    const fechaDia = this.fechaLocal(fecha);
     const horas = fecha.getHours().toString().padStart(2, '0');
     const minutos = fecha.getMinutes().toString().padStart(2, '0');
     const timeSeleccionada = `${horas}:${minutos}`;
 
-    return timeSeleccionada >= horarioDelDia.horaInicio && timeSeleccionada <= horarioDelDia.horaFin;
+    return horarios.some(h => h.activo !== false
+      && this.fechaDelHorario(h) === fechaDia
+      && timeSeleccionada >= this.formatHora(h.horaInicio)
+      && timeSeleccionada <= this.formatHora(h.horaFin));
   }
 
   openNew() {
@@ -2283,9 +2281,23 @@ export class AgendaComponent implements OnInit, OnDestroy {
     return `payment:${citaId}:${randomPart}`;
   }
 
-  readonly horariosActivos = computed<HorarioEmpleadoResponse[]>(() =>
-    this.horariosVeterinario().filter(h => h.activo !== false)
-  );
+  readonly horariosActivos = computed<HorarioEmpleadoResponse[]>(() => {
+    const hoy = this.fechaLocal(new Date());
+    return this.horariosVeterinario().filter(h => {
+      const fecha = this.fechaDelHorario(h);
+      return h.activo !== false && fecha !== '' && fecha >= hoy;
+    });
+  });
+
+  private fechaDelHorario(horario: HorarioEmpleadoResponse): string {
+    return horario.fecha ? String(horario.fecha).substring(0, 10) : '';
+  }
+
+  private fechaLocal(fecha: Date): string {
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+    const dia = String(fecha.getDate()).padStart(2, '0');
+    return `${fecha.getFullYear()}-${mes}-${dia}`;
+  }
 
   readonly horariosResumen = computed<HorarioResumen[]>(() => this.buildHorarioResumen(this.horariosActivos()));
 
