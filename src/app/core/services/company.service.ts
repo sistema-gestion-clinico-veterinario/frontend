@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { CompanyDTO } from '../../models/request/company-dto';
+import { CompanyDTO, CompanyOperatingHourDTO } from '../../models/request/company-dto';
+import { HorariosAfectados } from '../../models/response/horarios-afectados';
 import { CompanyListResponse } from '../../models/response/company-list-response';
 import { Page } from '../../models/response/page';
 import { ApiResponse } from '../../models/response/api-response';
@@ -41,6 +42,10 @@ export class CompanyService {
 
   updateCompany(company: CompanyDTO) {
     return this.http.put<ApiResponse<CompanyDTO>>(`${this.apiUrl}/${company.id}`, company);
+  }
+
+  horariosAfectados(id: number, horarios: CompanyOperatingHourDTO[]) {
+    return this.http.post<ApiResponse<HorariosAfectados>>(`${this.apiUrl}/${id}/operating-hours/impact`, horarios);
   }
 
   toggleActivo(id: number) {
