@@ -105,6 +105,73 @@ describe('DiagnosticoIaComponent', () => {
     expect(diagnostico.analizarStream).not.toHaveBeenCalled();
   });
 
+  describe('cerrar un reporte guardado', () => {
+    const resumen = { id: 9, mascotaId: 7, escenario: 'HC_Radiografia', creadoPorNombre: 'María Vet',
+      creadoPorEmail: 'maria@vet.test', rol: 'VETERINARIAN', creadoEn: '2026-12-03T15:00:00' };
+
+    beforeEach(() => {
+      diagnostico.obtenerReporte.and.returnValue(of({ success: true, message: 'ok', data: {
+        ...resumen, contenido: { resultadoModelo: null, texto: 'Reporte anterior', escenario: 'HC_Radiografia', imageQualityIssues: ['Borrosa'] },
+      } }));
+      component.abrirReporte(resumen);
+    });
+
+    it('cerrarReporte deja el panel como un reporte nuevo', () => {
+      component.explicacionSeleccionada.set({ a: 'b' } as any);
+
+      component.cerrarReporte();
+
+      expect(component.reporteActivoId()).toBeNull();
+      expect(component.reporteGuardadoId()).toBeNull();
+      expect(component.texto()).toBe('');
+      expect(component.resultadoModelo()).toBeNull();
+      expect(component.escenario()).toBe('');
+      expect(component.imageQualityIssues()).toEqual([]);
+      expect(component.explicacionSeleccionada()).toEqual({});
+    });
+
+    it('cerrarReporte conserva el historial para poder abrir otro', () => {
+      component.historialReportes.set([resumen]);
+
+      component.cerrarReporte();
+
+      expect(component.historialReportes()).toEqual([resumen]);
+      expect(component.abierto()).toBeFalse();
+    });
+
+    it('cerrar la ventana mientras se ve un reporte guardado no lo deja pegado al volver a abrir', () => {
+      autorizaciones.autorizacion.and.returnValue(respuesta({ autorizada: true, apoderadoId: 5, titular: 'Ana', fecha: null, canal: null }));
+      component.abierto.set(true);
+
+      component.cerrar();
+      component.abrir();
+
+      expect(component.texto()).toBe('');
+      expect(component.reporteActivoId()).toBeNull();
+    });
+
+    it('cerrar la ventana no descarta un análisis nuevo que aún no se guardó', () => {
+      component.cerrarReporte();
+      component.texto.set('Análisis recién generado');
+      component.abierto.set(true);
+
+      component.cerrar();
+
+      expect(component.texto()).toBe('Análisis recién generado');
+    });
+
+    it('cerrarReporte cancela una generación en curso', () => {
+      const cancelar = jasmine.createSpyObj('Subscription', ['unsubscribe']);
+      (component as any).streamSub = cancelar;
+      component.streaming.set(true);
+
+      component.cerrarReporte();
+
+      expect(cancelar.unsubscribe).toHaveBeenCalled();
+      expect(component.streaming()).toBeFalse();
+    });
+  });
+
   it('se abre con el primer clic cuando fue cargado bajo demanda', () => {
     autorizaciones.autorizacion.and.returnValue(respuesta(autorizacion()));
     component.openInitially = true;
@@ -280,6 +347,31 @@ describe('DiagnosticoIaComponent - pantalla', () => {
     } as any;
     component.abierto.set(true);
     fixture.detectChanges();
+  });
+
+  it('muestra la X para cerrar solo cuando se está viendo un reporte guardado', () => {
+    component.autorizacion.set(autorizacion(true));
+    fixture.detectChanges();
+    const cerrarReporte = () => (fixture.nativeElement as HTMLElement).querySelector('[aria-label="Cerrar reporte"]');
+
+    expect(cerrarReporte()).toBeNull();
+
+    component.historialReportes.set([{ id: 9, mascotaId: 7, escenario: 'HC_Radiografia', creadoPorNombre: 'María Vet',
+      creadoPorEmail: 'm@v.test', rol: 'VETERINARIAN', creadoEn: '2026-12-03T15:00:00' }]);
+    component.texto.set('Reporte anterior');
+    component.reporteActivoId.set(9);
+    fixture.detectChanges();
+
+    expect(cerrarReporte()).not.toBeNull();
+    expect(texto()).not.toContain('Reporte guardado');
+    expect(botonAnalizar()?.textContent).toContain('Actualizar análisis');
+
+    (cerrarReporte() as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(cerrarReporte()).toBeNull();
+    expect(texto()).toContain('Evidencia clínica lista para revisar');
+    expect(botonAnalizar()?.textContent).toContain('Iniciar análisis');
   });
 
   it('mientras verifica la autorización no ofrece analizar', () => {
