@@ -35,6 +35,7 @@ import { CompanyComplianceService } from '../../core/services/company-compliance
 import { ThemePreference, ThemeService } from '../../core/services/theme.service';
 import { ControlModoAhorroComponent } from '../../shared/components/control-modo-ahorro/control-modo-ahorro.component';
 import { VetIconComponent } from '../../shared/components/vet-icon/vet-icon.component';
+import { ActivableDirective } from '../../core/directives/activable.directive';
 
 interface HorarioResumen {
   diaSemana: string;
@@ -55,7 +56,7 @@ const DIAS_SEMANA_ORDEN = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [VetIconComponent, VetIlustracionComponent, CommonModule, ReactiveFormsModule, RouterLink, ToastModule, DialogModule, SkeletonModule, InputFilterDirective, CloseAccountCardComponent, CancelarDatosCardComponent, DocumentoLegalComponent, ControlModoAhorroComponent],
+  imports: [ActivableDirective, VetIconComponent, VetIlustracionComponent, CommonModule, ReactiveFormsModule, RouterLink, ToastModule, DialogModule, SkeletonModule, InputFilterDirective, CloseAccountCardComponent, CancelarDatosCardComponent, DocumentoLegalComponent, ControlModoAhorroComponent],
   providers: [MessageService],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']

@@ -63,6 +63,7 @@ import type { AppointmentFormContext } from './appointment-form-panel/appointmen
 import { TAMANO_MAXIMO_PAGINA } from '../../../core/constants/paginacion.constants';
 import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 import { personalDelServicio } from '../../../shared/utils/personal-del-servicio.util';
+import { ActivableDirective } from '../../../core/directives/activable.directive';
 export type Vista = 'lista' | 'dia' | 'semana' | 'mes';
 export type PeriodoAgenda = '' | 'hoy' | '7dias' | '30dias' | 'personalizado';
 
@@ -83,7 +84,7 @@ interface HorarioResumen {
 @Component({
   selector: 'app-agenda',
   standalone: true,
-  imports: [VetIconComponent, 
+  imports: [ActivableDirective, VetIconComponent, 
     CommonModule,
     ReactiveFormsModule,
     FormsModule,

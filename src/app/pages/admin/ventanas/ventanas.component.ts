@@ -10,6 +10,7 @@ import { VistaDTO } from '../../../models/response/auth-login-response.model';
 import { LoadingStore } from '../../../store/loading.store';
 import { hasMeaningfulText } from '../../../core/utils/input-validation.util';
 import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
+import { ActivableDirective } from '../../../core/directives/activable.directive';
 
 const STANDALONE_KEY = '__STANDALONE__';
 
@@ -24,7 +25,7 @@ interface DisplayGroup {
   selector: 'app-ventanas',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [VetIconComponent, CommonModule, FormsModule, ToastModule, CdkDrag, CdkDropList, CdkDropListGroup, CdkDragHandle],
+  imports: [ActivableDirective, VetIconComponent, CommonModule, FormsModule, ToastModule, CdkDrag, CdkDropList, CdkDropListGroup, CdkDragHandle],
   providers: [MessageService],
   templateUrl: './ventanas.component.html'
 })

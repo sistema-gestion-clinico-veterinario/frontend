@@ -280,7 +280,7 @@
                   <tr
                     (click)="verDetalle(pago)"
                     class="border-b border-slate-100 last:border-0 hover:bg-slate-50 cursor-pointer transition-colors">
-                    <td class="px-4 py-2 text-xs text-slate-500 font-medium">{{ pago.numeroCita || 'Sin número' }}</td>
+                    <td class="px-4 py-2 text-xs text-slate-500 font-medium"><span appActivable [attr.aria-label]="'Ver detalle del pago ' + (pago.numeroCita || 'sin número')">{{ pago.numeroCita || 'Sin número' }}</span></td>
                     <td class="px-4 py-2">
                       <p class="text-xs font-semibold text-slate-800 leading-tight">{{ pago.mascotaNombre || '—' }}</p>
                       <p class="text-[11px] text-slate-400 mt-0.5">{{ pago.clienteNombre || '—' }}</p>

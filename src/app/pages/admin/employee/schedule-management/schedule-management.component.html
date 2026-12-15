@@ -60,7 +60,7 @@
             }
             @for (shift of day.shifts; track shift) {
               <div
-                (click)="verDetalleHorario(shift, day.date)"
+                appActivable (click)="verDetalleHorario(shift, day.date)"
                 class="flex items-center justify-between px-2.5 py-1.5 mb-1 bg-white border border-slate-100 rounded-lg cursor-pointer hover:bg-blue-50/50 transition-all last:mb-0">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></span>
@@ -99,7 +99,7 @@
             <div class="space-y-1.5 overflow-y-auto max-h-[64px] pr-1 scrollbar-thin scrollbar-thumb-slate-200">
               @for (shift of day.shifts; track shift) {
                 <div
-                  (click)="verDetalleHorario(shift, day.date)"
+                  appActivable (click)="verDetalleHorario(shift, day.date)"
                   class="px-2.5 py-1.5 bg-white border border-slate-200 text-blue-700 text-[10px] font-bold rounded-lg flex items-center justify-between group/shift hover:border-blue-300 hover:bg-blue-50/50 transition-all cursor-pointer">
                   <div class="flex items-center gap-1.5">
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
