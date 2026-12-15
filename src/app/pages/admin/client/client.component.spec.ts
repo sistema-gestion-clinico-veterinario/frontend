@@ -276,6 +276,89 @@ describe('ClientComponent', () => {
     });
   });
 
+  describe('reenviar invitaciones pendientes', () => {
+    let reenviar: jasmine.Spy;
+    let aviso: jasmine.Spy;
+    const respuesta = (parcial: Partial<{ enviadas: number; omitidas: number; fallidas: number; hayMas: boolean }> = {}) =>
+      of({ success: true, message: 'ok', data: { enviadas: 0, omitidas: 0, fallidas: 0, hayMas: false, ...parcial } });
+
+    beforeEach(() => {
+      reenviar = spyOn((component as any).apoderadoService, 'reenviarInvitacionesPendientes').and.returnValue(respuesta({ enviadas: 3 }));
+      aviso = spyOn((component as any).messageService, 'add');
+      spyOn(component, 'loadClients');
+      spyOnProperty(component, 'activeCompanyId', 'get').and.returnValue(4);
+    });
+
+    it('no envía nada hasta que se confirma', () => {
+      component.reenviarInvitacionesPendientes();
+
+      expect(component.confirmDialog()).not.toBeNull();
+      expect(reenviar).not.toHaveBeenCalled();
+    });
+
+    it('al confirmar envía para la clínica activa y recarga la lista', () => {
+      component.reenviarInvitacionesPendientes();
+      component.confirmAction();
+
+      expect(reenviar).toHaveBeenCalledWith(4);
+      expect(aviso).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'success', summary: 'Invitaciones enviadas', detail: 'Enviadas: 3' }));
+      expect(component.loadClients).toHaveBeenCalled();
+      expect(component.reenviandoInvitaciones()).toBeFalse();
+    });
+
+    it('cuenta lo omitido, lo fallido y avisa si quedan más', () => {
+      reenviar.and.returnValue(respuesta({ enviadas: 50, omitidas: 2, fallidas: 1, hayMas: true }));
+
+      component.reenviarInvitacionesPendientes();
+      component.confirmAction();
+
+      expect(aviso).toHaveBeenCalledWith(jasmine.objectContaining({
+        severity: 'warn',
+        detail: 'Enviadas: 50 · omitidas: 2 · con error: 1 · quedan más, repite en unos minutos'
+      }));
+    });
+
+    it('si no había nada que enviar lo dice sin marcarlo como error', () => {
+      reenviar.and.returnValue(respuesta());
+
+      component.reenviarInvitacionesPendientes();
+      component.confirmAction();
+
+      expect(aviso).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'success', summary: 'Sin invitaciones por enviar' }));
+    });
+
+    it('si el servidor falla muestra el motivo y libera el botón', () => {
+      reenviar.and.returnValue(throwError(() => ({ error: { message: 'Sin permiso' } })));
+
+      component.reenviarInvitacionesPendientes();
+      component.confirmAction();
+
+      expect(aviso).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'error', detail: 'Sin permiso' }));
+      expect(component.reenviandoInvitaciones()).toBeFalse();
+    });
+
+    it('el botón se ofrece solo con permiso de modificar y con portal habilitado en la clínica', () => {
+      const acceso = spyOn((component as any).authStore, 'hasAccess').and.returnValue(true);
+      component.ownerPortalMode.set('PORTAL_POR_DEFECTO');
+      expect(component.puedeReenviarInvitaciones()).toBeTrue();
+
+      component.ownerPortalMode.set('SOLO_GESTION_INTERNA');
+      expect(component.puedeReenviarInvitaciones()).toBeFalse();
+
+      component.ownerPortalMode.set('PORTAL_OPCIONAL');
+      acceso.and.returnValue(false);
+      expect(component.puedeReenviarInvitaciones()).toBeFalse();
+    });
+
+    it('la etiqueta de invitación pendiente no se muestra en quien está de baja', () => {
+      const cliente = (activo: boolean, estadoAccesoPortal: string) => ({ activo, estadoAccesoPortal }) as any;
+
+      expect(component.mostrarEstadoPortal(cliente(true, 'INVITACION_PENDIENTE'))).toBeTrue();
+      expect(component.mostrarEstadoPortal(cliente(false, 'INVITACION_PENDIENTE'))).toBeFalse();
+      expect(component.mostrarEstadoPortal(cliente(false, 'REVOCADO'))).toBeTrue();
+    });
+  });
+
   describe('restablecer acceso del apoderado', () => {
     let solicitar: jasmine.Spy;
     let aviso: jasmine.Spy;
