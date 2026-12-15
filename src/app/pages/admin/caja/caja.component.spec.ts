@@ -98,7 +98,7 @@ describe('CajaComponent', () => {
       expect(texto()).toContain('Mostrador 4');
       expect(texto()).not.toContain('Mostrador 5');
       expect(texto()).toContain('Disponible para cobrar');
-      expect(texto()).toContain('horario de trabajo');
+      expect(texto()).toContain('Abren la caja dentro de su horario');
       expect(fixture.nativeElement.querySelector('[role="switch"]')).not.toBeNull();
       expect(fixture.nativeElement.querySelectorAll('app-cajeros-punto-cobro').length).toBe(1);
     });

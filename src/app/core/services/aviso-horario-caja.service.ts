@@ -22,7 +22,7 @@ export class AvisoHorarioCajaService {
     if (!aviso || aviso.puntos.length === 0) return null;
     const puntos = aviso.puntos.length === 1 ? `la caja «${aviso.puntos[0]}»` : `las cajas ${aviso.puntos.map(p => `«${p}»`).join(', ')}`;
     return aviso.sinHorario
-      ? `${aviso.nombre} es cajero de ${puntos} pero ya no tiene horario registrado: no podrá abrirlas.`
-      : `${aviso.nombre} es cajero de ${puntos}. Solo podrá abrirlas dentro de su horario: ${aviso.horario ?? 'turnos por fecha'}.`;
+      ? `${aviso.nombre} es cajero de ${puntos} y quedó sin horario: no podrá abrirlas.`
+      : `${aviso.nombre} es cajero de ${puntos}: solo podrá abrirlas en su horario (${aviso.horario}).`;
   }
 }

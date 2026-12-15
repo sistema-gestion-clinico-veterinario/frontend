@@ -52,7 +52,7 @@ describe('AvisoHorarioCajaService', () => {
     const mensaje = await firstValueFrom(service.consultar(5));
 
     expect(mensaje).toContain('las cajas «Caja 1», «Caja 2»');
-    expect(mensaje).toContain('no podrá abrirlas');
+    expect(mensaje).toContain('quedó sin horario');
   });
 
   it('un error de la consulta no interrumpe el guardado del horario', async () => {

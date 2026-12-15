@@ -3,18 +3,18 @@
     <p class="py-3 text-sm text-slate-400" role="status">Cargando personal…</p>
   } @else {
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <p class="text-xs text-slate-500">{{ seleccion().length === 0 ? 'Nadie asignado todavía.' : seleccion().length === 1 ? '1 cajero asignado' : seleccion().length + ' cajeros asignados' }}</p>
+      <p class="text-xs text-slate-500">{{ seleccion().length === 0 ? 'Sin cajeros: la abre cualquiera con acceso a Caja' : seleccion().length === 1 ? '1 cajero' : seleccion().length + ' cajeros' }}</p>
       <input id="cajeroBusqueda" type="text" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" placeholder="Buscar" maxlength="80" aria-label="Buscar personal" class="h-8 w-40 rounded-lg border border-slate-300 bg-white px-3 text-xs" />
     </div>
     @if (sinHorarioAsignados().length > 0) {
-      <p class="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-700" role="status">{{ sinHorarioAsignados().length === 1 ? sinHorarioAsignados()[0].nombre + ' no tiene horario registrado' : sinHorarioAsignados().length + ' cajeros no tienen horario registrado' }}. Sin horario no podrá abrir la caja. Regístralo en Personal.</p>
+      <p class="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-700" role="status">{{ sinHorarioAsignados().length === 1 ? sinHorarioAsignados()[0].nombre + ' no tiene horario' : sinHorarioAsignados().length + ' cajeros no tienen horario' }}: no podrán abrir la caja.</p>
     }
     <ul class="mt-2 max-h-52 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200 bg-white">
       @for (c of visibles(); track c.usuarioId) {
         <li>
           <label class="flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-slate-50">
             <input type="checkbox" [checked]="estaAsignado(c.usuarioId)" (change)="alternar(c.usuarioId)" class="size-4 shrink-0 accent-blue-500" />
-            <span class="min-w-0"><span class="block truncate text-sm font-medium text-slate-700">{{ c.nombre }}</span><span class="block truncate text-[11px]" [class]="c.sinHorario ? 'font-semibold text-rose-600' : 'text-slate-500'">{{ c.sinHorario ? 'Sin horario registrado: no podrá abrir la caja' : 'Horario: ' + (c.horario ?? 'por fechas') }}</span></span>
+            <span class="min-w-0"><span class="block truncate text-sm font-medium text-slate-700">{{ c.nombre }}</span><span class="block truncate text-[11px]" [class]="c.sinHorario ? 'font-semibold text-rose-600' : 'text-slate-500'">{{ c.sinHorario ? 'Sin horario' : c.horario }}</span></span>
           </label>
         </li>
       } @empty {
