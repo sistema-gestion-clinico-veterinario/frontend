@@ -148,6 +148,24 @@ describe('AuthStore', () => {
       }
     });
 
+    it('todas las pantallas de privacidad, incluida Cumplimiento y privacidad, se abren con el módulo Mi Empresa', () => {
+      const pantallas = ['admin/privacidad', 'admin/privacidad/solicitudes', 'admin/privacidad/derechos',
+        'admin/privacidad/descargas', 'admin/privacidad/configuracion'];
+      for (const ruta of ['/company', '/admin/company']) {
+        store.setAuth({ ...cleanAuth, roles: ['ROLE_ADMIN'], menu: [flatItem('VISTA_COMPANY', { ruta })] });
+
+        for (const pantalla of pantallas) {
+          expect(store.hasRouteAccess(pantalla)).withContext(`${pantalla} con ${ruta}`).toBeTrue();
+        }
+      }
+    });
+
+    it('sin Mi Empresa en el menú tampoco se entra a Cumplimiento y privacidad', () => {
+      store.setAuth({ ...cleanAuth, roles: ['ROLE_EMPLEADO'], menu: [flatItem('VISTA_MASCOTAS', { ruta: '/mascotas' })] });
+
+      expect(store.hasRouteAccess('admin/privacidad/configuracion')).toBeFalse();
+    });
+
     it('sin Mi Empresa en el menú no se puede entrar a la pantalla de privacidad', () => {
       store.setAuth({ ...cleanAuth, roles: ['ROLE_EMPLEADO'], menu: [flatItem('VISTA_MASCOTAS', { ruta: '/mascotas' })] });
 

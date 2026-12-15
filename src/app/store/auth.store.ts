@@ -316,6 +316,7 @@ export const AuthStore = signalStore(
         'admin/privacidad/solicitudes': ['company', 'admin/company'],
         'admin/privacidad/derechos': ['company', 'admin/company'],
         'admin/privacidad/descargas': ['company', 'admin/company'],
+        'admin/privacidad/configuracion': ['company', 'admin/company'],
       };
       const modulos = MODULOS_DE_PANTALLAS_DE_APOYO[normalized];
       if (modulos) {
