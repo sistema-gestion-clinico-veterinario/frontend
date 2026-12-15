@@ -20,7 +20,7 @@ import { EspecialidadService } from '../../../core/services/especialidad.service
 import { TipoEmpleadoService } from '../../../core/services/tipo-empleado.service';
 import { RoleService } from '../../../core/services/role.service';
 import { EmpleadoListResponse } from '../../../models/response/empleado-list-response';
-import { EmpleadoRequest, HorarioEmpleadoRequest } from '../../../models/request/empleado-request';
+import { EmpleadoRequest } from '../../../models/request/empleado-request';
 import { AuthStore } from '../../../store/auth.store';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
 import { PersonStatusAction, STATUS_ACTION_TEXT, availableStatusActions, personStatusChipClass, personStatusDotClass, personStatusLabel } from '../../../shared/utils/person-status';
@@ -220,19 +220,6 @@ export class EmployeeComponent implements OnInit, OnDestroy {
     { label: 'Masculino', value: 'MASCULINO' },
     { label: 'Femenino', value: 'FEMENINO' }
   ];
-
-  readonly diasSemana = [
-    { key: 'LUNES', label: 'Lunes' },
-    { key: 'MARTES', label: 'Martes' },
-    { key: 'MIERCOLES', label: 'Miércoles' },
-    { key: 'JUEVES', label: 'Jueves' },
-    { key: 'VIERNES', label: 'Viernes' },
-    { key: 'SABADO', label: 'Sábado' },
-    { key: 'DOMINGO', label: 'Domingo' },
-  ];
-
-  horarios: { diaSemana: string; activo: boolean; horaInicio: string; horaFin: string }[] =
-    this.diasSemana.map((d, i) => ({ diaSemana: d.key, activo: false, horaInicio: i % 2 === 0 ? '08:00' : '13:00', horaFin: i % 2 === 0 ? '13:00' : '18:00' }));
 
 
   employeeForm: FormGroup = this.fb.group({
@@ -607,7 +594,6 @@ export class EmployeeComponent implements OnInit, OnDestroy {
       avisoInformado: false
     });
     this.setPrivacyValidator(this.exigeConfirmarAviso());
-    this.horarios = this.diasSemana.map((d, i) => ({ diaSemana: d.key, activo: false, horaInicio: i % 2 === 0 ? '08:00' : '13:00', horaFin: i % 2 === 0 ? '13:00' : '18:00' }));
     this.isEdit.set(false);
     this.displayModal.set(true);
   }
@@ -625,19 +611,6 @@ export class EmployeeComponent implements OnInit, OnDestroy {
           this.loadTypesEmpleado(res.data.companyId);
           this.loadRoles(res.data.companyId);
         }
-        this.empleadoService.getHorario(employee.id).subscribe({
-          next: (hRes) => {
-            this.horarios = this.diasSemana.map(d => {
-              const existente = hRes.data.find(h => h.diaSemana === d.key);
-              return {
-                diaSemana: d.key,
-                activo: existente?.activo ?? false,
-                horaInicio: existente?.horaInicio ?? '08:00',
-                horaFin: existente?.horaFin ?? '17:00'
-              };
-            });
-          }
-        });
         this.displayModal.set(true);
       },
       error: () => {
@@ -719,10 +692,6 @@ export class EmployeeComponent implements OnInit, OnDestroy {
 
   private saveEmployee() {
     const doSave = (fotoUrl?: string) => {
-      const horariosActivos: HorarioEmpleadoRequest[] = this.horarios
-        .filter(h => h.activo)
-        .map(h => ({ diaSemana: h.diaSemana, horaInicio: h.horaInicio, horaFin: h.horaFin, activo: true }));
-
       const rawData = this.employeeForm.value;
       const data: EmpleadoRequest = {
         ...rawData,
@@ -732,8 +701,7 @@ export class EmployeeComponent implements OnInit, OnDestroy {
         username:          rawData.username?.trim().toLowerCase(),
         direccion:         normalizeText(rawData.direccion),
         observaciones:     normalizeText(rawData.observaciones),
-        numeroColegiatura: normalizeText(rawData.numeroColegiatura),
-        horarios: horariosActivos
+        numeroColegiatura: normalizeText(rawData.numeroColegiatura)
       };
       if (fotoUrl) data.fotoUrl = fotoUrl;
       const request = this.isEdit()

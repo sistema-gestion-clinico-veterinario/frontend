@@ -63,14 +63,9 @@ export class MyScheduleComponent implements OnInit {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  private readonly dayOfWeekMap = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
-
   private getShiftsForDay(d: Date): any[] {
     const dateStr = this.toLocalDateStr(d);
-    const dow = this.dayOfWeekMap[d.getDay()];
-    return this.horarios.filter(h =>
-      h.fecha === dateStr || (!h.fecha && h.diaSemana === dow)
-    );
+    return this.horarios.filter(h => h.fecha === dateStr);
   }
 
   generateCalendar() {
