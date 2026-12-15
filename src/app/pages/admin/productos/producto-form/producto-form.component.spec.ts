@@ -107,7 +107,7 @@ describe('ProductoFormComponent - foto del producto', () => {
       const foto = (fixture.nativeElement as HTMLElement).querySelector('img[role="button"]') as HTMLImageElement;
 
       expect(foto).not.toBeNull();
-      expect(foto.getAttribute('aria-label')).toBe('Ampliar imagen');
+      expect(foto.getAttribute('aria-label')).toBe('Ampliar imagen: Foto del producto');
 
       foto.click();
 

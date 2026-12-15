@@ -48,8 +48,9 @@
             }
             @if (editMode() && !uploadingPhoto()) {
               <div
+                appActivable aria-label="Cambiar foto de perfil"
                 (click)="triggerFileInput()"
-                class="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer">
+                class="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer">
                 <app-vet-icon name="camara" class="text-white text-xl" />
               </div>
             }

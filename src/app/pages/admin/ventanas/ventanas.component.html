@@ -105,7 +105,7 @@
               <!-- Cabecera del grupo -->
               <div (click)="toggleGroup(group.key)"
                 class="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-slate-50 select-none border-b border-slate-100">
-                <div class="flex items-center gap-3 flex-1 min-w-0">
+                <div class="flex items-center gap-3 flex-1 min-w-0" [appActivable]="editingGroupKey() !== group.key" [attr.aria-expanded]="isGroupExpanded(group.key)">
                   <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs shrink-0"
                  [ngClass]="group.key === '__STANDALONE__'
                    ? 'bg-slate-100 text-slate-500'
@@ -173,7 +173,7 @@
                     : vista.icono ? 'bg-blue-50 text-blue-500' : 'bg-slate-100 text-slate-500'">
                         <i class="pi text-xs" [ngClass]="getVistaIcon(vista)"></i>
                       </span>
-                      <div class="flex-1 min-w-0">
+                      <div class="flex-1 min-w-0" appActivable>
                         <p class="text-sm font-medium text-slate-800 truncate">{{ vista.nombre }}</p>
                         <p class="text-[10px] text-slate-400 font-mono truncate">{{ vista.codigo }}</p>
                       </div>

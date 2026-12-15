@@ -24,13 +24,14 @@ import { HasPermissionDirective } from '../../../core/directives/has-permission.
 import { InputFilterDirective } from '../../../core/directives/input-filter.directive';
 import { leerPaginas } from '../../../core/utils/leer-todas-las-paginas';
 import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
+import { ActivableDirective } from '../../../core/directives/activable.directive';
 
 const TAMANO_PAGINA_EXPORTACION = 100;
 
 @Component({
   selector: 'app-lista-mascotas',
   standalone: true,
-  imports: [VetIconComponent, 
+  imports: [ActivableDirective, VetIconComponent, 
     CommonModule,
     FormsModule,
     RouterModule,

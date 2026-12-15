@@ -14,12 +14,13 @@ import { LaboratorioIAResponse, ParametroClinico } from '../../models/response/l
 import { CompanyComplianceService } from '../../core/services/company-compliance.service';
 import { VetIconComponent } from '../../shared/components/vet-icon/vet-icon.component';
 import { VisorImagenDirective } from '../../core/directives/visor-imagen.directive';
+import { ActivableDirective } from '../../core/directives/activable.directive';
 
 @Component({
   selector: 'app-laboratorio',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [VetIconComponent, CommonModule, FormsModule, ToastModule, VisorImagenDirective],
+  imports: [ActivableDirective, VetIconComponent, CommonModule, FormsModule, ToastModule, VisorImagenDirective],
   providers: [MessageService],
   templateUrl: './laboratorio.component.html',
 })

@@ -76,4 +76,83 @@ describe('EtiquetasAccesiblesService', () => {
 
     expect(service.vincular(contenedor)).toBe(0);
   });
+
+  describe('errores de formulario', () => {
+    const campo = () => contenedor.querySelector('input') as HTMLInputElement;
+    const error = () => contenedor.querySelector('.error') as HTMLElement;
+
+    it('vincula el mensaje de error con su campo y lo marca como inválido', () => {
+      contenedor.innerHTML = '<div><label>Correo</label><input><p class="error text-rose-500">Ingrese un correo válido</p></div>';
+
+      service.vincularErrores(contenedor);
+
+      expect(campo().getAttribute('aria-describedby')).toBe(error().id);
+      expect(campo().getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it('llega al mensaje aunque el campo esté envuelto en otro elemento', () => {
+      contenedor.innerHTML = '<div><div class="relative"><input></div><small class="error text-red-600">Campo obligatorio</small></div>';
+
+      service.vincularErrores(contenedor);
+
+      expect(campo().getAttribute('aria-describedby')).toBe(error().id);
+    });
+
+    it('conserva las descripciones que el campo ya tenía', () => {
+      contenedor.innerHTML = '<div><input aria-describedby="ayuda"><p class="error text-rose-500">Valor no válido</p></div>';
+
+      service.vincularErrores(contenedor);
+
+      expect(campo().getAttribute('aria-describedby')).toBe(`ayuda ${error().id}`);
+    });
+
+    it('no pisa un aria-invalid que ya declara la plantilla', () => {
+      contenedor.innerHTML = '<div><input aria-invalid="false"><p class="error text-rose-500">Valor no válido</p></div>';
+
+      service.vincularErrores(contenedor);
+
+      expect(campo().getAttribute('aria-invalid')).toBe('false');
+      expect(campo().getAttribute('aria-describedby')).toBe(error().id);
+    });
+
+    it('no adivina cuando hay varios campos en el mismo bloque', () => {
+      contenedor.innerHTML = '<div><input><input><p class="error text-rose-500">Revise los datos</p></div>';
+
+      service.vincularErrores(contenedor);
+
+      contenedor.querySelectorAll('input').forEach(c => expect(c.hasAttribute('aria-describedby')).toBeFalse());
+    });
+
+    it('ignora el asterisco de campo obligatorio y los avisos que no siguen al campo', () => {
+      contenedor.innerHTML = '<div><label>Nombre <span class="text-rose-500">*</span></label><input></div>'
+        + '<div><p class="text-rose-500">Aviso previo largo</p><input id="otro"></div>';
+
+      service.vincularErrores(contenedor);
+
+      contenedor.querySelectorAll('input').forEach(c => {
+        expect(c.hasAttribute('aria-describedby')).toBeFalse();
+        expect(c.hasAttribute('aria-invalid')).toBeFalse();
+      });
+    });
+
+    it('suelta el campo cuando el mensaje desaparece', () => {
+      contenedor.innerHTML = '<div><input aria-describedby="ayuda"><p class="error text-rose-500">Valor no válido</p></div>';
+      service.vincularErrores(contenedor);
+
+      error().remove();
+      service.vincularErrores(contenedor);
+
+      expect(campo().getAttribute('aria-describedby')).toBe('ayuda');
+      expect(campo().hasAttribute('aria-invalid')).toBeFalse();
+    });
+
+    it('es idempotente', () => {
+      contenedor.innerHTML = '<div><input><p class="error text-rose-500">Valor no válido</p></div>';
+
+      service.vincularErrores(contenedor);
+      service.vincularErrores(contenedor);
+
+      expect(campo().getAttribute('aria-describedby')).toBe(error().id);
+    });
+  });
 });

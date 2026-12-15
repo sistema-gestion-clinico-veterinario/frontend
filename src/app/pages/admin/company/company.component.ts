@@ -25,11 +25,12 @@ import { normalizeText } from '../../../core/utils/normalize-text.util';
 import { SOFTVET_BRAND_COLOR } from '../../../core/constants/branding.constants';
 import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
 import { VetIlustracionComponent } from '../../../shared/components/vet-ilustracion/vet-ilustracion.component';
+import { ActivableDirective } from '../../../core/directives/activable.directive';
 
 @Component({
   selector: 'app-company',
   standalone: true,
-  imports: [VetIconComponent, VetIlustracionComponent, 
+  imports: [ActivableDirective, VetIconComponent, VetIlustracionComponent, 
     CommonModule,
     RouterModule,
     ReactiveFormsModule,

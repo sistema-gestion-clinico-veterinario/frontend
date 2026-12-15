@@ -400,7 +400,7 @@
                 } @else {
                   <div class="relative flex min-h-48 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors"
                     [ngClass]="isDragging() ? 'border-blue-500 bg-blue-50' : 'border-slate-300 hover:border-blue-500 hover:bg-blue-50/30'"
-                    (click)="fileInput.click()">
+                    appActivable (click)="fileInput.click()">
                     <i class="pi text-3xl text-slate-400" [ngClass]="isDragging() ? 'pi-upload' : 'pi-image'"></i>
                     <div class="space-y-0.5"><p class="text-sm font-semibold text-slate-700">{{ isDragging() ? 'Suéltala aquí' : 'Arrastra una foto aquí' }}</p><p class="text-xs text-slate-500">o haz clic para explorar tus archivos</p><p class="mt-1 text-xs text-slate-400">JPG, PNG o WEBP — máximo 5 MB</p></div>
                     <input type="file" #fileInput accept=".jpg,.jpeg,.png,.webp" (change)="onPhotoSelected($event)" class="hidden" />
@@ -411,7 +411,7 @@
               @if (previewUrl()) {
                 <div class="w-full flex flex-col gap-3">
                   <div class="relative w-full overflow-hidden rounded-lg border border-slate-200">
-                    <img appVisorImagen [src]="previewUrl()" (error)="onPhotoError()"
+                    <img appVisorImagen [src]="previewUrl()" alt="Foto del producto" (error)="onPhotoError()"
                       class="w-full h-auto object-cover max-h-[220px] bg-slate-50" />
                     @if (isDragging()) {
                       <div class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-blue-500 bg-blue-50/95">

@@ -507,6 +507,7 @@
                     (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
                     [ngClass]="isDragOver() ? 'border-blue-500 bg-blue-50' : 'border-slate-300 bg-slate-50'"
                     class="flex cursor-pointer items-center gap-4 rounded-xl border border-dashed p-4"
+                    appActivable
                     (click)="logoInput.click()">
                     <div class="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-slate-200 bg-white">
                       @if (logoFile()?.preview) {
@@ -807,7 +808,7 @@
           <div class="flex items-center gap-4">
             <div class="w-16 h-16 rounded-xl bg-blue-50 flex items-center justify-center text-blue-500 font-bold text-2xl overflow-hidden shrink-0 border border-slate-200">
               @if (comp.logoUrl) {
-                <img [src]="resolveLogoUrl(comp.logoUrl)" class="w-full h-full object-cover">
+                <img [src]="resolveLogoUrl(comp.logoUrl)" [alt]="'Logo de ' + comp.name" class="w-full h-full object-cover">
               }
               @if (!comp.logoUrl) {
                 <span>{{ comp.name.charAt(0) }}</span>

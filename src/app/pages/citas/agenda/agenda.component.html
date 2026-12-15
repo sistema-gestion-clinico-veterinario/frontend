@@ -416,7 +416,7 @@
                           <div class="grid size-8 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-extrabold text-slate-600">
                             {{ cita.mascotaNombre.charAt(0) }}
                           </div>
-                          <div class="min-w-0 flex-1">
+                          <div class="min-w-0 flex-1" appActivable>
                             <div class="flex flex-wrap items-center gap-1.5">
                               <p class="truncate text-sm font-bold text-slate-900">{{ cita.mascotaNombre }}</p>
                               @if (cita.esEmergencia) {
@@ -462,7 +462,7 @@
                         <div class="grid size-9 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-extrabold text-slate-600">
                           {{ cita.mascotaNombre.charAt(0) }}
                         </div>
-                        <div class="min-w-0 flex-1 basis-32 sm:basis-40">
+                        <div class="min-w-0 flex-1 basis-32 sm:basis-40" appActivable>
                           <div class="flex flex-wrap items-center gap-2">
                             <p class="truncate text-sm font-bold text-slate-900">{{ cita.mascotaNombre }}</p>
                             @if (cita.esEmergencia) {

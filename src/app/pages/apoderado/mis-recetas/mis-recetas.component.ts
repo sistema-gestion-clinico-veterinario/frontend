@@ -6,12 +6,13 @@ import { MessageService } from 'primeng/api';
 import { ApoderadoService } from '../../../core/services/apoderado.service';
 import { PrescripcionResponse } from '../../../models/response/prescripcion-response';
 import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
+import { ActivableDirective } from '../../../core/directives/activable.directive';
 
 @Component({
   selector: 'app-mis-recetas',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [VetIconComponent, CommonModule, FormsModule, ToastModule],
+  imports: [ActivableDirective, VetIconComponent, CommonModule, FormsModule, ToastModule],
   providers: [MessageService],
   templateUrl: './mis-recetas.component.html'
 })

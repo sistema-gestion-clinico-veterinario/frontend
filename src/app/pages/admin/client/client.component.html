@@ -312,7 +312,7 @@
                           class="group flex w-full items-center gap-3.5 border-b border-slate-100 px-1 py-2.5 text-left transition-colors last:border-0 hover:bg-slate-50">
                           <div [class]="'w-11 h-11 rounded-md flex items-center justify-center text-base font-extrabold overflow-hidden shrink-0 ' + especieAvatarClass(p.especie)">
                             @if (p.fotoUrl) {
-                              <img [src]="mediaService.resolveUrl(p.fotoUrl)" class="w-full h-full object-cover">
+                              <img [src]="mediaService.resolveUrl(p.fotoUrl)" alt="" class="w-full h-full object-cover">
                             }
                             @if (!p.fotoUrl) {
                               <span>{{ p.nombreCompleto.charAt(0).toUpperCase() }}</span>
