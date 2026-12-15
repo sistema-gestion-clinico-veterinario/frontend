@@ -14,12 +14,13 @@ import { AuthStore } from '../../../../store/auth.store';
 import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
 import { OperacionComprobanteComponent } from '../../../../shared/components/operacion-comprobante/operacion-comprobante.component';
 import { HistorialVentasComponent } from '../historial-ventas/historial-ventas.component';
+import { ActivableDirective } from '../../../../core/directives/activable.directive';
 
 @Component({
   selector: 'app-historial-pagos',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [VetIconComponent, OperacionComprobanteComponent, HistorialVentasComponent, CommonModule, FormsModule, TableModule, ToastModule, PaginatorModule, SkeletonModule],
+  imports: [ActivableDirective, VetIconComponent, OperacionComprobanteComponent, HistorialVentasComponent, CommonModule, FormsModule, TableModule, ToastModule, PaginatorModule, SkeletonModule],
   providers: [MessageService],
   templateUrl: './historial-pagos.component.html',
   styleUrl: './historial-pagos.component.scss'

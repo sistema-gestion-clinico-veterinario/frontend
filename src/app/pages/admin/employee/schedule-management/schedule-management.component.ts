@@ -12,11 +12,12 @@ import { HorarioEmpleadoResponse } from '../../../../models/response/horario-emp
 import { HasPermissionDirective } from '../../../../core/directives/has-permission.directive';
 import { toDateInputKey } from '../../../../core/utils/input-validation.util';
 import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
+import { ActivableDirective } from '../../../../core/directives/activable.directive';
 
 @Component({
   selector: 'app-schedule-management',
   standalone: true,
-  imports: [VetIconComponent, 
+  imports: [ActivableDirective, VetIconComponent, 
     CommonModule,
     ReactiveFormsModule,
     DatePicker,

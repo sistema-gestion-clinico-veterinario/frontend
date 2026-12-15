@@ -409,7 +409,7 @@
                                     @if (!previewUrl()) {
                                       <div class="flex flex-col items-center gap-4 text-center py-8 px-4 w-full border-2 border-dashed rounded-2xl bg-white transition-all duration-300 cursor-pointer relative"
                                         [ngClass]="isDragging() ? 'border-blue-500 bg-blue-50/50' : 'border-slate-200 hover:border-blue-500 hover:bg-blue-50/10'"
-                                        (click)="fileInput.click()">
+                                        appActivable (click)="fileInput.click()">
                                         <div class="w-20 h-20 rounded-full flex items-center justify-center transition-all duration-300"
                                           [ngClass]="isDragging() ? 'bg-blue-100 text-blue-500 scale-110' : 'bg-slate-50 text-slate-400'">
                                           <i class="pi text-3xl transition-transform duration-300" [ngClass]="isDragging() ? 'pi-upload animate-bounce' : 'pi-camera'"></i>
@@ -431,7 +431,8 @@
                                     @if (previewUrl()) {
                                       <div class="w-full flex flex-col items-center gap-4 relative">
                                         <div class="pet-photo-frame relative w-full overflow-hidden rounded-xl border border-slate-200">
-                                          <img [src]="previewUrl()" (error)="onPhotoError()"
+                                          <img [src]="previewUrl()" alt="Foto de la mascota" (error)="onPhotoError()"
+                                            appActivable aria-label="Ver imagen completa"
                                             (click)="$event.stopPropagation(); openZoomModal()"
                                             class="h-64 w-full cursor-zoom-in object-cover transition-all duration-200 hover:brightness-95 sm:h-72 xl:h-auto xl:max-h-[360px]"
                                             title="Ver imagen completa" />
@@ -825,7 +826,7 @@
                                   <app-vet-icon name="cerrar" />
                                 </button>
                                 <!-- Imagen en tamaño completo -->
-                                <img [src]="previewUrl()"
+                                <img [src]="previewUrl()" alt="Foto de la mascota ampliada"
                                   class="max-w-[90vw] max-h-[80vh] rounded-lg object-contain zoom-image-animate cursor-default" />
                                   <!-- Nombre del Paciente -->
                                   @if (mascotaForm.get('nombre')?.value) {

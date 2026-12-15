@@ -27,6 +27,7 @@ import { AvisoPublico } from '../../../models/privacy/privacidad.model';
 import { HistoriaClinicaService } from '../../../core/services/historia-clinica.service';
 import { Subscription, catchError, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
 import { VetIconComponent } from '../../../shared/components/vet-icon/vet-icon.component';
+import { ActivableDirective } from '../../../core/directives/activable.directive';
 
 interface ApoderadoOption {
   label: string;
@@ -38,7 +39,7 @@ interface ApoderadoOption {
 @Component({
   selector: 'app-mascota-form',
   standalone: true,
-  imports: [VetIconComponent, 
+  imports: [ActivableDirective, VetIconComponent, 
     CommonModule,
     ReactiveFormsModule,
     FormsModule,

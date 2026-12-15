@@ -21,12 +21,13 @@ import { firstValueFrom } from 'rxjs';
 import { ScheduleFormComponent } from './components/schedule-form/schedule-form.component';
 import { TAMANO_MAXIMO_PAGINA } from '../../../../core/constants/paginacion.constants';
 import { VetIconComponent } from '../../../../shared/components/vet-icon/vet-icon.component';
+import { ActivableDirective } from '../../../../core/directives/activable.directive';
 
 @Component({
   selector: 'app-roster',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [VetIconComponent, CommonModule, RouterModule, SelectModule, ButtonModule, ToastModule, FormsModule, ScheduleFormComponent],
+  imports: [ActivableDirective, VetIconComponent, CommonModule, RouterModule, SelectModule, ButtonModule, ToastModule, FormsModule, ScheduleFormComponent],
   providers: [MessageService],
   templateUrl: './roster.component.html',
   styleUrl: './roster.component.scss'

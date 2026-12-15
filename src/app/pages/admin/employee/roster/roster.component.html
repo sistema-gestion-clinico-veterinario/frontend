@@ -239,7 +239,7 @@
                       class="bg-white border border-slate-200 rounded-lg py-1 px-3 flex items-center justify-between w-full cursor-pointer hover:border-blue-500 transition-all"
                       [class.ring-2]="selectedShift()?.id === slot.shift.id"
                       [class.ring-blue-500]="selectedShift()?.id === slot.shift.id">
-                      <div class="flex items-center gap-2">
+                      <div class="flex items-center gap-2" appActivable>
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
                         <span class="text-[11px] font-bold text-blue-500">
                           Jornada: {{ slot.shift.horaInicio?.substring(0,5) }} – {{ slot.shift.horaFin?.substring(0,5) }}
@@ -313,6 +313,7 @@
                     <div class="roster-calendar-day-header"
                       [ngClass]="viewMode() === 'month' ? 'max-[760px]:!relative max-[760px]:!min-h-[58px] max-[760px]:!flex-nowrap max-[760px]:!items-center max-[760px]:!justify-center max-[760px]:!border-b-0 max-[760px]:!px-0.5 max-[760px]:!py-1.5 max-[380px]:!min-h-[51px]' : ''">
                       <div class="roster-calendar-day-title"
+                        [appActivable]="!item.otherMonth && (canCreate() || !!item.shifts?.length)"
                         [ngClass]="viewMode() === 'month' ? 'max-[760px]:!justify-center' : ''">
                         <span
                           class="roster-calendar-date-pill"
@@ -360,7 +361,7 @@
                         <div (click)="verDetalle(shift); $event.stopPropagation()"
                           class="roster-calendar-shift-chip"
                           [class.roster-calendar-shift-selected]="selectedShift()?.id === shift.id">
-                          <div class="roster-calendar-shift-main">
+                          <div class="roster-calendar-shift-main" appActivable>
                             <app-vet-icon name="reloj" class="roster-calendar-shift-icon" />
                             <span class="roster-calendar-shift-label">Turno</span>
                             <span class="roster-calendar-shift-time">{{ shift.horaInicio?.substring(0,5) }}</span>
