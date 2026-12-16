@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { CompanyService } from '../../../core/services/company.service';
@@ -39,16 +39,21 @@ export class ResetPasswordComponent implements OnInit {
   errorMessage = '';
   token = '';
   showPassword = false;
+  requiereCodigo = !this.slug;
 
   resetForm = this.fb.group({
     password: ['', strongPasswordValidators()],
-    confirmPassword: ['', strongPasswordValidators()]
+    confirmPassword: ['', strongPasswordValidators()],
+    codigo: ['', [Validators.maxLength(20)]]
   }, { validators: this.passwordMatchValidator });
 
   isTokenValid = true;
   isValidating = true;
 
   ngOnInit(): void {
+    if (this.requiereCodigo) {
+      this.exigirCodigo();
+    }
     if (this.slug) {
       this.companyService.getBrandingBySlug(this.slug).subscribe({
         next: ({ data }) => {
@@ -96,6 +101,13 @@ export class ResetPasswordComponent implements OnInit {
 
   get password() { return this.resetForm.get('password'); }
   get confirmPassword() { return this.resetForm.get('confirmPassword'); }
+  get codigo() { return this.resetForm.get('codigo'); }
+
+  private exigirCodigo(): void {
+    this.requiereCodigo = true;
+    this.codigo?.addValidators(Validators.required);
+    this.codigo?.updateValueAndValidity({ emitEvent: false });
+  }
 
   passwordMatchValidator(g: any) {
     return g.get('password').value === g.get('confirmPassword').value
@@ -118,8 +130,9 @@ export class ResetPasswordComponent implements OnInit {
     this.successMessage = '';
 
     const newPassword = this.resetForm.value.password!;
+    const codigo = this.requiereCodigo ? (this.codigo?.value ?? '').trim() : undefined;
 
-    this.authService.resetPassword(this.token, newPassword).subscribe({
+    this.authService.resetPassword(this.token, newPassword, codigo).subscribe({
       next: (res) => {
         this.isSubmitting = false;
         this.successMessage = res.message || 'Contraseña actualizada correctamente.';
@@ -131,6 +144,10 @@ export class ResetPasswordComponent implements OnInit {
       error: (err) => {
         this.isSubmitting = false;
         this.errorMessage = err.error?.message || 'Error al restablecer la contraseña.';
+        this.codigo?.setValue('', { emitEvent: false });
+        if (!this.requiereCodigo && /código de verificación/i.test(this.errorMessage)) {
+          this.exigirCodigo();
+        }
         // 404 = el enlace venció o ya se usó mientras la persona escribía: se ofrece pedir otro.
         if (err.status === 404) {
           this.isTokenValid = false;

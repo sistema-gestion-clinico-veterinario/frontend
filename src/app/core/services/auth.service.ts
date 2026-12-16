@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable, catchError, finalize, shareReplay, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AdminLoginRequest, LoginRequest } from '../../models/request/login-request.model';
+import { ActivacionSegundoFactor, InicioSegundoFactor } from '../../models/response/segundo-factor-response.model';
 import { AuthLoginResponse } from '../../models/response/auth-login-response.model';
 import { ApiResponse } from '../../models/response/api-response';
 import { AccountClosureEligibility } from '../../models/response/account-closure-eligibility-response';
@@ -24,6 +25,18 @@ export class AuthService {
 
   adminLogin(credentials: AdminLoginRequest): Observable<AuthLoginResponse> {
     return this.http.post<AuthLoginResponse>(`${this.baseUrl}/admin-login`, credentials);
+  }
+
+  solicitarSegundoFactor(username: string): Observable<ApiResponse<void>> {
+    return this.http.post<ApiResponse<void>>(`${this.baseUrl}/admin-login/segundo-factor/solicitar`, { username });
+  }
+
+  iniciarSegundoFactor(token: string, password: string): Observable<ApiResponse<InicioSegundoFactor>> {
+    return this.http.post<ApiResponse<InicioSegundoFactor>>(`${this.baseUrl}/admin-login/segundo-factor/iniciar`, { token, password });
+  }
+
+  confirmarSegundoFactor(token: string, password: string, codigo: string): Observable<ApiResponse<ActivacionSegundoFactor>> {
+    return this.http.post<ApiResponse<ActivacionSegundoFactor>>(`${this.baseUrl}/admin-login/segundo-factor/confirmar`, { token, password, codigo });
   }
 
   exchangeGoogleCode(code: string): Observable<AuthLoginResponse> {
@@ -121,14 +134,19 @@ export class AuthService {
     );
   }
 
-  resetPassword(token: string, newPassword: string): Observable<ApiResponse<void>> {
-    return this.http.post<ApiResponse<void>>(`${this.baseUrl}/reset-password`, { token, newPassword });
+  resetPassword(token: string, newPassword: string, codigo?: string): Observable<ApiResponse<void>> {
+    return this.http.post<ApiResponse<void>>(`${this.baseUrl}/reset-password`, {
+      token,
+      newPassword,
+      ...(codigo ? { codigo } : {})
+    });
   }
 
-  requestEmailChange(currentPassword: string, newEmail: string): Observable<ApiResponse<void>> {
+  requestEmailChange(currentPassword: string, newEmail: string, codigo?: string): Observable<ApiResponse<void>> {
     return this.http.post<ApiResponse<void>>(`${this.baseUrl}/email-change/request`, {
       currentPassword,
-      newEmail
+      newEmail,
+      ...(codigo ? { codigo } : {})
     });
   }
 
