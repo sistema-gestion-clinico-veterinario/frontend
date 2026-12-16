@@ -121,8 +121,10 @@ export class ProfileComponent implements OnInit, OnDestroy {
   emailChangeForm: FormGroup = this.fb.group({
     newEmail: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
     confirmEmail: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-    currentPassword: ['', [Validators.required, Validators.maxLength(72)]]
+    currentPassword: ['', [Validators.required, Validators.maxLength(72)]],
+    codigo: ['', [Validators.maxLength(20)]]
   });
+  readonly pideCodigoDeVerificacion = signal(false);
 
   ngOnInit() {
     this.loadProfile();
@@ -424,7 +426,17 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   openEmailChange() {
     this.emailChangeForm.reset();
+    this.fijarCodigoDeVerificacion(this.authStore.isSuperAdmin());
     this.showEmailChangeModal.set(true);
+  }
+
+  private fijarCodigoDeVerificacion(obligatorio: boolean): void {
+    this.pideCodigoDeVerificacion.set(obligatorio);
+    const control = this.emailChangeForm.get('codigo');
+    control?.setValidators(obligatorio
+      ? [Validators.required, Validators.maxLength(20)]
+      : [Validators.maxLength(20)]);
+    control?.updateValueAndValidity({ emitEvent: false });
   }
 
   requestEmailChange() {
@@ -432,14 +444,15 @@ export class ProfileComponent implements OnInit, OnDestroy {
       this.emailChangeForm.markAllAsTouched();
       return;
     }
-    const { newEmail, confirmEmail, currentPassword } = this.emailChangeForm.getRawValue();
+    const { newEmail, confirmEmail, currentPassword, codigo } = this.emailChangeForm.getRawValue();
     if (newEmail.trim().toLowerCase() !== confirmEmail.trim().toLowerCase()) {
       this.messageService.add({ severity: 'warn', summary: 'Revisa los correos', detail: 'Los correos nuevos no coinciden' });
       return;
     }
 
     this.requestingEmailChange.set(true);
-    this.authService.requestEmailChange(currentPassword, newEmail.trim().toLowerCase()).subscribe({
+    const codigoDeVerificacion = this.pideCodigoDeVerificacion() ? String(codigo ?? '').trim() : undefined;
+    this.authService.requestEmailChange(currentPassword, newEmail.trim().toLowerCase(), codigoDeVerificacion).subscribe({
       next: () => {
         this.requestingEmailChange.set(false);
         this.showEmailChangeModal.set(false);
@@ -451,7 +464,12 @@ export class ProfileComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.requestingEmailChange.set(false);
-        this.messageService.add({ severity: 'error', summary: 'No se pudo solicitar el cambio', detail: err.error?.message || 'Inténtalo nuevamente' });
+        const detalle: string = err.error?.message || 'Inténtalo nuevamente';
+        this.emailChangeForm.get('codigo')?.setValue('', { emitEvent: false });
+        if (!this.pideCodigoDeVerificacion() && /código de verificación/i.test(detalle)) {
+          this.fijarCodigoDeVerificacion(true);
+        }
+        this.messageService.add({ severity: 'error', summary: 'No se pudo solicitar el cambio', detail: detalle });
       }
     });
   }

@@ -91,6 +91,7 @@ export class LoginComponent implements OnInit {
   ngOnInit() {
     this.brandTheme.applyCompanyColor(DEFAULT_BRAND_COLOR);
     this.isAdminRoute = this.router.url.startsWith('/admin/login');
+    this.exigirCodigoSoloEnRutaDePlataforma();
     this.slug = this.isAdminRoute ? null : this.slugContext.slug();
 
     // `/login` se conserva para enlaces antiguos, pero el acceso público para
@@ -157,11 +158,20 @@ export class LoginComponent implements OnInit {
 
   loginForm = inject(FormBuilder).group({
     username: ['', [Validators.required, noLeadingTrailingSpaceValidator(), Validators.maxLength(255)]],
-    password: ['', [Validators.required, Validators.maxLength(72)]]
+    password: ['', [Validators.required, Validators.maxLength(72)]],
+    codigo: ['', [Validators.maxLength(20)]]
   });
 
   get username() { return this.loginForm.get('username'); }
   get password() { return this.loginForm.get('password'); }
+  get codigo() { return this.loginForm.get('codigo'); }
+
+  private exigirCodigoSoloEnRutaDePlataforma(): void {
+    this.codigo?.setValidators(this.isAdminRoute
+      ? [Validators.required, Validators.maxLength(20)]
+      : [Validators.maxLength(20)]);
+    this.codigo?.updateValueAndValidity({ emitEvent: false });
+  }
 
   get missingSlug(): boolean {
     return !this.isAdminRoute && !this.slug;
@@ -199,6 +209,7 @@ export class LoginComponent implements OnInit {
 
   submit() {
     if (this.missingSlug) return;
+    this.exigirCodigoSoloEnRutaDePlataforma();
     const rawUsername = (document.getElementById('username') as HTMLInputElement)?.value ?? '';
     const rawPassword = (document.getElementById('password') as HTMLInputElement)?.value ?? '';
     this.loginForm.get('username')?.setValue(rawUsername, { emitEvent: false });
@@ -226,7 +237,7 @@ export class LoginComponent implements OnInit {
     this.authError = null;
     this.credencialesPendientes = { username: rawUsername, password: rawPassword };
     const request$ = this.isAdminRoute
-      ? this.authService.adminLogin({ username: rawUsername, password: rawPassword })
+      ? this.authService.adminLogin({ username: rawUsername, password: rawPassword, codigo: (this.codigo?.value ?? '').trim() })
       : this.authService.login({ slug: this.slug!, username: rawUsername, password: rawPassword });
 
     this.completarInicioDeSesion(request$);
@@ -303,6 +314,7 @@ export class LoginComponent implements OnInit {
 
   private limpiarClave(): void {
     this.loginForm.get('password')?.setValue('', { emitEvent: false });
+    this.loginForm.get('codigo')?.setValue('', { emitEvent: false });
     const passwordInput = document.getElementById('password') as HTMLInputElement | null;
     if (passwordInput) passwordInput.value = '';
   }
@@ -381,7 +393,9 @@ export class LoginComponent implements OnInit {
       return 'No se pudo conectar con el servidor. Intenta nuevamente en unos segundos.';
     }
     if (error?.status === 401 || error?.status === 403) {
-      return 'Usuario, correo o contraseña incorrectos.';
+      return this.isAdminRoute
+        ? 'Usuario, contraseña o código incorrectos.'
+        : 'Usuario, correo o contraseña incorrectos.';
     }
 
     const payload = error?.error;

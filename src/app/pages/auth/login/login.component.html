@@ -194,6 +194,33 @@
               </a>
             </div>
           </div>
+          @if (isAdminRoute) {
+            <div class="space-y-2">
+              <label for="codigo" class="block text-sm font-semibold text-slate-700">
+                Código de verificación
+              </label>
+              <input
+                id="codigo"
+                type="text"
+                formControlName="codigo"
+                maxlength="20"
+                spellcheck="false"
+                autocomplete="one-time-code"
+                placeholder="Código de tu aplicación"
+                class="h-12 w-full rounded-lg border border-slate-300 bg-white px-4 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
+                />
+              @if (codigo?.touched && codigo?.errors?.['required']) {
+                <div class="text-sm font-medium text-rose-600">
+                  <span>El código de verificación es obligatorio.</span>
+                </div>
+              }
+              <div class="flex justify-end">
+                <a routerLink="/admin/segundo-factor" class="text-sm font-semibold text-blue-500 hover:text-blue-600 hover:underline">
+                  Activar mi segundo factor
+                </a>
+              </div>
+            </div>
+          }
           <button
             type="submit"
             [disabled]="isSubmitting"

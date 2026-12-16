@@ -316,6 +316,7 @@ describe('LoginComponent - submit validations', () => {
     component.isAdminRoute = true;
     createLoginInput('username', 'superadmin');
     createLoginInput('password', 'secret123');
+    component.loginForm.get('codigo')?.setValue(' 123456 ');
     authService.adminLogin.and.returnValue(of({
       data: {
         roles: ['ROLE_SUPER_ADMIN'],
@@ -331,8 +332,48 @@ describe('LoginComponent - submit validations', () => {
 
     component.submit();
 
-    expect(authService.adminLogin).toHaveBeenCalledWith({ username: 'superadmin', password: 'secret123' });
+    expect(authService.adminLogin).toHaveBeenCalledWith({ username: 'superadmin', password: 'secret123', codigo: '123456' });
     expect(authService.login).not.toHaveBeenCalled();
+  });
+
+  it('en la ruta de plataforma exige el código de verificación y no llama al servicio sin él', () => {
+    component.slug = null;
+    component.isAdminRoute = true;
+    createLoginInput('username', 'superadmin');
+    createLoginInput('password', 'secret123');
+
+    component.submit();
+
+    expect(authService.adminLogin).not.toHaveBeenCalled();
+    expect(component.codigo?.invalid).toBeTrue();
+    expect(component.codigo?.touched).toBeTrue();
+  });
+
+  it('el inicio de sesión de una clínica no pide ni envía código de verificación', () => {
+    createLoginInput('username', 'admin.test');
+    createLoginInput('password', 'secret123');
+    authService.login.and.returnValue(throwError(() => ({ status: 401 })));
+
+    component.submit();
+
+    expect(component.codigo?.valid).toBeTrue();
+    expect(authService.login).toHaveBeenCalledWith({ slug: 'duquedecan', username: 'admin.test', password: 'secret123' });
+    expect(authService.adminLogin).not.toHaveBeenCalled();
+  });
+
+  it('con credenciales o código incorrectos en plataforma muestra un error genérico y borra clave y código', () => {
+    component.slug = null;
+    component.isAdminRoute = true;
+    createLoginInput('username', 'superadmin');
+    createLoginInput('password', 'secret123');
+    component.loginForm.get('codigo')?.setValue('000000');
+    authService.adminLogin.and.returnValue(throwError(() => ({ status: 401 })));
+
+    component.submit();
+
+    expect(component.authError).toBe('Usuario, contraseña o código incorrectos.');
+    expect(component.codigo?.value).toBe('');
+    expect(component.password?.value).toBe('');
   });
 });
 

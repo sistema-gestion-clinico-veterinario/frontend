@@ -25,6 +25,69 @@ describe('ProfileComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('cambio de correo con código de verificación', () => {
+    function llenarCambio(codigo = '') {
+      component.emailChangeForm.setValue({
+        newEmail: 'nuevo@example.com', confirmEmail: 'nuevo@example.com', currentPassword: 'Clave-de-prueba-2026', codigo
+      });
+    }
+
+    it('una persona de clínica no ve ni envía el código', () => {
+      spyOn((component as any).authStore, 'isSuperAdmin').and.returnValue(false);
+      const solicitud = spyOn((component as any).authService, 'requestEmailChange')
+        .and.returnValue(of({ success: true, message: 'ok', data: undefined }));
+
+      component.openEmailChange();
+      llenarCambio();
+      component.requestEmailChange();
+
+      expect(component.pideCodigoDeVerificacion()).toBeFalse();
+      expect(solicitud).toHaveBeenCalledWith('Clave-de-prueba-2026', 'nuevo@example.com', undefined);
+    });
+
+    it('la cuenta de plataforma debe dar el código y se envía recortado', () => {
+      spyOn((component as any).authStore, 'isSuperAdmin').and.returnValue(true);
+      const solicitud = spyOn((component as any).authService, 'requestEmailChange')
+        .and.returnValue(of({ success: true, message: 'ok', data: undefined }));
+
+      component.openEmailChange();
+      llenarCambio();
+      component.requestEmailChange();
+      expect(solicitud).not.toHaveBeenCalled();
+
+      llenarCambio(' 123456 ');
+      component.requestEmailChange();
+      expect(component.pideCodigoDeVerificacion()).toBeTrue();
+      expect(solicitud).toHaveBeenCalledWith('Clave-de-prueba-2026', 'nuevo@example.com', '123456');
+    });
+
+    it('si el servidor reclama el código, el campo aparece y el código usado se borra', () => {
+      spyOn((component as any).authStore, 'isSuperAdmin').and.returnValue(false);
+      spyOn((component as any).authService, 'requestEmailChange').and.returnValue(throwError(() => ({
+        status: 400, error: { message: 'Ingresa el código de verificación de tu aplicación autenticadora' }
+      })));
+
+      component.openEmailChange();
+      llenarCambio();
+      component.requestEmailChange();
+
+      expect(component.pideCodigoDeVerificacion()).toBeTrue();
+      expect(component.emailChangeForm.get('codigo')?.hasError('required')).toBeTrue();
+    });
+
+    it('al reabrir el formulario el campo vuelve a depender de quién es la persona', () => {
+      const esPlataforma = spyOn((component as any).authStore, 'isSuperAdmin').and.returnValue(true);
+      component.openEmailChange();
+      expect(component.pideCodigoDeVerificacion()).toBeTrue();
+
+      esPlataforma.and.returnValue(false);
+      component.openEmailChange();
+
+      expect(component.pideCodigoDeVerificacion()).toBeFalse();
+      expect(component.emailChangeForm.get('codigo')?.hasError('required')).toBeFalse();
+    });
+  });
+
   describe('documentos legales aceptados', () => {
     const aceptacion = (parcial: Partial<LegalAcceptanceDTO> = {}): LegalAcceptanceDTO => ({
       tipo: 'TERMINOS_Y_CONDICIONES', version: '2.0', contenidoHash: 'abc', textoRecuperable: true,
