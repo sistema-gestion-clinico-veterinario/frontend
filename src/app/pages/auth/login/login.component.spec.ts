@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, flushMicrotasks, TestBed } from '@angular/core/testing';
 import { LoginComponent } from './login.component';
-import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Subject, of, throwError } from 'rxjs';
@@ -311,69 +311,193 @@ describe('LoginComponent - submit validations', () => {
     expect(authService.login).not.toHaveBeenCalled();
   });
 
-  it('usa adminLogin sin slug cuando la ruta es la reservada de SuperAdmin', () => {
+  const respuestaDePlataforma = () => of({
+    data: {
+      roles: ['ROLE_SUPER_ADMIN'],
+      assignedRoles: ['ROLE_SUPER_ADMIN'],
+      companyId: null,
+      nombreCompleto: 'Super Admin',
+      userType: 'SUPER_ADMIN',
+      passwordChanged: true,
+      needsCompanySelection: false,
+      menu: [],
+    }
+  } as any);
+
+  function pasarAlPasoDelCodigo() {
     component.slug = null;
     component.isAdminRoute = true;
     createLoginInput('username', 'superadmin');
     createLoginInput('password', 'secret123');
-    component.loginForm.get('codigo')?.setValue(' 123456 ');
-    authService.adminLogin.and.returnValue(of({
-      data: {
-        roles: ['ROLE_SUPER_ADMIN'],
-        assignedRoles: ['ROLE_SUPER_ADMIN'],
-        companyId: null,
-        nombreCompleto: 'Super Admin',
-        userType: 'SUPER_ADMIN',
-        passwordChanged: true,
-        needsCompanySelection: false,
-        menu: [],
-      }
-    } as any));
+    component.submit();
+  }
+
+  it('en la ruta de plataforma las credenciales abren el paso del código sin llamar al servidor', () => {
+    pasarAlPasoDelCodigo();
+
+    expect(component.enPasoDelCodigo).toBeTrue();
+    expect(authService.adminLogin).not.toHaveBeenCalled();
+    expect(authService.login).not.toHaveBeenCalled();
+    expect(component.password?.value).toBe('');
+  });
+
+  it('con credenciales inválidas en plataforma no pasa al paso del código', () => {
+    component.slug = null;
+    component.isAdminRoute = true;
+    createLoginInput('username', 'superadmin');
+    createLoginInput('password', '');
 
     component.submit();
 
-    expect(authService.adminLogin).toHaveBeenCalledWith({ username: 'superadmin', password: 'secret123', codigo: '123456' });
+    expect(component.enPasoDelCodigo).toBeFalse();
+  });
+
+  it('verificar envía usuario, contraseña y los 6 dígitos en una sola petición', () => {
+    pasarAlPasoDelCodigo();
+    authService.adminLogin.and.returnValue(respuestaDePlataforma());
+    component.digitos = ['1', '2', '3', '4', '5', '6'];
+
+    component.verificarCodigo();
+
+    expect(authService.adminLogin).toHaveBeenCalledOnceWith({ username: 'superadmin', password: 'secret123', codigo: '123456' });
     expect(authService.login).not.toHaveBeenCalled();
   });
 
-  it('en la ruta de plataforma exige el código de verificación y no llama al servicio sin él', () => {
-    component.slug = null;
-    component.isAdminRoute = true;
-    createLoginInput('username', 'superadmin');
-    createLoginInput('password', 'secret123');
+  it('no envía nada mientras falten dígitos', () => {
+    pasarAlPasoDelCodigo();
+    component.digitos = ['1', '2', '3', '', '', ''];
 
-    component.submit();
+    component.verificarCodigo();
 
     expect(authService.adminLogin).not.toHaveBeenCalled();
-    expect(component.codigo?.invalid).toBeTrue();
-    expect(component.codigo?.touched).toBeTrue();
+    expect(component.authError).toBe('Ingresa los 6 dígitos del código.');
   });
 
-  it('el inicio de sesión de una clínica no pide ni envía código de verificación', () => {
+  it('un código de recuperación se envía recortado en lugar de los dígitos', () => {
+    pasarAlPasoDelCodigo();
+    authService.adminLogin.and.returnValue(respuestaDePlataforma());
+    component.alternarRecuperacion();
+    component.codigoDeRecuperacion = ' ABCDE-FGHJK ';
+
+    component.verificarCodigo();
+
+    expect(authService.adminLogin).toHaveBeenCalledOnceWith({ username: 'superadmin', password: 'secret123', codigo: 'ABCDE-FGHJK' });
+  });
+
+  it('con un error genérico se queda en el paso del código, lo vacía y no pide de nuevo la contraseña', () => {
+    pasarAlPasoDelCodigo();
+    authService.adminLogin.and.returnValue(throwError(() => ({ status: 401 })));
+    component.digitos = ['0', '0', '0', '0', '0', '0'];
+
+    component.verificarCodigo();
+
+    expect(component.authError).toBe('Usuario, contraseña o código incorrectos.');
+    expect(component.enPasoDelCodigo).toBeTrue();
+    expect(component.digitos.every((digito) => digito === '')).toBeTrue();
+
+    authService.adminLogin.and.returnValue(respuestaDePlataforma());
+    component.digitos = ['1', '2', '3', '4', '5', '6'];
+    component.verificarCodigo();
+    expect(authService.adminLogin).toHaveBeenCalledTimes(2);
+    expect(authService.adminLogin.calls.mostRecent().args[0]).toEqual({ username: 'superadmin', password: 'secret123', codigo: '123456' });
+  });
+
+  it('volver descarta la contraseña en memoria y regresa a las credenciales', () => {
+    pasarAlPasoDelCodigo();
+    component.digitos = ['1', '2', '3', '', '', ''];
+
+    component.volverALasCredenciales();
+
+    expect(component.enPasoDelCodigo).toBeFalse();
+    expect(component.digitos.every((digito) => digito === '')).toBeTrue();
+    component.paso = 'codigo';
+    component.digitos = ['1', '2', '3', '4', '5', '6'];
+    component.verificarCodigo();
+    expect(authService.adminLogin).not.toHaveBeenCalled();
+    expect(component.enPasoDelCodigo).toBeFalse();
+  });
+
+  it('pegar un código de 6 dígitos llena todas las casillas y ignora lo que no son números', () => {
+    pasarAlPasoDelCodigo();
+    const pegado = { preventDefault: () => {}, clipboardData: { getData: () => ' 123-456 ' } } as unknown as ClipboardEvent;
+
+    component.pegarCodigo(0, pegado);
+
+    expect(component.digitos).toEqual(['1', '2', '3', '4', '5', '6']);
+  });
+
+  it('retroceder en una casilla vacía borra la anterior', () => {
+    pasarAlPasoDelCodigo();
+    component.digitos = ['1', '2', '', '', '', ''];
+
+    component.teclaEnCasilla(2, { key: 'Backspace', preventDefault: () => {} } as KeyboardEvent);
+
+    expect(component.digitos).toEqual(['1', '', '', '', '', '']);
+  });
+
+  it('el inicio de sesión de una clínica no tiene paso de código', () => {
     createLoginInput('username', 'admin.test');
     createLoginInput('password', 'secret123');
     authService.login.and.returnValue(throwError(() => ({ status: 401 })));
 
     component.submit();
 
-    expect(component.codigo?.valid).toBeTrue();
+    expect(component.enPasoDelCodigo).toBeFalse();
     expect(authService.login).toHaveBeenCalledWith({ slug: 'duquedecan', username: 'admin.test', password: 'secret123' });
     expect(authService.adminLogin).not.toHaveBeenCalled();
   });
+});
 
-  it('con credenciales o código incorrectos en plataforma muestra un error genérico y borra clave y código', () => {
-    component.slug = null;
-    component.isAdminRoute = true;
-    createLoginInput('username', 'superadmin');
-    createLoginInput('password', 'secret123');
-    component.loginForm.get('codigo')?.setValue('000000');
+describe('LoginComponent - plantilla del paso del código', () => {
+  let fixture: ComponentFixture<LoginComponent>;
+  let authService: jasmine.SpyObj<AuthService>;
+
+  beforeEach(async () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    authService = jasmine.createSpyObj('AuthService', ['login', 'adminLogin', 'refreshToken']);
+    await TestBed.configureTestingModule({
+      imports: [LoginComponent, HttpClientTestingModule],
+      providers: [
+        provideRouter([{ path: 'admin/login', component: LoginComponent }]),
+        { provide: AuthService, useValue: authService },
+      ],
+    }).compileComponents();
+    await TestBed.inject(Router).navigateByUrl('/admin/login');
+    fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+  });
+
+  it('el formulario del código se envía por Angular y no por el navegador', () => {
+    const componente = fixture.componentInstance;
+    componente.paso = 'codigo';
+    (componente as any).credencialesDePlataforma = { username: 'superadmin', password: 'secret123' };
+    componente.digitos = ['1', '2', '3', '4', '5', '6'];
     authService.adminLogin.and.returnValue(throwError(() => ({ status: 401 })));
+    fixture.detectChanges();
 
-    component.submit();
+    const formulario = fixture.nativeElement.querySelector('.login-codigo form') as HTMLFormElement;
+    const envio = new Event('submit', { cancelable: true });
+    formulario.dispatchEvent(envio);
 
-    expect(component.authError).toBe('Usuario, contraseña o código incorrectos.');
-    expect(component.codigo?.value).toBe('');
-    expect(component.password?.value).toBe('');
+    expect(envio.defaultPrevented).toBeTrue();
+    expect(authService.adminLogin).toHaveBeenCalledOnceWith({ username: 'superadmin', password: 'secret123', codigo: '123456' });
+  });
+
+  it('las casillas del código no tienen nombre, para que nada viaje en la dirección', () => {
+    const componente = fixture.componentInstance;
+    componente.paso = 'codigo';
+    fixture.detectChanges();
+
+    const casillas = fixture.nativeElement.querySelectorAll('input[id^="otp-"]') as NodeListOf<HTMLInputElement>;
+
+    expect(casillas.length).toBe(6);
+    casillas.forEach((casilla) => expect(casilla.getAttribute('name')).toBeNull());
+  });
+
+  it('la primera pantalla de plataforma no muestra el campo del código', () => {
+    expect(fixture.nativeElement.querySelector('#codigo')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.login-codigo')).toBeNull();
   });
 });
 
