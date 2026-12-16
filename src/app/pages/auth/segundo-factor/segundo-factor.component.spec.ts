@@ -1,3 +1,4 @@
+import { claveDePrueba } from '../../../testing/clave-de-prueba';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -20,6 +21,8 @@ function crear(fragment: string | null) {
   fixture.detectChanges();
   return { fixture, component: fixture.componentInstance, authService };
 }
+
+const CLAVE = claveDePrueba();
 
 describe('SegundoFactorComponent', () => {
   it('sin enlace pide el usuario y no envía nada hasta que se completa', () => {
@@ -65,9 +68,9 @@ describe('SegundoFactorComponent', () => {
       data: { codigosRecuperacion: ['AAAAA-BBBBB', 'CCCCC-DDDDD'] }
     }));
 
-    component.claveForm.setValue({ password: 'Clave-de-prueba-2026' });
+    component.claveForm.setValue({ password: CLAVE });
     component.continuar();
-    expect(authService.iniciarSegundoFactor).toHaveBeenCalledWith('abc123', 'Clave-de-prueba-2026');
+    expect(authService.iniciarSegundoFactor).toHaveBeenCalledWith('abc123', CLAVE);
     expect(component.paso()).toBe('escanear');
     expect(component.gruposDelSecreto).toEqual(['ABCD', 'EFGH', 'IJKL', 'MNOP']);
     expect(component.enlaceDeLaApp()).not.toBeNull();
@@ -76,7 +79,7 @@ describe('SegundoFactorComponent', () => {
 
     component.codigoForm.setValue({ codigo: ' 123456 ' });
     component.activar();
-    expect(authService.confirmarSegundoFactor).toHaveBeenCalledWith('abc123', 'Clave-de-prueba-2026', '123456');
+    expect(authService.confirmarSegundoFactor).toHaveBeenCalledWith('abc123', CLAVE, '123456');
     expect(component.paso()).toBe('codigos');
     expect(component.codigosDeRecuperacion()).toEqual(['AAAAA-BBBBB', 'CCCCC-DDDDD']);
     expect(component.secreto()).toBe('');
@@ -90,7 +93,7 @@ describe('SegundoFactorComponent', () => {
     authService.iniciarSegundoFactor.and.returnValue(of({
       success: true, message: '', data: { secreto: 'ABCDEFGH', uri: 'javascript:alert(1)' }
     }));
-    component.claveForm.setValue({ password: 'Clave-de-prueba-2026' });
+    component.claveForm.setValue({ password: CLAVE });
 
     component.continuar();
 
@@ -116,7 +119,7 @@ describe('SegundoFactorComponent', () => {
     const { component, authService } = crear('token=abc123');
     authService.iniciarSegundoFactor.and.returnValue(of({ success: true, message: '', data: { secreto: 'ABCDEFGH', uri: 'otpauth://totp/x' } }));
     authService.confirmarSegundoFactor.and.returnValue(throwError(() => ({ status: 400, error: { message: 'El código no es correcto.' } })));
-    component.claveForm.setValue({ password: 'Clave-de-prueba-2026' });
+    component.claveForm.setValue({ password: CLAVE });
     component.continuar();
     component.codigoForm.setValue({ codigo: '000000' });
 
@@ -131,7 +134,7 @@ describe('SegundoFactorComponent', () => {
     spyOn(history, 'replaceState');
     const { component, authService } = crear('token=abc123');
     authService.iniciarSegundoFactor.and.returnValue(throwError(() => ({ status: 404, error: { message: 'El enlace es inválido o venció.' } })));
-    component.claveForm.setValue({ password: 'Clave-de-prueba-2026' });
+    component.claveForm.setValue({ password: CLAVE });
 
     component.continuar();
 
