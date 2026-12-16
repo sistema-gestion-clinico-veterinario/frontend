@@ -15,6 +15,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/auth/login/login.component').then((m) => m.LoginComponent)
   },
   {
+    path: 'admin/segundo-factor',
+    loadComponent: () => import('./pages/auth/segundo-factor/segundo-factor.component').then((m) => m.SegundoFactorComponent)
+  },
+  {
     path: 'privacidad',
     loadComponent: () => import('./pages/legal/aviso-publico/aviso-publico.component').then((m) => m.AvisoPublicoComponent)
   },

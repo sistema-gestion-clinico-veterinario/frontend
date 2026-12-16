@@ -12,6 +12,7 @@ describe('Application routes', () => {
       '',
       'admin/login',
       'login',
+      'admin/segundo-factor',
       'privacidad',
       'acceso-denegado',
       'cuenta-cerrada',
