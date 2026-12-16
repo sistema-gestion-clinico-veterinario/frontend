@@ -1,3 +1,4 @@
+import { claveDePrueba } from '../../../testing/clave-de-prueba';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -6,7 +7,7 @@ import { CompanyService } from '../../../core/services/company.service';
 import { CompanySlugContext } from '../../../core/services/company-slug-context.service';
 import { ResetPasswordComponent } from './reset-password.component';
 
-const CLAVE_NUEVA = 'Zafiro-Marino-Quebrado-2026!';
+const CLAVE_NUEVA = claveDePrueba();
 
 function crear(slug: string | null) {
   const authService = jasmine.createSpyObj<AuthService>('AuthService', ['validateResetToken', 'resetPassword']);

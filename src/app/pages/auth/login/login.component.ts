@@ -21,6 +21,9 @@ import { BrandThemeService } from '../../../core/services/brand-theme.service';
 const DEFAULT_BRAND_COLOR = SOFTVET_BRAND_COLOR;
 const DEFAULT_LOGO_URL = SOFTVET_LOGO_URL;
 const DEFAULT_COMPANY_NAME = SOFTVET_NAME;
+const LONGITUD_DEL_CODIGO = 6;
+
+export type PasoDeAcceso = 'credenciales' | 'codigo';
 
 @Component({
   selector: 'app-login',
@@ -44,6 +47,11 @@ export class LoginComponent implements OnInit {
   isSubmitting = false;
   showPassword = false;
 
+  paso: PasoDeAcceso = 'credenciales';
+  digitos: string[] = Array(LONGITUD_DEL_CODIGO).fill('');
+  usarRecuperacion = false;
+  codigoDeRecuperacion = '';
+  private credencialesDePlataforma: { username: string; password: string } | null = null;
 
   slug: string | null = null;
   isAdminRoute = false;
@@ -91,7 +99,6 @@ export class LoginComponent implements OnInit {
   ngOnInit() {
     this.brandTheme.applyCompanyColor(DEFAULT_BRAND_COLOR);
     this.isAdminRoute = this.router.url.startsWith('/admin/login');
-    this.exigirCodigoSoloEnRutaDePlataforma();
     this.slug = this.isAdminRoute ? null : this.slugContext.slug();
 
     // `/login` se conserva para enlaces antiguos, pero el acceso público para
@@ -158,19 +165,20 @@ export class LoginComponent implements OnInit {
 
   loginForm = inject(FormBuilder).group({
     username: ['', [Validators.required, noLeadingTrailingSpaceValidator(), Validators.maxLength(255)]],
-    password: ['', [Validators.required, Validators.maxLength(72)]],
-    codigo: ['', [Validators.maxLength(20)]]
+    password: ['', [Validators.required, Validators.maxLength(72)]]
   });
 
   get username() { return this.loginForm.get('username'); }
   get password() { return this.loginForm.get('password'); }
-  get codigo() { return this.loginForm.get('codigo'); }
 
-  private exigirCodigoSoloEnRutaDePlataforma(): void {
-    this.codigo?.setValidators(this.isAdminRoute
-      ? [Validators.required, Validators.maxLength(20)]
-      : [Validators.maxLength(20)]);
-    this.codigo?.updateValueAndValidity({ emitEvent: false });
+  get enPasoDelCodigo(): boolean {
+    return this.isAdminRoute && this.paso === 'codigo';
+  }
+
+  get codigoCompleto(): boolean {
+    return this.usarRecuperacion
+      ? this.codigoDeRecuperacion.trim().length > 0
+      : this.digitos.every((digito) => digito !== '');
   }
 
   get missingSlug(): boolean {
@@ -209,7 +217,6 @@ export class LoginComponent implements OnInit {
 
   submit() {
     if (this.missingSlug) return;
-    this.exigirCodigoSoloEnRutaDePlataforma();
     const rawUsername = (document.getElementById('username') as HTMLInputElement)?.value ?? '';
     const rawPassword = (document.getElementById('password') as HTMLInputElement)?.value ?? '';
     this.loginForm.get('username')?.setValue(rawUsername, { emitEvent: false });
@@ -235,12 +242,100 @@ export class LoginComponent implements OnInit {
     }
 
     this.authError = null;
+    if (this.isAdminRoute) {
+      this.credencialesDePlataforma = { username: rawUsername, password: rawPassword };
+      this.loginForm.get('password')?.setValue('', { emitEvent: false });
+      this.paso = 'codigo';
+      this.enfocarCasilla(0);
+      return;
+    }
     this.credencialesPendientes = { username: rawUsername, password: rawPassword };
-    const request$ = this.isAdminRoute
-      ? this.authService.adminLogin({ username: rawUsername, password: rawPassword, codigo: (this.codigo?.value ?? '').trim() })
-      : this.authService.login({ slug: this.slug!, username: rawUsername, password: rawPassword });
+    this.completarInicioDeSesion(this.authService.login({ slug: this.slug!, username: rawUsername, password: rawPassword }));
+  }
 
-    this.completarInicioDeSesion(request$);
+  verificarCodigo(): void {
+    if (this.isSubmitting) return;
+    const credenciales = this.credencialesDePlataforma;
+    if (!credenciales) {
+      this.volverALasCredenciales();
+      return;
+    }
+    if (!this.codigoCompleto) {
+      this.authError = this.usarRecuperacion
+        ? 'Ingresa tu código de recuperación.'
+        : 'Ingresa los 6 dígitos del código.';
+      return;
+    }
+    this.authError = null;
+    const codigo = this.usarRecuperacion ? this.codigoDeRecuperacion.trim() : this.digitos.join('');
+    this.completarInicioDeSesion(this.authService.adminLogin({ ...credenciales, codigo }));
+  }
+
+  volverALasCredenciales(): void {
+    if (this.isSubmitting) return;
+    this.credencialesDePlataforma = null;
+    this.reiniciarCodigo();
+    this.usarRecuperacion = false;
+    this.authError = null;
+    this.paso = 'credenciales';
+  }
+
+  alternarRecuperacion(): void {
+    this.usarRecuperacion = !this.usarRecuperacion;
+    this.reiniciarCodigo();
+    this.authError = null;
+    if (!this.usarRecuperacion) this.enfocarCasilla(0);
+  }
+
+  escribirDigito(indice: number, evento: Event): void {
+    const campo = evento.target as HTMLInputElement;
+    const numeros = campo.value.replace(/\D/g, '');
+    this.repartir(indice, numeros);
+    campo.value = this.digitos[indice];
+  }
+
+  pegarCodigo(indice: number, evento: ClipboardEvent): void {
+    evento.preventDefault();
+    this.repartir(indice, (evento.clipboardData?.getData('text') ?? '').replace(/\D/g, ''));
+  }
+
+  teclaEnCasilla(indice: number, evento: KeyboardEvent): void {
+    if (evento.key === 'Backspace' && this.digitos[indice] === '' && indice > 0) {
+      this.digitos[indice - 1] = '';
+      this.enfocarCasilla(indice - 1);
+      evento.preventDefault();
+    } else if (evento.key === 'ArrowLeft' && indice > 0) {
+      this.enfocarCasilla(indice - 1);
+    } else if (evento.key === 'ArrowRight' && indice < LONGITUD_DEL_CODIGO - 1) {
+      this.enfocarCasilla(indice + 1);
+    }
+  }
+
+  private repartir(desde: number, numeros: string): void {
+    if (numeros === '') {
+      this.digitos[desde] = '';
+      return;
+    }
+    let ultimo = desde;
+    for (let i = 0; i < numeros.length && desde + i < LONGITUD_DEL_CODIGO; i++) {
+      this.digitos[desde + i] = numeros[i];
+      ultimo = desde + i;
+    }
+    this.enfocarCasilla(Math.min(ultimo + 1, LONGITUD_DEL_CODIGO - 1));
+  }
+
+  private reiniciarCodigo(): void {
+    this.digitos = Array(LONGITUD_DEL_CODIGO).fill('');
+    this.codigoDeRecuperacion = '';
+  }
+
+  private enfocarCasilla(indice: number, intentos = 10): void {
+    const casilla = document.getElementById('otp-' + indice) as HTMLInputElement | null;
+    if (casilla) {
+      casilla.focus();
+    } else if (intentos > 0) {
+      setTimeout(() => this.enfocarCasilla(indice, intentos - 1), 25);
+    }
   }
 
   reactivar(): void {
@@ -283,6 +378,7 @@ export class LoginComponent implements OnInit {
         this.reactivando = false;
         this.ticketDeReactivacion = null;
         this.credencialesPendientes = null;
+        this.credencialesDePlataforma = null;
         sessionStorage.removeItem('pw_modal_dismissed');
         const targetUrl = resolveInitialRoute(data.menu ?? [], data.activeRolePurpose);
         return from(this.navigateWithFallback(targetUrl, data.activeRolePurpose));
@@ -304,8 +400,11 @@ export class LoginComponent implements OnInit {
         this.ticketDeReactivacion = null;
         this.credencialesPendientes = null;
         this.authError = this.resolveLoginError(error);
-  
-        if (!(error?.name === 'TimeoutError' || error?.status === 0)) {
+
+        if (this.enPasoDelCodigo) {
+          this.reiniciarCodigo();
+          this.enfocarCasilla(0);
+        } else if (!(error?.name === 'TimeoutError' || error?.status === 0)) {
           this.limpiarClave();
         }
       },
@@ -314,7 +413,6 @@ export class LoginComponent implements OnInit {
 
   private limpiarClave(): void {
     this.loginForm.get('password')?.setValue('', { emitEvent: false });
-    this.loginForm.get('codigo')?.setValue('', { emitEvent: false });
     const passwordInput = document.getElementById('password') as HTMLInputElement | null;
     if (passwordInput) passwordInput.value = '';
   }

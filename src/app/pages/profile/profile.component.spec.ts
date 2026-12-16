@@ -1,9 +1,12 @@
+import { claveDePrueba } from '../../testing/clave-de-prueba';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProfileComponent } from './profile.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
 import { LegalService } from '../../core/services/legal.service';
 import { LegalAcceptanceDTO } from '../../models/legal/legal.model';
+
+const CLAVE = claveDePrueba();
 
 describe('ProfileComponent', () => {
   let component: ProfileComponent;
@@ -28,7 +31,7 @@ describe('ProfileComponent', () => {
   describe('cambio de correo con código de verificación', () => {
     function llenarCambio(codigo = '') {
       component.emailChangeForm.setValue({
-        newEmail: 'nuevo@example.com', confirmEmail: 'nuevo@example.com', currentPassword: 'Clave-de-prueba-2026', codigo
+        newEmail: 'nuevo@example.com', confirmEmail: 'nuevo@example.com', currentPassword: CLAVE, codigo
       });
     }
 
@@ -42,7 +45,7 @@ describe('ProfileComponent', () => {
       component.requestEmailChange();
 
       expect(component.pideCodigoDeVerificacion()).toBeFalse();
-      expect(solicitud).toHaveBeenCalledWith('Clave-de-prueba-2026', 'nuevo@example.com', undefined);
+      expect(solicitud).toHaveBeenCalledWith(CLAVE, 'nuevo@example.com', undefined);
     });
 
     it('la cuenta de plataforma debe dar el código y se envía recortado', () => {
@@ -58,7 +61,7 @@ describe('ProfileComponent', () => {
       llenarCambio(' 123456 ');
       component.requestEmailChange();
       expect(component.pideCodigoDeVerificacion()).toBeTrue();
-      expect(solicitud).toHaveBeenCalledWith('Clave-de-prueba-2026', 'nuevo@example.com', '123456');
+      expect(solicitud).toHaveBeenCalledWith(CLAVE, 'nuevo@example.com', '123456');
     });
 
     it('si el servidor reclama el código, el campo aparece y el código usado se borra', () => {
